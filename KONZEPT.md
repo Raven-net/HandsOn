@@ -1,76 +1,84 @@
-# Konzept: Physik-Gestenlabor für das Smartboard
+# Konzept: Physik-Gestenlabor — Gymnasiale Oberstufe Niedersachsen
 
 ## 1. Leitidee & Zielsetzung
 
-Das **Physik-Gestenlabor** (`index.html`, direkt bereit für GitHub Pages) baut auf dem ursprünglichen Hand-Tracking-Prototyp (`prototyp/index.html`) auf und überführt die kamerabasierte 21-Punkt-Handerkennung in ein fokussiertes, unterrichtstaugliches Demonstrations- und Experimentierwerkzeug für den **Physikunterricht (Sekundarstufe I & II am Gymnasium)**.
+Das **Physik-Gestenlabor** (`index.html`, direkt bereit für GitHub Pages) überführt das 21-Punkt-Hand-Tracking aus dem ursprünglichen Prototyp (`prototyp/index.html`) in eine systematisch auf das **Kerncurriculum Physik für die gymnasiale Oberstufe in Niedersachsen (Stand 2022 — E-Phase & Q-Phase, gA/eA)** abgestimmte Smartboard-Plattform.
 
-Abstrakte physikalische Konzepte — wie elektrische Felder, Welleninterferenz, Strahlengänge, Orbitalmechanik oder dreidimensionale Magnetkräfte — werden durch gezielte **Pinch-Interaktion** unmittelbar steuerbar, ohne dass das Kamerabild ablenkt oder versehentliche Handbewegungen die Modelle verstellen.
-
----
-
-## 2. Smartboard-, Ergonomie- & Datenschutzkonzept
-
-1. **Kein Kamerabild sichtbar (Privacy-by-Design)**
-   - Die Webcam arbeitet ausschließlich im Hintergrund als Eingabesensor für MediaPipe (`<video>` ist unsichtbar).
-   - Auf der Präsentationsfläche erscheinen ausschließlich das physikalische Modell und die getrackten Hände in einer **halbtransparenten, handähnlichen 21-Punkt-Darstellung** (weiche Handflächen-Silhouette, verjüngende Fingerglied-Kapseln und klar erkennbare innere Knochen-Glieder & Gelenke).
-
-2. **Neutraler Hintergrund (Dunkel & Hell)**
-   - **Neutral Dunkel (Standard):** Tiefes Schiefergrau (`#12161e`) für maximalen Kontrast bei Feldlinien, Lichtstrahlen und Wellen.
-   - **Neutral Hell (`T`):** Blendfreies Studio-Hellgrau (`#f2f4f7`) für helle Tageslicht-Smartboards.
-   - Optionales neutrales Koordinatenraster (`G`).
-
-3. **Obere Bedienleisten & Air-Pinch-Klick**
-   - Sowohl die Modul-Navigation (`#topbar`) als auch die kontextbezogene Modul-Werkzeugleiste (`#module-dock`) sitzen **im oberen Bildbereich**.
-   - Dadurch bleibt beim Ansteuern der Schaltflächen die gesamte Handfläche zuverlässig im Erfassungsbereich der Kamera, während Daumen und Zeigefinger oben den **Pinch-Klick** ausführen.
-   - Ein eigenes transparentes Hand-Overlay-Canvas (`#hand-canvas`) liegt **über** den oberen Leisten, sodass die Fingerspitzen und der Pinch-Cursor beim Zielen und Klicken jederzeit frei sichtbar sind (inkl. Hover-Hervorhebung und Klick-Ripple).
-
-4. **Tafelbild-Einfrieren & Dual-Steuerung**
-   - **Pause / Einfrieren (`Leertaste`):** Hält die Simulation exakt an; die getrackten Hände dienen weiter als leuchtender Zeiger.
-   - **Dual-Input:** Vollständige Bedienung sowohl per **Air-Pinch** vor der Kamera als auch per **Smartboard-Touch / Maus**.
+Schlüsselexperimente und abstrakte Modelle aller fünf zentralen Inhaltsbereiche lassen sich gezielt per **Pinch** (Daumen + Zeigefinger zusammendrücken) oder per **Smartboard-Touch / Maus** steuern — auf einem ruhigen, neutralen Hintergrund und **vollständig ohne sichtbares Kamerabild**.
 
 ---
 
-## 3. Einheitliche Pinch-Gestensprache (keine versehentlichen Bewegungen)
+## 2. Smartboard-, Ergonomie- & Datenschutzprinzipien
 
-Offene Hände oder geschlossene Fäuste beim Erklären vor der Klasse bewegen **niemals** versehentlich Objekte. Jede Interaktion erfolgt bewusst über den **Pinch** (Daumen- & Zeigefingerspitze zusammendrücken):
-
-| Aktion | Verhalten |
-| :--- | :--- |
-| **Offene Hand bewegen** | Frei über das Smartboard zeigen; über greifbaren Objekten oder oberen Buttons erscheint ein dezenter Hover-Hinweis. |
-| **1× Pinch auf oberen Button** | Klickt Modul-Tabs, Presets, Polung, Phase, Explosion, Pause oder Theme per Air-Pinch an (ohne das Modell dahinter auszulösen). |
-| **1× Pinch auf Modell-Objekt** | Rastet gezielt an Ladungen (`+q`/`−q`), Probeladung (`q₀`), Wellenerregern (`E₁`/`E₂`), Messsonde, Gegenstand (`G`), Brennpunkt (`F`) oder 3D-Modell ein und bewegt/dreht es bis zum Loslassen. |
-| **2× Pinch (beide Hände)** | Skaliert kontinuierliche Parameter: Wellenlänge $\lambda$, Brennweite $f$, Zentralmasse $M$ oder 3D-Zoom & Neigung. |
-
----
-
-## 4. Die 5 Physik-Module
-
-1. **Elektrische Felder (`efield` · EF/Q1):** RK4-Feldlinien mit Pfeilen, Echtzeit-Äquipotentiallinien, Vektorraster, Dipol / Gleichnamig / Quadrupol / Plattenkondensator, Probeladung $q_0$ mit $\vec{F}=q_0\vec{E}$. Ladungen & $q_0$ gezielt per Pinch greifen; Polung `±` oben per Pinch schalten.
-2. **Wellen & Interferenz (`waves` · Q1):** 2D-Wellenwanne (Echtzeit-Superposition, Interferenz-Hyperbeln, Gangunterschieds-Messsonde $\Delta s/\lambda$, 2× Pinch für $\lambda$, Gegenphase $\pi$ oben) & 1D-Stehende Welle ($n=1\dots 6$, Teilwellen, optionaler Oberton-Sinus per `A`).
-3. **Geometrische Optik (`optics` · Sek I/II):** Sammellinse (inkl. Lupe für $g<f$), Zerstreuungslinse, Hohlspiegel (3 Hauptstrahlen) sowie Snellius-Brechung inkl. Grenzwinkel $\alpha_G$ und Totalreflexion. Gegenstand $G$, Brennpunkt $F$ und Laserwinkel $\alpha$ präzise per Pinch verstellen.
-4. **Gravitation & Kepler (`gravity` · EF/Q1):** Velocity-Verlet-Integrator, Keplerscher Flächensatz (farbige Sektoren gleicher Zeit), 3-Bahnen-System, kosmische Geschwindigkeiten ($v_1, v_2$), Kraft-/Geschwindigkeitsvektoren & Raumzeitgitter. Planeten per Pinch-Slingshot abwerfen, Masse $M$ per 2× Pinch skalieren.
-5. **3D-Magnetfeld & Modelle (`magnet3d` · Q1/Q2):** 3D-Lorentzkraft-Helix & Kreisbahn ($\vec{v}, \vec{B}, \vec{F}_L$ Drei-Finger-Regel), Spule (Solenoid), Bohrsches Atommodell mit Photonenübergängen und NaCl-Kristallgitter. 1× Pinch dreht frei im 3D-Raum, 2× Pinch zoomt/neigt, Explosionsansicht & Ladungsvorzeichen oben per Pinch umschaltbar.
+1. **Privacy-by-Design (Kein Kamerabild sichtbar):** Die Webcam arbeitet ausschließlich lokal im Browser als Sensor für MediaPipe (`<video>` ist unsichtbar). Auf der Bühne erscheinen nur das physikalische Modell und eine halbtransparente, handähnliche 21-Punkt-Darstellung mit klar erkennbaren Fingergliedern und Gelenken.
+2. **Reine Pinch-Steuerung:** Offene Hände beim Erklären vor der Klasse lösen keinerlei Objektbewegungen aus (nur dezente Hover-Markierungen). Erst der bewusste **Pinch** rastet an Objekten, Labor-Schiebereglern oder oberen Schaltflächen ein.
+3. **Obere 2-Ebenen-Navigation & Air-Pinch-Klick:**
+   - **Zeile 1 (`#topbar`):** Die **5 Themengebiete der Oberstufe** plus ein Themen-Übersichts-Button (`Themen` / Taste `M`) und Smartboard-Werkzeuge (`Pause`, `Raster`, `Formeln`, `Ton`, `Hell/Dunkel`, `Vollbild`, `?`).
+   - **Zeile 2 (`#module-dock`):** Direkte Modul-Auswahl innerhalb des gewählten Themengebiets sowie die Presets & Parameter-Buttons des aktiven Experiments.
+   - Das transparente Hand-Overlay (`#hand-canvas`) liegt **über** den oberen Leisten, sodass die Fingerspitzen beim Air-Pinch-Klick auf alle Buttons und im Themen-Drawer jederzeit frei sichtbar sind.
+4. **Neutraler Hintergrund & Tafelbild-Modus:** Umschaltbar zwischen **Neutral Dunkel** (Standard) und **Neutral Hell** (`T`) inkl. optionalem Messraster (`G`). Mit der `Leertaste` wird jede Simulation als Tafelbild eingefroren, während die getrackten Hände als leuchtender Zeiger aktiv bleiben.
 
 ---
 
-## 5. Projektstruktur (GitHub-Pages-ready)
+## 3. Zuordnung zum Kerncurriculum Physik Niedersachsen (GOST 2022)
+
+### 1. Mechanik & Schwingungen *(E-Phase / Übergang Q1)*
+| Modul | Datei | Lehrplanbezug & Pinch-Steuerung |
+| :--- | :--- | :--- |
+| **Harmonische Schwingungen** | `js/modules/oscillation.js` | Federpendel ($T=2\pi\sqrt{m/D}$) & Fadenpendel ($T=2\pi\sqrt{l/g}$), Dämpfung, synchrones Zeigermodell, Live-$y(t)/v(t)/a(t)$-Oszilloskop & Energiebalken ($E_{\text{pot}}, E_{\text{kin}}, E_{\text{ges}}$). **Pinch:** Masse direkt auslenken, Regler für $D/l$ und $m$. |
+| **Gravitation & Kepler-Bahnen** | `js/modules/gravity.js` | Zentralkraftbewegung, 1.–3. Keplersches Gesetz (Flächensatz-Sektoren), kosmische Geschwindigkeiten ($v_1, v_2$). **Pinch:** Slingshot-Abwurf mit $\vec{v}_0$, `2× Pinch` für Zentralmasse $M$. |
+
+### 2. Elektrische & Magnetische Felder, Induktion *(Q-Phase — gA/eA)*
+| Modul | Datei | Lehrplanbezug & Pinch-Steuerung |
+| :--- | :--- | :--- |
+| **Elektrische Felder & Kondensator** | `js/modules/efield.js` | Homogenes/inhomogenes E-Feld, RK4-Feldlinien, Äquipotentiallinien, Vektorraster, Dipol/Quadrupol/Plattenkondensator, Probeladung $q_0$. **Pinch:** Ladungen & $q_0$ greifen, Polung `±` oben schalten. |
+| **3D-Lorentzkraft, Spule & Atom** | `js/modules/magnet3d.js` | 3D-Lorentzkraft ($\vec{F}_L = q(\vec{v}\times\vec{B})$, Drei-Finger-Regel auf Kreis-/Helixbahn), Spule (Solenoid), Bohrsches Atommodell & NaCl-Kristall. **Pinch:** 1× 3D-Drehen, 2× Zoom/Neigen, Explosion oben schalten. |
+| **Induktion & Lenzsche Regel** | `js/modules/induction.js` | Induktionsgesetz ($U_{\text{ind}} = -N\dot{\Phi}$), Lenzsche Gegenkraft, Zeiger-Voltmeter, Glühlampe, Dual-Oszilloskop $\Phi(t)$ & $U_{\text{ind}}(t)$, Generator-Leiterschleife. **Pinch:** Stabmagnet schnell/langsam durch Spule führen oder Leiterschleife drehen. |
+| **Millikan & Elektronenstrahl** | `js/modules/millikan.js` | **Millikan-Schwebemethode** ($q=mgd/U=n\cdot e$) mit Kraftvektoren und Live-Quantelungs-Diagramm; **Elektronenstrahl im Querfeld** (Braunsche Röhre, Parabelbahn). **Pinch:** Regler für $U$, $U_B$ und $U_A$. |
+
+### 3. Schwingungen, Wellen & Wellenoptik *(Q-Phase / E-Phase)*
+| Modul | Datei | Lehrplanbezug & Pinch-Steuerung |
+| :--- | :--- | :--- |
+| **2D-Wellenwanne & Stehende Welle** | `js/modules/waves.js` | Zwei-Quellen-Interferenz mit Hyperbeln & Gangunterschieds-Sonde $\Delta s/\lambda$, Gegenphase $\Delta\varphi=\pi$, 1D-Eigenmoden ($n=1\dots 6$, Teilwellen, optionaler Oberton-Sinus). **Pinch:** $E_1, E_2$, Sonde greifen; `2× Pinch` für $\lambda$. |
+| **Doppelspalt, Einzelspalt & Gitter** | `js/modules/slit.js` | Exakte Fraunhofer-Beugung & Interferenz ($N=1, 2, 4, 12$), Echtfarben-Beobachtungsschirm, Einzelspalt-Einhüllende, Ordnungen $k$. **Pinch:** Laser-Spektralregler $\lambda$ (380–740 nm), Spaltabstand $g$ & Mess-Fadenkreuz. |
+| **Geometrische Optik & Brechung** | `js/modules/optics.js` | Sammellinse (inkl. Lupe $g<f$), Zerstreuungslinse, Hohlspiegel (3 Hauptstrahlen), Snellius-Brechung & Totalreflexion ($\alpha_G$). **Pinch:** Gegenstand $G$, Brennpunkt $F$ (`2× Pinch`) & Laserwinkel $\alpha$. |
+
+### 4. Quantenobjekte & Atomhülle *(Q-Phase — gA/eA)*
+| Modul | Datei | Lehrplanbezug & Pinch-Steuerung |
+| :--- | :--- | :--- |
+| **Photoeffekt (Gegenfeldmethode)** | `js/modules/photoeffect.js` | Vakuum-Photozelle (Cs, Na, K, Zn), Photonen bis in den UV-Bereich, im Gegenfeld umkehrende Elektronen, Strommesser $I$, Live-**Einstein-Gerade** $E_{\text{kin,max}}(f) = hf - W_A$ mit Messpunkt-Speicher. **Pinch:** Regler für $\lambda$, $U_G$ und Intensität. |
+
+### 5. Atomkern & Radioaktivität *(Q-Phase — gA/eA)*
+| Modul | Datei | Lehrplanbezug & Pinch-Steuerung |
+| :--- | :--- | :--- |
+| **Kernzerfall & Strahlungsablenkung** | `js/modules/nuclear.js` | **Zerfallsgesetz** (400 stochastisch zerfallende Kerne, $N(t)$-Kurve linear & halblogarithmisch $\ln N$, Halbwertszeit-Stufen, optionaler Geiger-Klick) sowie **$\alpha/\beta^-/\gamma$-Strahlung im B-Feld** mit verschiebbaren Papier-/Alu-/Blei-Absorbern. **Pinch:** $T_{1/2}$-/$B$-Regler & Absorberplatten direkt in den Strahl schieben. |
+
+---
+
+## 4. Projektstruktur (GitHub Pages)
 
 ```text
 Hand-Tracking/
-├── index.html              # Hauptseite: Physik-Gestenlabor (GitHub Pages Einstieg)
-├── KONZEPT.md              # Didaktisches & technisches Konzept
+├── index.html                    # Hauptseite (GitHub Pages Einstieg)
+├── KONZEPT.md                    # Curriculum- & Technik-Konzept (dieses Dokument)
 ├── prototyp/
-│   └── index.html          # Ursprünglicher Hand-Tracking-Prototyp (unverändert archiviert)
+│   └── index.html                # Ursprünglicher Hand-Tracking-Prototyp
 ├── css/
-│   └── physik.css          # Neutrales Smartboard-UI (Dunkel & Hell, obere Leisten, Air-Pinch Hover)
+│   └── physik.css                # Neutrales Smartboard-UI (Dunkel/Hell, obere Leisten, Drawer)
 └── js/
-    ├── core.js             # Themes, Mathe/3D-Utilities, One-Euro-Filter, Didaktik-Audio
-    ├── hand-tracker.js     # MediaPipe ohne Kamerabild, handähnliche Darstellung & Air-Pinch-UI
-    ├── app.js              # Hauptsteuerung, HUD, Shortcuts, Dual-Input
+    ├── core.js                   # Themes, 3D-Mathe, Spektralfarben, Pinch-Slider, One-Euro, Audio
+    ├── hand-tracker.js           # Privacy-Tracking, handähnliche Darstellung & Air-Pinch-UI
+    ├── app.js                    # Curriculum-Navigation (5 Gebiete / 11 Module), HUD & Loop
     └── modules/
-        ├── efield.js       # Modul 1: Elektrische Felder
-        ├── waves.js        # Modul 2: Wellen & Interferenz
-        ├── optics.js       # Modul 3: Geometrische Optik & Brechung
-        ├── gravity.js      # Modul 4: Gravitation & Kepler-Bahnen
-        └── magnet3d.js     # Modul 5: 3D-Lorentzkraft, Spule, Atom & Kristall
+        ├── oscillation.js        # Harmonische Schwingungen (Feder-/Fadenpendel)
+        ├── gravity.js            # Gravitation & Kepler-Bahnen
+        ├── efield.js             # Elektrische Felder & Plattenkondensator
+        ├── magnet3d.js           # 3D-Lorentzkraft, Spule, Bohr-Atom & Kristallgitter
+        ├── induction.js          # Induktion & Lenzsche Regel (+ Generator)
+        ├── millikan.js           # Millikan-Versuch & Elektronenstrahl im Querfeld
+        ├── waves.js              # 2D-Wellenwanne & 1D-Stehende Welle
+        ├── slit.js               # Doppelspalt, Einzelspalt & Optisches Gitter
+        ├── optics.js             # Geometrische Optik & Snellius-Brechung
+        ├── photoeffect.js        # Photoeffekt (Gegenfeldmethode & Einstein-Gerade)
+        └── nuclear.js            # Radioaktiver Zerfall & α/β⁻/γ-Strahlungsablenkung
 ```

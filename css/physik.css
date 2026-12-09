@@ -174,20 +174,33 @@ html, body {
   gap: 10px;
 }
 
-.brand-badge {
+.brand-btn {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-weight: 650;
   font-size: 13px;
   letter-spacing: 0.01em;
   color: var(--text);
   white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s ease;
 }
 
-.brand-badge svg {
-  width: 18px;
-  height: 18px;
+.brand-btn:hover,
+.brand-btn.active {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
+}
+
+.brand-btn svg {
+  width: 17px;
+  height: 17px;
   color: var(--accent);
 }
 
@@ -270,33 +283,33 @@ html, body {
   color: var(--accent-text);
 }
 
-.mod-tab.active[data-module="efield"] {
-  background: color-mix(in srgb, var(--c-efield) 18%, transparent);
-  border-color: color-mix(in srgb, var(--c-efield) 52%, transparent);
-  color: var(--text);
-}
-
-.mod-tab.active[data-module="waves"] {
-  background: color-mix(in srgb, var(--c-waves) 18%, transparent);
-  border-color: color-mix(in srgb, var(--c-waves) 52%, transparent);
-  color: var(--text);
-}
-
-.mod-tab.active[data-module="optics"] {
-  background: color-mix(in srgb, var(--c-optics) 18%, transparent);
-  border-color: color-mix(in srgb, var(--c-optics) 55%, transparent);
-  color: var(--text);
-}
-
-.mod-tab.active[data-module="gravity"] {
+.mod-tab.active[data-topic="mechanik"] {
   background: color-mix(in srgb, var(--c-gravity) 20%, transparent);
-  border-color: color-mix(in srgb, var(--c-gravity) 54%, transparent);
+  border-color: color-mix(in srgb, var(--c-gravity) 55%, transparent);
   color: var(--text);
 }
 
-.mod-tab.active[data-module="magnet3d"] {
-  background: color-mix(in srgb, var(--c-magnet) 18%, transparent);
-  border-color: color-mix(in srgb, var(--c-magnet) 52%, transparent);
+.mod-tab.active[data-topic="felder"] {
+  background: color-mix(in srgb, var(--c-efield) 20%, transparent);
+  border-color: color-mix(in srgb, var(--c-efield) 55%, transparent);
+  color: var(--text);
+}
+
+.mod-tab.active[data-topic="wellen"] {
+  background: color-mix(in srgb, var(--c-waves) 20%, transparent);
+  border-color: color-mix(in srgb, var(--c-waves) 55%, transparent);
+  color: var(--text);
+}
+
+.mod-tab.active[data-topic="quanten"] {
+  background: color-mix(in srgb, var(--c-magnet) 20%, transparent);
+  border-color: color-mix(in srgb, var(--c-magnet) 55%, transparent);
+  color: var(--text);
+}
+
+.mod-tab.active[data-topic="kern"] {
+  background: color-mix(in srgb, var(--c-optics) 20%, transparent);
+  border-color: color-mix(in srgb, var(--c-optics) 55%, transparent);
   color: var(--text);
 }
 
@@ -582,12 +595,157 @@ html, body {
   color: var(--accent-text);
 }
 
+/* Modul-Umschalt-Pills im linken Bereich des oberen Docks */
+.dock-btn.dock-mod-btn {
+  border-color: var(--border);
+  background: var(--surface-card);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.dock-btn.dock-mod-btn.active {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  border-color: transparent;
+}
+
 .dock-sep {
   width: 1px;
   height: 22px;
   background: var(--border);
   margin: 0 3px;
   flex-shrink: 0;
+}
+
+/* ============================================================================
+ * Oberes Themengebiets-Menü (Drawer — komplett per Air-Pinch bedienbar)
+ * ========================================================================== */
+#topic-drawer {
+  position: fixed;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  width: min(980px, calc(100vw - 32px));
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  padding: 18px 20px 20px;
+  border-radius: 20px;
+  background: var(--surface-strong);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow);
+  z-index: 42;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#topic-drawer.open {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.drawer-header h2 {
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.drawer-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.drawer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.drawer-topic-box {
+  padding: 12px 13px;
+  border-radius: 14px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+}
+
+.drawer-topic-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.drawer-topic-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.topic-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.drawer-mod-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.drawer-mod-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.drawer-mod-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.drawer-mod-btn.active {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+
+.drawer-mod-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 620;
+}
+
+.drawer-mod-desc {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.35;
 }
 
 /* Air-Pinch Hover- & Klick-Feedback auf allen steuerbaren UI-Buttons */
@@ -792,8 +950,10 @@ button.hand-pressed {
 
 .start-card {
   width: 100%;
-  max-width: 720px;
-  padding: 26px 28px 22px;
+  max-width: 860px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 24px 26px 20px;
   border-radius: 22px;
   background: var(--surface-strong);
   border: 1px solid var(--border);
@@ -871,11 +1031,63 @@ button.hand-pressed {
   flex-shrink: 0;
 }
 
+/* Startbildschirm: Themengebiets-Filter & strukturierte Modul-Gruppen */
+.start-topic-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.filter-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-card);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 560;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.filter-pill:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.filter-pill.active {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.start-module-catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 44vh;
+  overflow-y: auto;
+  padding-right: 4px;
+  margin-bottom: 16px;
+}
+
+.catalog-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 11.5px;
+  font-weight: 680;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
 .module-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 18px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
 }
 
 .module-card {
@@ -1038,7 +1250,8 @@ button.hand-pressed {
 }
 
 @media (max-width: 720px) {
-  .module-grid {
+  .module-grid,
+  .drawer-grid {
     grid-template-columns: 1fr;
   }
   .module-card-wide {

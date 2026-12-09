@@ -279,6 +279,135 @@
   };
 
   // --------------------------------------------------------------------------
+  // 2b. Physikalische Spektralfarben (Wellenlänge nm -> RGB) & Pinch-Regler
+  // --------------------------------------------------------------------------
+  PL.wavelengthToHex = function wavelengthToHex(nm) {
+    let r = 0, g = 0, b = 0;
+    if (nm < 380) {
+      // UV-Bereich: leuchtendes Ultraviolett
+      r = 0.62; g = 0.34; b = 1.0;
+    } else if (nm < 440) {
+      r = -(nm - 440) / (440 - 380); g = 0; b = 1;
+    } else if (nm < 490) {
+      r = 0; g = (nm - 440) / (490 - 440); b = 1;
+    } else if (nm < 510) {
+      r = 0; g = 1; b = -(nm - 510) / (510 - 490);
+    } else if (nm < 580) {
+      r = (nm - 510) / (580 - 510); g = 1; b = 0;
+    } else if (nm < 645) {
+      r = 1; g = -(nm - 645) / (645 - 580); b = 0;
+    } else if (nm <= 760) {
+      r = 1; g = 0; b = 0;
+    } else {
+      r = 0.72; g = 0.14; b = 0.14;
+    }
+    const toHex = (c) => Math.round(PL.clamp(c, 0, 1) * 255).toString(16).padStart(2, "0");
+    return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+  };
+
+  // Einheitlicher, Pinch- und Touch-optimierter Labor-Schieberegler auf dem Canvas
+  PL.hitTestSlider = function hitTestSlider(pt, s, pad = 26) {
+    return (
+      pt.x >= s.x - pad &&
+      pt.x <= s.x + s.w + pad &&
+      pt.y >= s.y - pad &&
+      pt.y <= s.y + pad
+    );
+  };
+
+  PL.sliderValueFromX = function sliderValueFromX(x, s) {
+    const t = PL.clamp((x - s.x) / Math.max(1, s.w), 0, 1);
+    return s.min + t * (s.max - s.min);
+  };
+
+  PL.drawCanvasSlider = function drawCanvasSlider(ctx, s, theme, { hovered = false, grabbed = false } = {}) {
+    const t = PL.clamp((s.value - s.min) / Math.max(1e-6, s.max - s.min), 0, 1);
+    const kx = s.x + t * s.w;
+    const ky = s.y;
+    const accent = s.color || theme.accent;
+
+    ctx.save();
+    // Hintergrund-Karte für gute Lesbarkeit am Smartboard
+    ctx.fillStyle = theme.pillBg;
+    ctx.strokeStyle = grabbed ? accent : hovered ? PL.hexToRgba(accent, 0.75) : theme.pillBorder;
+    ctx.lineWidth = grabbed ? 1.8 : 1.1;
+    ctx.beginPath();
+    ctx.roundRect(s.x - 16, ky - 28, s.w + 32, 48, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    // Label links & Wert rechts
+    ctx.font = "600 11.5px -apple-system, BlinkMacSystemFont, 'Inter', sans-serif";
+    ctx.fillStyle = theme.textMuted;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(s.label, s.x - 6, ky - 14);
+
+    ctx.font = "700 12px ui-monospace, Consolas, monospace";
+    ctx.fillStyle = accent;
+    ctx.textAlign = "right";
+    ctx.fillText(s.valueText || String(s.value), s.x + s.w + 6, ky - 14);
+
+    // Schiene
+    const railY = ky + 5;
+    if (s.spectrum) {
+      const grad = ctx.createLinearGradient(s.x, railY, s.x + s.w, railY);
+      const stops = s.spectrumStops || [
+        [0.0, "#7c3aed"],
+        [0.2, "#3b82f6"],
+        [0.42, "#06b6d4"],
+        [0.58, "#22c55e"],
+        [0.75, "#eab308"],
+        [0.9, "#f97316"],
+        [1.0, "#ef4444"]
+      ];
+      for (const [pos, col] of stops) grad.addColorStop(pos, col);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 6.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(s.x, railY);
+      ctx.lineTo(s.x + s.w, railY);
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle = PL.hexToRgba(theme.text, 0.16);
+      ctx.lineWidth = 5.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(s.x, railY);
+      ctx.lineTo(s.x + s.w, railY);
+      ctx.stroke();
+
+      ctx.strokeStyle = accent;
+      ctx.beginPath();
+      ctx.moveTo(s.x, railY);
+      ctx.lineTo(kx, railY);
+      ctx.stroke();
+    }
+
+    // Hover-/Pinch-Halo am Reglerknopf
+    if (hovered || grabbed) {
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2;
+      ctx.setLineDash(grabbed ? [] : [4, 3]);
+      ctx.beginPath();
+      ctx.arc(kx, railY, 15, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Knopf
+    ctx.fillStyle = accent;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(kx, railY, grabbed ? 9.5 : 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  // --------------------------------------------------------------------------
   // 3. 3D-Matrizen (für das 3D-Lorentzkraft- & Physikmodell-Modul)
   // --------------------------------------------------------------------------
   PL.mat3Identity = function () {
