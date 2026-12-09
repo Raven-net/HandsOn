@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physik-Gestenlabor — Interaktive Visualisierungen für das Smartboard</title>
+  <link rel="stylesheet" href="css/physik.css" />
+</head>
+<body>
+  <!-- Unsichtbares Kamera-Sensor-Element: wird NIEMALS angezeigt (Datenschutz / Smartboard) -->
+  <video id="webcam" autoplay playsinline muted aria-hidden="true"></video>
+
+  <!-- Hauptbühne mit neutralem Hintergrund -->
+  <div id="stage">
+    <canvas id="sim-canvas" aria-label="Interaktive Physik-Visualisierung"></canvas>
+  </div>
+
+  <!-- Eigenes transparentes Overlay für die Hand-Darstellung (liegt ÜBER den oberen Buttons!) -->
+  <canvas id="hand-canvas" aria-hidden="true"></canvas>
+
+  <!-- Obere Smartboard-Steuerleiste -->
+  <header id="topbar" class="hidden" role="banner">
+    <div class="topbar-left">
+      <div class="brand-badge" title="Physik-Gestenlabor">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+          <ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(30 12 12)" />
+          <ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-30 12 12)" />
+          <ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(90 12 12)" />
+        </svg>
+        <span class="brand-title">Physik-Labor</span>
+      </div>
+      <button id="btn-tracking-status" class="status-pill" title="Kamera-Tracking starten oder Status prüfen">
+        <span class="status-dot" id="tracking-dot"></span>
+        <span id="tracking-label">Bereit</span>
+      </button>
+    </div>
+
+    <nav id="module-nav" aria-label="Physik-Module">
+      <button class="mod-tab active" data-module="efield">
+        <span class="mod-num">1</span><span>E-Feld</span>
+      </button>
+      <button class="mod-tab" data-module="waves">
+        <span class="mod-num">2</span><span>Wellen</span>
+      </button>
+      <button class="mod-tab" data-module="optics">
+        <span class="mod-num">3</span><span>Optik</span>
+      </button>
+      <button class="mod-tab" data-module="gravity">
+        <span class="mod-num">4</span><span>Gravitation</span>
+      </button>
+      <button class="mod-tab" data-module="magnet3d">
+        <span class="mod-num">5</span><span>3D-Magnetfeld</span>
+      </button>
+    </nav>
+
+    <div class="topbar-right">
+      <button id="btn-freeze" class="icon-btn" title="Tafelbild einfrieren / fortsetzen (Leertaste)" aria-pressed="false">
+        <svg id="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="8" y1="6" x2="8" y2="18" />
+          <line x1="16" y1="6" x2="16" y2="18" />
+        </svg>
+        <svg id="icon-play" class="hidden" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+          <polygon points="7,5 19,12 7,19" />
+        </svg>
+        <span class="btn-label">Pause</span>
+      </button>
+
+      <button id="btn-grid" class="icon-btn active" title="Neutrales Koordinatenraster ein/aus (G)" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <line x1="9" y1="3" x2="9" y2="21" />
+          <line x1="15" y1="3" x2="15" y2="21" />
+          <line x1="3" y1="9" x2="21" y2="9" />
+          <line x1="3" y1="15" x2="21" y2="15" />
+        </svg>
+      </button>
+
+      <button id="btn-hud" class="icon-btn active" title="Messwerte & Formeln ein/aus (F)" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 18h14" />
+          <path d="M7 14l4-6 3 4 4-6" />
+        </svg>
+      </button>
+
+      <button id="btn-audio" class="icon-btn" title="Didaktische Akustik ein/aus (A)" aria-pressed="false">
+        <svg id="icon-audio-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <line x1="22" y1="9" x2="16" y2="15" />
+          <line x1="16" y1="9" x2="22" y2="15" />
+        </svg>
+        <svg id="icon-audio-on" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+          <path d="M18.8 5.8a9 9 0 0 1 0 12.4" />
+        </svg>
+      </button>
+
+      <button id="btn-theme" class="icon-btn" title="Hintergrund: Neutral Dunkel / Neutral Hell (T)">
+        <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+        <svg id="icon-moon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
+
+      <button id="btn-fullscreen" class="icon-btn" title="Vollbild für Smartboard (V)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 3 21 3 21 9" />
+          <polyline points="9 21 3 21 3 15" />
+          <line x1="21" y1="3" x2="14" y2="10" />
+          <line x1="3" y1="21" x2="10" y2="14" />
+        </svg>
+      </button>
+
+      <button id="btn-help" class="icon-btn" title="Gesten & Tastenkürzel (?)" aria-expanded="false">
+        <span class="help-glyph">?</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Obere Kontext-Werkzeugleiste (direkt unter Topbar — ideal für Air-Pinch!) -->
+  <div id="module-dock" class="hidden" role="toolbar" aria-label="Modul-Steuerung"></div>
+
+  <!-- Einfrieren-Banner (Tafelbild-Modus) -->
+  <div id="freeze-banner" class="hidden" role="status">
+    <span class="freeze-dot"></span>
+    <span>Tafelbild eingefroren — Hände dienen als Zeiger · Leertaste zum Fortsetzen</span>
+  </div>
+
+  <!-- Rechte Live-Messwerte & Formeln Karte -->
+  <aside id="hud-card" class="hidden" aria-label="Messwerte und physikalische Formeln">
+    <div class="hud-header">
+      <span id="hud-topic">Elektrische Felder</span>
+      <span id="hud-grade" class="hud-badge">EF / Q1</span>
+    </div>
+    <div id="hud-formula" class="hud-formula"></div>
+    <div id="hud-metrics" class="hud-metrics"></div>
+    <div id="hud-note" class="hud-note"></div>
+  </aside>
+
+  <!-- Linke kompakte Gesten-Legende für das aktuelle Modul -->
+  <aside id="gesture-guide" class="hidden" aria-label="Aktive Handgesten">
+    <div class="guide-title">
+      <span>Handgesten</span>
+      <span class="guide-hint" id="guide-input-hint">Kamera · Kein Videobild</span>
+    </div>
+    <div id="gesture-list" class="gesture-list"></div>
+  </aside>
+
+  <!-- Dezente Status-Meldung -->
+  <div id="toast-pill" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- Hilfe- & Tastenbelegungs-Panel -->
+  <aside id="help-panel" aria-label="Hilfe und Steuerung">
+    <div class="help-header">
+      <h2>Steuerung &amp; Smartboard-Hilfe</h2>
+      <button id="btn-help-close" class="help-close" aria-label="Schließen">&times;</button>
+    </div>
+    <div id="help-module-content"></div>
+    <div class="help-section">
+      <h3>Smartboard-Tastenkürzel</h3>
+      <div class="help-row"><span class="help-key">1 – 5 / Tab</span><span class="help-desc">Physik-Modul wechseln</span></div>
+      <div class="help-row"><span class="help-key">Leertaste</span><span class="help-desc">Simulation einfrieren (Tafelbild-Modus)</span></div>
+      <div class="help-row"><span class="help-key">T</span><span class="help-desc">Neutral Dunkel / Neutral Hell umschalten</span></div>
+      <div class="help-row"><span class="help-key">G</span><span class="help-desc">Koordinatenraster ein / aus</span></div>
+      <div class="help-row"><span class="help-key">F</span><span class="help-desc">Messwerte &amp; Formeln ein / aus</span></div>
+      <div class="help-row"><span class="help-key">H / I</span><span class="help-desc">Handskelett / Gesten-Hinweise umschalten</span></div>
+      <div class="help-row"><span class="help-key">R</span><span class="help-desc">Aktuelles Modul zurücksetzen</span></div>
+      <div class="help-row"><span class="help-key">V</span><span class="help-desc">Vollbildmodus für Smartboard</span></div>
+    </div>
+    <div class="help-footer">
+      <button id="btn-back-start" class="secondary-btn">Zur Modulübersicht</button>
+    </div>
+  </aside>
+
+  <!-- Startbildschirm (Modulwahl & Datenschutz-Hinweis) -->
+  <section id="start-screen" aria-label="Startbildschirm Physik-Gestenlabor">
+    <div class="start-card">
+      <div class="start-top-row">
+        <div class="start-eyebrow">Interaktives Smartboard-Labor · Sek I &amp; II</div>
+        <button id="btn-start-theme" class="theme-chip" type="button" title="Hintergrund wechseln">
+          <span id="start-theme-label">Neutral Dunkel</span>
+        </button>
+      </div>
+
+      <h1>Physik-Gestenlabor</h1>
+      <p class="start-lead">
+        Steuere physikalische Modelle und alle oberen Schaltflächen präzise per <strong>Pinch</strong> (Daumen &amp; Zeigefinger zusammendrücken) oder direkt am Smartboard.
+        <strong>Das Kamerabild bleibt vollständig verborgen</strong> — auf neutralem Hintergrund erscheinen nur die getrackten Hände und das physikalische Modell.
+      </p>
+
+      <div class="privacy-strip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path d="M9 12l2 2 4-4" />
+        </svg>
+        <span><strong>Smartboard-Prinzip:</strong> Offene Hände bewegen nichts versehentlich · Nur <strong>Pinch</strong> greift Objekte &amp; klickt obere Buttons · Kein Kamerabild sichtbar</span>
+      </div>
+
+      <div class="module-grid" role="radiogroup" aria-label="Startmodul auswählen">
+        <button type="button" class="module-card selected" data-module="efield" aria-checked="true">
+          <div class="mc-head">
+            <span class="mc-icon accent-efield">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <circle cx="7" cy="12" r="3" />
+                <circle cx="17" cy="12" r="3" />
+                <path d="M10 12h4M7 9c2-4 8-4 10 0M7 15c2 4 8 4 10 0" />
+              </svg>
+            </span>
+            <span class="mc-tag">Elektrizität · EF/Q1</span>
+          </div>
+          <div class="mc-title">Elektrische Felder</div>
+          <div class="mc-desc">Ladungen (+q / −q) und Probeladung gezielt per Pinch greifen. Feldlinien, Äquipotentiale &amp; Kondensator live untersuchen.</div>
+        </button>
+
+        <button type="button" class="module-card" data-module="waves" aria-checked="false">
+          <div class="mc-head">
+            <span class="mc-icon accent-waves">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <circle cx="8.5" cy="12" r="2" />
+                <circle cx="8.5" cy="12" r="5.5" stroke-opacity="0.7" />
+                <circle cx="15.5" cy="12" r="2" />
+                <circle cx="15.5" cy="12" r="5.5" stroke-opacity="0.7" />
+              </svg>
+            </span>
+            <span class="mc-tag">Wellenlehre · Q1</span>
+          </div>
+          <div class="mc-title">Wellen &amp; Interferenz</div>
+          <div class="mc-desc">2D-Wellenwanne mit Pinch-greifbaren Erregern, 2× Pinch für λ, Messsonde &amp; 1D-stehende Wellen.</div>
+        </button>
+
+        <button type="button" class="module-card" data-module="optics" aria-checked="false">
+          <div class="mc-head">
+            <span class="mc-icon accent-optics">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <path d="M12 3c2.4 3 2.4 15 0 18-2.4-3-2.4-15 0-18z" />
+                <line x1="2" y1="12" x2="22" y2="12" stroke-opacity="0.45" />
+                <polyline points="3,8 12,8 21,15" />
+              </svg>
+            </span>
+            <span class="mc-tag">Optik · Sek I/II</span>
+          </div>
+          <div class="mc-title">Geometrische Optik</div>
+          <div class="mc-desc">Gegenstand, Brennweite &amp; Laserwinkel per Pinch präzise verstellen — inkl. Lupe und Totalreflexion.</div>
+        </button>
+
+        <button type="button" class="module-card" data-module="gravity" aria-checked="false">
+          <div class="mc-head">
+            <span class="mc-icon accent-gravity">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <circle cx="10.5" cy="12" r="2.8" fill="currentColor" stroke="none" />
+                <ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-18 12 12)" />
+                <circle cx="19" cy="8.5" r="1.6" fill="currentColor" stroke="none" />
+              </svg>
+            </span>
+            <span class="mc-tag">Mechanik · EF/Q1</span>
+          </div>
+          <div class="mc-title">Gravitation &amp; Kepler</div>
+          <div class="mc-desc">Planeten per Pinch-Slingshot starten, Zentralmasse per 2× Pinch variieren &amp; Flächensatz live zeigen.</div>
+        </button>
+
+        <button type="button" class="module-card module-card-wide" data-module="magnet3d" aria-checked="false">
+          <div class="mc-head">
+            <span class="mc-icon accent-magnet">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                <polygon points="12,2.5 20,7 20,17 12,21.5 4,17 4,7" />
+                <polyline points="4,7 12,12 20,7" />
+                <line x1="12" y1="12" x2="12" y2="21.5" />
+              </svg>
+            </span>
+            <span class="mc-tag">3D-Raum · Q1/Q2</span>
+          </div>
+          <div class="mc-title">3D-Lorentzkraft, Spule, Atommodell &amp; Kristall</div>
+          <div class="mc-desc">3D-Modelle per 1× Pinch frei drehen, per 2× Pinch zoomen &amp; neigen — Explosionsansicht &amp; Polung bequem über die oberen Buttons per Pinch umschalten.</div>
+        </button>
+      </div>
+
+      <div class="start-actions">
+        <button id="btn-start-camera" class="btn-primary" type="button">
+          Mit Hand-Tracking starten (ohne Kamerabild)
+        </button>
+        <button id="btn-start-sandbox" class="btn-secondary" type="button">
+          Touch- / Maus-Modus (ohne Kamera)
+        </button>
+      </div>
+
+      <div id="start-status" role="status" aria-live="polite"></div>
+
+      <div class="start-foot">
+        Tipp für das Smartboard: <strong>Leertaste</strong> friert jedes Phänomen als Tafelbild ein · <strong>T</strong> wechselt Hell/Dunkel · <strong>F</strong> schaltet Formeln um
+      </div>
+    </div>
+  </section>
+
+  <!-- Saubere modulare Skripte (funktionieren sowohl über HTTP als auch lokal) -->
+  <script src="js/core.js"></script>
+  <script src="js/hand-tracker.js"></script>
+  <script src="js/modules/efield.js"></script>
+  <script src="js/modules/waves.js"></script>
+  <script src="js/modules/optics.js"></script>
+  <script src="js/modules/gravity.js"></script>
+  <script src="js/modules/magnet3d.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
