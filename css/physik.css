@@ -247,7 +247,7 @@ html, body {
   padding: 4px;
   gap: 3px;
   overflow-x: auto;
-  max-width: 56vw;
+  flex-shrink: 1;
 }
 
 .mod-tab {
@@ -395,7 +395,7 @@ html, body {
  * ========================================================================== */
 #hud-card {
   position: fixed;
-  top: 124px;
+  top: 128px;
   right: 16px;
   width: 282px;
   padding: 13px 15px;
@@ -553,7 +553,7 @@ html, body {
  * ========================================================================== */
 #module-dock {
   position: fixed;
-  top: 64px;
+  top: 68px;
   left: 50%;
   transform: translateX(-50%);
   display: inline-flex;
@@ -622,7 +622,7 @@ html, body {
  * ========================================================================== */
 #topic-drawer {
   position: fixed;
-  top: 66px;
+  top: 68px;
   left: 50%;
   transform: translateX(-50%) translateY(-10px);
   width: min(980px, calc(100vw - 32px));
