@@ -966,6 +966,33 @@
       [17, 18], [18, 19], [19, 20]          // Pinky
     ];
 
+    // Anatomische Fingerglieder mit verjüngenden Kapsel-Faktoren (identisch zur Physikseite)
+    const FINGER_SEGMENTS = [
+      // Daumen
+      { a: 1, b: 2, w: 0.175, pinchFinger: true },
+      { a: 2, b: 3, w: 0.148, pinchFinger: true },
+      { a: 3, b: 4, w: 0.125, pinchFinger: true },
+      // Zeigefinger
+      { a: 5, b: 6, w: 0.145, pinchFinger: true },
+      { a: 6, b: 7, w: 0.122, pinchFinger: true },
+      { a: 7, b: 8, w: 0.102, pinchFinger: true },
+      // Mittelfinger
+      { a: 9, b: 10, w: 0.150, pinchFinger: false },
+      { a: 10, b: 11, w: 0.126, pinchFinger: false },
+      { a: 11, b: 12, w: 0.105, pinchFinger: false },
+      // Ringfinger
+      { a: 13, b: 14, w: 0.138, pinchFinger: false },
+      { a: 14, b: 15, w: 0.116, pinchFinger: false },
+      { a: 15, b: 16, w: 0.096, pinchFinger: false },
+      // Kleiner Finger
+      { a: 17, b: 18, w: 0.118, pinchFinger: false },
+      { a: 18, b: 19, w: 0.098, pinchFinger: false },
+      { a: 19, b: 20, w: 0.084, pinchFinger: false }
+    ];
+
+    const PALM_POLY = [0, 1, 2, 5, 9, 13, 17];
+    const FINGERTIP_IDS = [4, 8, 12, 16, 20];
+
     // Flat-aware note names so Bb3 renders as "Bb3" (exact match to video)
     const NOTE_NAMES_FLAT = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
 
@@ -5647,25 +5674,78 @@
       for (const hand of handSlots) {
         if (!hand.present || hand.landmarks.length !== 21) continue;
         const lm = hand.landmarks;
+        const accentHex = hand.pinching ? "#38bdf8" : null;
+        const s = clamp(hand.handScale, 42, 165);
 
         if (state.showSkeleton) {
-          // Ultra-thin semi-transparent white bone connections (exact match to step_81_shot_1)
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.36)";
-          ctx.lineWidth = 1.05;
+          ctx.save();
+          // PASS 1: Weiche, halbtransparente Handflächen-Silhouette
+          ctx.fillStyle = accentHex ? "rgba(56, 189, 248, 0.12)" : "rgba(226, 232, 240, 0.12)";
+          ctx.strokeStyle = accentHex ? "rgba(56, 189, 248, 0.38)" : "rgba(226, 232, 240, 0.34)";
+          ctx.lineWidth = clamp(s * 0.08, 4, 11);
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+
           ctx.beginPath();
-          for (const [i, j] of HAND_CONNECTIONS) {
-            ctx.moveTo(lm[i].x, lm[i].y);
-            ctx.lineTo(lm[j].x, lm[j].y);
-          }
+          PALM_POLY.forEach((idx, k) => {
+            if (k === 0) ctx.moveTo(lm[idx].x, lm[idx].y);
+            else ctx.lineTo(lm[idx].x, lm[idx].y);
+          });
+          ctx.closePath();
+          ctx.fill();
           ctx.stroke();
 
-          // Crisp 21 white joint dots
-          ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
-          for (let i = 0; i < 21; i++) {
+          // PASS 2: Plastische, verjüngende Fingerglied-Kapseln (hand-like!)
+          ctx.lineCap = "round";
+          for (const seg of FINGER_SEGMENTS) {
+            const pA = lm[seg.a];
+            const pB = lm[seg.b];
+            const capsuleW = clamp(s * seg.w, 5.5, 22);
+            const highlightPinch = seg.pinchFinger && hand.pinching;
+
+            ctx.strokeStyle = highlightPinch
+              ? "rgba(56, 189, 248, 0.30)"
+              : "rgba(226, 232, 240, 0.18)";
+            ctx.lineWidth = capsuleW;
             ctx.beginPath();
-            ctx.arc(lm[i].x, lm[i].y, 2.25, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.moveTo(pA.x, pA.y);
+            ctx.lineTo(pB.x, pB.y);
+            ctx.stroke();
           }
+
+          // PASS 3: Klare innere Knochen-Glieder & Gelenk-Ringe (alle Glieder lesbar)
+          ctx.lineCap = "round";
+          for (const [i, j] of HAND_CONNECTIONS) {
+            const isPinchChain = (i <= 4 && j <= 4) || (i >= 5 && i <= 8 && j >= 5 && j <= 8);
+            ctx.strokeStyle = isPinchChain
+              ? (hand.pinching ? "rgba(56, 189, 248, 0.90)" : "rgba(186, 230, 253, 0.84)")
+              : "rgba(255, 255, 255, 0.50)";
+            ctx.lineWidth = isPinchChain ? 1.9 : 1.35;
+            ctx.beginPath();
+            ctx.moveTo(lm[i].x, lm[i].y);
+            ctx.lineTo(lm[j].x, lm[j].y);
+            ctx.stroke();
+          }
+
+          // 21 Gelenkpunkte (klar abgesetzte Knoten zwischen den Gliedern)
+          for (let i = 0; i < 21; i++) {
+            const isPinchTip = i === 4 || i === 8;
+            const isTip = FINGERTIP_IDS.includes(i);
+            const r = isPinchTip ? 4.2 : isTip ? 3.2 : 2.6;
+
+            ctx.fillStyle = isPinchTip
+              ? "#38bdf8"
+              : isTip
+                ? "#ffffff"
+                : "rgba(255, 255, 255, 0.94)";
+            ctx.strokeStyle = "rgba(15, 23, 42, 0.72)";
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.arc(lm[i].x, lm[i].y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
 
           // In 3D Hologram mode, visualize the computed 3D Palm Normal Vector in vivid neon cyan
           if (state.activeModule === "hologram") {
@@ -5700,19 +5780,34 @@
           }
         }
 
-        // Hollow circular pinch cursor ring at midpoint of thumb & index (hidden while glowing draw-orb or Air Draw brush cursor replaces it)
+        // PASS 4: Präzisions-Pinch-Cursor mit Annäherungslinie (hidden while draw-orb or Air Draw brush replaces it)
         if (!state.drawing.active && state.activeModule !== "draw") {
-          const r = hand.pinching ? 6.8 : 9.2;
+          if (!hand.pinching && hand.pinchRatio < 0.72) {
+            ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(lm[4].x, lm[4].y);
+            ctx.lineTo(lm[8].x, lm[8].y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          const r = hand.pinching ? 8.2 : 10.5;
           ctx.beginPath();
           ctx.arc(hand.pinchPos.x, hand.pinchPos.y, r, 0, Math.PI * 2);
           ctx.strokeStyle = hand.pinching
-            ? "rgba(255, 255, 255, 0.98)"
-            : "rgba(255, 255, 255, 0.82)";
-          ctx.lineWidth = hand.pinching ? 1.85 : 1.35;
+            ? "#38bdf8"
+            : "rgba(255, 255, 255, 0.88)";
+          ctx.lineWidth = hand.pinching ? 2.5 : 1.45;
           ctx.stroke();
 
           if (hand.pinching) {
-            ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+            ctx.fillStyle = "rgba(56, 189, 248, 0.28)";
+            ctx.fill();
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(hand.pinchPos.x, hand.pinchPos.y, 2.5, 0, Math.PI * 2);
             ctx.fill();
           }
         }
