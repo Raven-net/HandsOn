@@ -1,0 +1,453 @@
+/* ============================================================================
+ * HandsOn — Zentrales Hauptportal (Analysis · Physik · Fun)
+ * Neutral Dunkel & Neutral Hell, optimiert für Smartboard, iPad & Desktop
+ * ========================================================================== */
+
+:root {
+  --bg-page: #0a0d14;
+  --bg-radial: radial-gradient(circle at 50% 0%, #172033 0%, #090c12 72%);
+  --surface: rgba(16, 20, 30, 0.86);
+  --surface-card: rgba(255, 255, 255, 0.04);
+  --surface-hover: rgba(255, 255, 255, 0.08);
+  --border: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --text: #f1f5f9;
+  --text-muted: rgba(226, 232, 240, 0.72);
+  --text-dim: rgba(226, 232, 240, 0.48);
+  --shadow: 0 22px 54px rgba(0, 0, 0, 0.52);
+  --shadow-soft: 0 10px 28px rgba(0, 0, 0, 0.34);
+
+  --accent: #38bdf8;
+  --accent-bg: rgba(56, 189, 248, 0.16);
+  --accent-border: rgba(56, 189, 248, 0.52);
+  --accent-text: #bae6fd;
+
+  --btn-primary-bg: #f1f5f9;
+  --btn-primary-text: #0f172a;
+}
+
+body.theme-light {
+  --bg-page: #eef2f6;
+  --bg-radial: radial-gradient(circle at 50% 0%, #ffffff 0%, #e7edf4 78%);
+  --surface: rgba(255, 255, 255, 0.90);
+  --surface-card: rgba(15, 23, 42, 0.03);
+  --surface-hover: rgba(15, 23, 42, 0.065);
+  --border: rgba(15, 23, 42, 0.11);
+  --border-strong: rgba(15, 23, 42, 0.22);
+  --text: #0f172a;
+  --text-muted: rgba(15, 23, 42, 0.72);
+  --text-dim: rgba(15, 23, 42, 0.52);
+  --shadow: 0 20px 48px rgba(15, 23, 42, 0.12);
+  --shadow-soft: 0 8px 24px rgba(15, 23, 42, 0.08);
+
+  --accent: #0284c7;
+  --accent-bg: rgba(2, 132, 199, 0.12);
+  --accent-border: rgba(2, 132, 199, 0.42);
+  --accent-text: #0369a1;
+
+  --btn-primary-bg: #0f172a;
+  --btn-primary-text: #f8fafc;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  min-height: 100%;
+  min-height: 100dvh;
+  background: var(--bg-page);
+  background-image: var(--bg-radial);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, a {
+  touch-action: manipulation;
+}
+
+.hub-shell {
+  width: 100%;
+  max-width: 1120px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 28px 22px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+}
+
+/* ============================================================================
+ * Kopfbereich
+ * ========================================================================== */
+.hub-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hub-eyebrow {
+  font-size: 11px;
+  font-weight: 680;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.hub-header h1 {
+  font-size: clamp(26px, 3.6vw, 38px);
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+
+.hub-lead {
+  max-width: 680px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 560;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-soft);
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+/* ============================================================================
+ * Steuerungsmodus-Vorwahl (überspringt den Startbildschirm der Zielseite!)
+ * ========================================================================== */
+.mode-panel {
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mode-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.mode-panel-title {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.mode-panel-sub {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.mode-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-card);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.mode-option:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.mode-option.selected {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 1px var(--accent-border);
+}
+
+.mode-opt-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 630;
+}
+
+.mode-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  flex-shrink: 0;
+  transition: all 0.16s ease;
+}
+
+.mode-option.selected .mode-dot {
+  background: #34d399;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.75);
+}
+
+.mode-opt-desc {
+  font-size: 11.8px;
+  line-height: 1.42;
+  color: var(--text-muted);
+}
+
+/* ============================================================================
+ * 3 Bereichs-Karten (Analysis · Physik · Fun)
+ * ========================================================================== */
+.area-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.area-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 22px 18px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  overflow: hidden;
+}
+
+.area-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--card-accent, var(--accent));
+  opacity: 0.9;
+}
+
+.area-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--card-accent, var(--accent)) 55%, var(--border));
+}
+
+.area-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.area-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--card-accent, var(--accent)) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 40%, transparent);
+  color: var(--card-accent, var(--accent));
+  flex-shrink: 0;
+}
+
+.area-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.area-badge {
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.area-card h2 {
+  font-size: 21px;
+  font-weight: 670;
+  letter-spacing: -0.015em;
+  margin-bottom: 8px;
+}
+
+.area-desc {
+  font-size: 13.2px;
+  line-height: 1.54;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  font-size: 11px;
+  font-weight: 560;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.area-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.launch-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 15px;
+  border-radius: 13px;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  font-size: 13.5px;
+  font-weight: 620;
+  text-decoration: none;
+  transition: transform 0.14s ease, opacity 0.16s ease;
+}
+
+.launch-btn:hover {
+  transform: translateY(-1px);
+  opacity: 0.93;
+}
+
+.launch-arrow {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.direct-link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--text-dim);
+  padding: 0 2px;
+}
+
+.direct-link {
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  text-decoration: none;
+  border-bottom: 1px dashed var(--border-strong);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.direct-link:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ============================================================================
+ * Fußzeile
+ * ========================================================================== */
+.hub-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.hub-footer strong {
+  color: var(--text-muted);
+}
+
+.hub-footer code {
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 11.5px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+/* ============================================================================
+ * Responsive (iPad Hochformat / Querformat & Smartphones)
+ * ========================================================================== */
+@media (max-width: 980px) {
+  .area-grid {
+    grid-template-columns: 1fr;
+  }
+  .mode-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .hub-shell {
+    padding: 18px 14px 28px;
+    gap: 16px;
+  }
+  .hub-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .theme-toggle {
+    align-self: flex-start;
+  }
+}

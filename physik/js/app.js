@@ -177,8 +177,8 @@
   const btnDrawerClose = document.getElementById("btn-drawer-close");
 
   const btnTrackingStatus = document.getElementById("btn-tracking-status");
-  const trackingDotEl = document.getElementById("tracking-dot");
-  const trackingLabelEl = document.getElementById("tracking-label");
+  const trackingDot1El = document.getElementById("tracking-dot-1");
+  const trackingDot2El = document.getElementById("tracking-dot-2");
 
   const btnFreeze = document.getElementById("btn-freeze");
   const iconPause = document.getElementById("icon-pause");
@@ -218,10 +218,26 @@
 
   const tracker = new PL.HandTracker(videoEl);
 
+  function detectRequestedModule() {
+    const params = new URLSearchParams(window.location.search);
+    const candidate = params.get("modul") || params.get("m") || (window.location.hash ? window.location.hash.replace(/^#/, "") : "");
+    if (candidate && ALL_MODULES_FLAT.includes(candidate)) return candidate;
+    return "efield";
+  }
+
+  function detectAutoLaunchMode() {
+    const mode = (new URLSearchParams(window.location.search).get("mode") || "").toLowerCase();
+    if (mode === "camera" || mode === "hand" || mode === "gestures") return "camera";
+    if (mode === "touch" || mode === "mouse" || mode === "sandbox") return "touch";
+    return null;
+  }
+
+  const initialModule = detectRequestedModule();
+
   const app = {
     started: false,
-    activeModuleId: "efield",
-    selectedStartModule: "efield",
+    activeModuleId: initialModule,
+    selectedStartModule: initialModule,
     startFilterTopic: "all",
     lastModuleByTopic: {},
     themeId: "dark",
@@ -579,17 +595,31 @@
 
   function updateTrackingPill() {
     if (!tracker.cameraActive) {
-      trackingDotEl.className = "status-dot";
-      trackingLabelEl.textContent = "Touch / Maus · Kamera";
+      btnTrackingStatus.classList.remove("cam-active", "cam-searching");
+      btnTrackingStatus.title = "Touch / Maus aktiv · Tippen zum Starten des Hand-Trackings (kein Kamerabild)";
+      trackingDot1El.className = "status-dot";
+      trackingDot2El.className = "status-dot hidden";
       return;
     }
     const count = tracker.getPresentHands().length;
-    if (count > 0) {
-      trackingDotEl.className = "status-dot active";
-      trackingLabelEl.textContent = count === 1 ? "Privatsphäre · 1 Hand" : "Privatsphäre · 2 Hände";
+    if (count >= 2) {
+      btnTrackingStatus.classList.add("cam-active");
+      btnTrackingStatus.classList.remove("cam-searching");
+      btnTrackingStatus.title = "Privatsphäre-Tracking aktiv (kein Kamerabild) · 2 Hände erkannt";
+      trackingDot1El.className = "status-dot active";
+      trackingDot2El.className = "status-dot active";
+    } else if (count === 1) {
+      btnTrackingStatus.classList.add("cam-active");
+      btnTrackingStatus.classList.remove("cam-searching");
+      btnTrackingStatus.title = "Privatsphäre-Tracking aktiv (kein Kamerabild) · 1 Hand erkannt";
+      trackingDot1El.className = "status-dot active";
+      trackingDot2El.className = "status-dot hidden";
     } else {
-      trackingDotEl.className = "status-dot searching";
-      trackingLabelEl.textContent = "Privatsphäre · Hände heben";
+      btnTrackingStatus.classList.remove("cam-active");
+      btnTrackingStatus.classList.add("cam-searching");
+      btnTrackingStatus.title = "Privatsphäre-Tracking aktiv (kein Kamerabild) · Hände heben";
+      trackingDot1El.className = "status-dot searching";
+      trackingDot2El.className = "status-dot hidden";
     }
   }
 
@@ -890,8 +920,16 @@
     }
   });
 
-  // Initialisierung
-  setTheme("dark", true);
+  // Initialisierung (inkl. Direktstart bei ?mode=touch oder ?mode=camera vom Hauptportal)
+  const reqTheme = new URLSearchParams(window.location.search).get("theme");
+  setTheme(reqTheme === "light" ? "light" : "dark", true);
   renderStartCatalog();
   requestAnimationFrame(mainLoop);
+
+  const autoMode = detectAutoLaunchMode();
+  if (autoMode === "touch") {
+    launchSandbox();
+  } else if (autoMode === "camera") {
+    launchWithCamera();
+  }
 })(window);

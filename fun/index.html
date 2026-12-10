@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Fun — Spatial Hand Lab · Kreativ &amp; Spiel</title>
+  <link rel="stylesheet" href="css/fun.css?v=20261210-1" />
+</head>
+<body>
+
+  <!-- Bühne: Optionales AR-Kamerabild (standardmäßig aus Privatsphäre-Gründen unsichtbar) + Simulations-Canvas -->
+  <div id="stage">
+    <video id="webcam" playsinline muted autoplay></video>
+    <canvas id="sim-canvas"></canvas>
+  </div>
+
+  <!-- Dediziertes Hand-Overlay über allen UI-Elementen -->
+  <canvas id="hand-canvas"></canvas>
+
+  <!-- Obere Steuerleiste: Portal-Link + 1-/2-Punkte-Handindikator + dynamische Modul-Tabs + Werkzeuge -->
+  <header id="topbar">
+    <div class="topbar-left">
+      <a href="../index.html" class="brand-btn" title="Zurück zur Portal-Übersicht (Alle Bereiche)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+        <span class="brand-title">Fun Lab</span>
+      </a>
+      <button id="btn-tracking-status" class="status-pill" type="button" title="Touch/Maus-Modus — Klicken zum Aktivieren des Hand-Trackings" aria-label="Hand-Tracking-Status">
+        <span id="tracking-dot-1" class="status-dot"></span>
+        <span id="tracking-dot-2" class="status-dot hidden"></span>
+      </button>
+    </div>
+
+    <!-- Dynamisch aus registrierten Fun-Modulen (FunLab.moduleOrder) erzeugt -->
+    <nav id="module-nav" aria-label="Fun-Module"></nav>
+
+    <div class="topbar-right">
+      <button id="btn-cam-bg" class="icon-btn" type="button" title="Optionales AR-Kamerabild im Hintergrund ein-/ausblenden">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M23 7l-7 5 7 5V7z"></path>
+          <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+        </svg>
+      </button>
+      <button id="btn-audio" class="icon-btn active" type="button" title="Ton ein-/ausschalten">
+        <svg id="icon-audio-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="icon-audio-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+      <button id="btn-fullscreen" class="icon-btn" type="button" title="Vollbild (Präsentation / Smartboard)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <polyline points="9 21 3 21 3 15"></polyline>
+          <line x1="21" y1="3" x2="14" y2="10"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+      </button>
+      <button id="btn-help" class="icon-btn" type="button" title="Gesten &amp; Kurzhilfe">
+        <span class="help-glyph">?</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Kontext-Dock für das aktive Fun-Modul (Air-Pinch-klickbar!) -->
+  <div id="module-dock" role="toolbar" aria-label="Modul-Optionen"></div>
+
+  <!-- Gesten-Legende unten links -->
+  <aside id="gesture-guide" aria-label="Gestensteuerung">
+    <div class="guide-title">
+      <span id="guide-mod-name">Air Strings</span>
+      <span>Gesten</span>
+    </div>
+    <div id="gesture-list" class="gesture-list"></div>
+  </aside>
+
+  <!-- Dezenter Toast-Hinweis -->
+  <div id="toast-pill" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- Hilfe-Panel -->
+  <section id="help-panel" aria-label="Hilfe und Tastenkürzel">
+    <div class="help-header">
+      <h2>Fun Lab · Bedienung</h2>
+      <button id="btn-help-close" class="help-close" type="button" aria-label="Schließen">&times;</button>
+    </div>
+
+    <div class="help-section">
+      <h3>Universelle Gesten</h3>
+      <div class="help-row"><span class="help-key">Pinch auf Button</span><span class="help-desc">Tabs &amp; Dock-Buttons aus der Luft klicken</span></div>
+      <div class="help-row"><span class="help-key">Fingerschnipsen</span><span class="help-desc">Schnell-Aktion (Leeren, Nächstes 3D-Objekt, Pulse)</span></div>
+      <div class="help-row"><span class="help-key">1–2 Punkte oben</span><span class="help-desc">Zeigt erkannte Hände (klickbar für Kamera)</span></div>
+    </div>
+
+    <div class="help-section">
+      <h3>Tastenkürzel</h3>
+      <div class="help-row"><span class="help-key">Tab</span><span class="help-desc">Nächstes Fun-Modul</span></div>
+      <div class="help-row"><span class="help-key">1 – 6</span><span class="help-desc">Stimme / 3D-Objekt / Palette / Farbe wählen</span></div>
+      <div class="help-row"><span class="help-key">R</span><span class="help-desc">Aktuelles Modul zurücksetzen</span></div>
+      <div class="help-row"><span class="help-key">H / I</span><span class="help-desc">Handskelett / Gesten-Legende ein/aus</span></div>
+      <div class="help-row"><span class="help-key">M</span><span class="help-desc">Ton stummschalten</span></div>
+    </div>
+
+    <div class="help-footer">
+      <button id="btn-reopen-start" class="secondary-btn" type="button">Zur Fun-Modul-Übersicht</button>
+      <a href="../index.html" class="secondary-btn">← Alle Bereiche (Portal)</a>
+    </div>
+  </section>
+
+  <!-- Startbildschirm (wird bei ?mode=camera|touch vom Hauptportal übersprungen!) -->
+  <div id="start-screen">
+    <div class="start-card">
+      <div class="start-top-row">
+        <div class="start-eyebrow">Spatial Hand Lab · Modular</div>
+        <a href="../index.html" class="theme-chip">← Alle Bereiche</a>
+      </div>
+      <h1>Fun — Kreativ &amp; Spiel</h1>
+      <p class="start-lead">
+        Interaktive Hand-Tracking-Experimente zum Ausprobieren, Musizieren, Zeichnen und Staunen.
+        <strong>Kein Kamerabild im Standard-Modus sichtbar</strong> — die Handerkennung läuft vollständig lokal im Browser
+        (AR-Kamerahintergrund optional oben rechts zuschaltbar).
+      </p>
+
+      <!-- Dynamisch aus allen via FunLab.registerModule(...) geladenen Modulen befüllt -->
+      <div id="start-module-catalog" class="module-grid"></div>
+
+      <div class="start-actions">
+        <button id="btn-start-camera" class="btn-primary" type="button">Mit Fingergesten starten (Kamera)</button>
+        <button id="btn-start-sandbox" class="btn-secondary" type="button">Ohne Kamera starten (Touch / Maus)</button>
+      </div>
+
+      <div id="start-status" aria-live="polite"></div>
+
+      <p class="start-foot">
+        <strong>Modular erweiterbar:</strong> Jedes Modul ist eine eigenständige JS-Datei unter <code>fun/js/modules/</code> und registriert sich automatisch.
+      </p>
+    </div>
+  </div>
+
+  <!-- Core, Audio & Hand-Tracking -->
+  <script src="js/core.js?v=20261210-1"></script>
+  <script src="js/sound-engine.js?v=20261210-1"></script>
+  <script src="js/hand-tracker.js?v=20261210-1"></script>
+
+  <!-- Plug-in Fun-Module (neue Module einfach hier ergänzen!) -->
+  <script src="js/modules/strings.js?v=20261210-1"></script>
+  <script src="js/modules/hologram.js?v=20261210-1"></script>
+  <script src="js/modules/field.js?v=20261210-1"></script>
+  <script src="js/modules/draw.js?v=20261210-1"></script>
+
+  <!-- Haupt-Controller -->
+  <script src="js/app.js?v=20261210-1"></script>
+</body>
+</html>

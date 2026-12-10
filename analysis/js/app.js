@@ -233,6 +233,13 @@
     return "diff-basics";
   }
 
+  function detectAutoLaunchMode() {
+    const mode = (new URLSearchParams(window.location.search).get("mode") || "").toLowerCase();
+    if (mode === "camera" || mode === "hand" || mode === "gestures") return "camera";
+    if (mode === "touch" || mode === "mouse" || mode === "sandbox") return "touch";
+    return null;
+  }
+
   const initialModule = detectRequestedModule();
 
   const app = {
@@ -1090,8 +1097,16 @@
     }
   });
 
-  // Initialisierung
-  setTheme("dark", true);
+  // Initialisierung (Direktaufruf /analysis/ zeigt Startbildschirm; ?mode=touch|camera vom Portal startet direkt!)
+  const reqTheme = new URLSearchParams(window.location.search).get("theme");
+  setTheme(reqTheme === "light" ? "light" : "dark", true);
   renderStartCatalog();
   requestAnimationFrame(mainLoop);
+
+  const autoMode = detectAutoLaunchMode();
+  if (autoMode === "touch") {
+    launchSandbox();
+  } else if (autoMode === "camera") {
+    launchWithCamera();
+  }
 })(window);

@@ -1424,6 +1424,28 @@ button.hand-pressed {
 
 .help-footer {
   padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.portal-link-btn {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}
+
+.start-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.portal-chip {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
 }
 
 .secondary-btn {

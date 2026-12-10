@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Physik-Gestenlabor — Oberstufe Niedersachsen (Smartboard)</title>
+  <link rel="stylesheet" href="css/physik.css?v=20261210-3" />
+</head>
+<body>
+  <!-- Unsichtbares Kamera-Sensor-Element: wird NIEMALS angezeigt (Datenschutz / Smartboard) -->
+  <video id="webcam" autoplay playsinline muted aria-hidden="true"></video>
+
+  <!-- Hauptbühne mit neutralem Hintergrund -->
+  <div id="stage">
+    <canvas id="sim-canvas" aria-label="Interaktive Physik-Visualisierung"></canvas>
+  </div>
+
+  <!-- Eigenes transparentes Overlay für die Hand-Darstellung (liegt ÜBER den oberen Buttons!) -->
+  <canvas id="hand-canvas" aria-hidden="true"></canvas>
+
+  <!-- Obere Smartboard-Steuerleiste (Zeile 1: 5 Themengebiete KC Niedersachsen) -->
+  <header id="topbar" class="hidden" role="banner">
+    <div class="topbar-left">
+      <button id="btn-topics-menu" class="brand-btn" type="button" title="Alle Themen & Module anzeigen (M)" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+          <ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(30 12 12)" />
+          <ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-30 12 12)" />
+          <ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(90 12 12)" />
+        </svg>
+        <span class="brand-title">Themen</span>
+      </button>
+      <button id="btn-tracking-status" class="status-pill" type="button" title="Touch / Maus aktiv · Tippen zum Starten des Hand-Trackings (kein Kamerabild)" aria-label="Hand-Tracking Status">
+        <span class="status-dot" id="tracking-dot-1"></span>
+        <span class="status-dot hidden" id="tracking-dot-2"></span>
+      </button>
+    </div>
+
+    <!-- 5 Themengebiete der gymnasialen Oberstufe Niedersachsen -->
+    <nav id="module-nav" aria-label="Themengebiete der Oberstufe"></nav>
+
+    <div class="topbar-right">
+      <button id="btn-freeze" class="icon-btn" type="button" title="Tafelbild einfrieren / fortsetzen (Leertaste)" aria-pressed="false">
+        <svg id="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="8" y1="6" x2="8" y2="18" />
+          <line x1="16" y1="6" x2="16" y2="18" />
+        </svg>
+        <svg id="icon-play" class="hidden" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+          <polygon points="7,5 19,12 7,19" />
+        </svg>
+        <span class="btn-label">Pause</span>
+      </button>
+
+      <button id="btn-grid" class="icon-btn active" type="button" title="Neutrales Koordinatenraster ein/aus (G)" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <line x1="9" y1="3" x2="9" y2="21" />
+          <line x1="15" y1="3" x2="15" y2="21" />
+          <line x1="3" y1="9" x2="21" y2="9" />
+          <line x1="3" y1="15" x2="21" y2="15" />
+        </svg>
+      </button>
+
+      <button id="btn-hud" class="icon-btn active" type="button" title="Messwerte & Formeln ein/aus (F)" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 18h14" />
+          <path d="M7 14l4-6 3 4 4-6" />
+        </svg>
+      </button>
+
+      <button id="btn-audio" class="icon-btn" type="button" title="Didaktische Akustik ein/aus (A)" aria-pressed="false">
+        <svg id="icon-audio-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <line x1="22" y1="9" x2="16" y2="15" />
+          <line x1="16" y1="9" x2="22" y2="15" />
+        </svg>
+        <svg id="icon-audio-on" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+          <path d="M18.8 5.8a9 9 0 0 1 0 12.4" />
+        </svg>
+      </button>
+
+      <button id="btn-theme" class="icon-btn" type="button" title="Hintergrund: Neutral Dunkel / Neutral Hell (T)">
+        <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+        <svg id="icon-moon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
+
+      <button id="btn-fullscreen" class="icon-btn" type="button" title="Vollbild für Smartboard (V)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 3 21 3 21 9" />
+          <polyline points="9 21 3 21 3 15" />
+          <line x1="21" y1="3" x2="14" y2="10" />
+          <line x1="3" y1="21" x2="10" y2="14" />
+        </svg>
+      </button>
+
+      <button id="btn-help" class="icon-btn" type="button" title="Gesten & Tastenkürzel (?)" aria-expanded="false">
+        <span class="help-glyph">?</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Zeile 2: Module des Themengebiets + Kontext-Steuerung (Air-Pinch-klickbar!) -->
+  <div id="module-dock" class="hidden" role="toolbar" aria-label="Modul-Auswahl und Steuerung"></div>
+
+  <!-- Strukturierte Themen-Übersicht (Drawer oben, komplett per Air-Pinch bedienbar) -->
+  <aside id="topic-drawer" aria-label="Themengebiete und Module der Oberstufe">
+    <div class="drawer-header">
+      <div>
+        <h2>Kerncurriculum Physik — Oberstufe Niedersachsen</h2>
+        <p class="drawer-sub">Wähle per Pinch oder Touch ein Themengebiet und Experiment aus</p>
+      </div>
+      <button id="btn-drawer-close" class="help-close" type="button" aria-label="Schließen">&times;</button>
+    </div>
+    <div id="drawer-content" class="drawer-grid"></div>
+  </aside>
+
+  <!-- Einfrieren-Banner (Tafelbild-Modus) -->
+  <div id="freeze-banner" class="hidden" role="status">
+    <span class="freeze-dot"></span>
+    <span>Tafelbild eingefroren — Hände dienen als Zeiger · Leertaste zum Fortsetzen</span>
+  </div>
+
+  <!-- Rechte Live-Messwerte & Formeln Karte -->
+  <aside id="hud-card" class="hidden" aria-label="Messwerte und physikalische Formeln">
+    <div class="hud-header">
+      <span id="hud-topic">Elektrische Felder</span>
+      <span id="hud-grade" class="hud-badge">Q-Phase</span>
+    </div>
+    <div id="hud-formula" class="hud-formula"></div>
+    <div id="hud-metrics" class="hud-metrics"></div>
+    <div id="hud-note" class="hud-note"></div>
+  </aside>
+
+  <!-- Linke kompakte Gesten-Legende für das aktuelle Modul -->
+  <aside id="gesture-guide" class="hidden" aria-label="Aktive Handgesten">
+    <div class="guide-title">
+      <span>Pinch-Steuerung</span>
+      <span class="guide-hint" id="guide-input-hint">Kamera · Kein Videobild</span>
+    </div>
+    <div id="gesture-list" class="gesture-list"></div>
+  </aside>
+
+  <!-- Dezente Status-Meldung -->
+  <div id="toast-pill" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- Hilfe- & Tastenbelegungs-Panel -->
+  <aside id="help-panel" aria-label="Hilfe und Steuerung">
+    <div class="help-header">
+      <h2>Steuerung &amp; Smartboard-Hilfe</h2>
+      <button id="btn-help-close" class="help-close" type="button" aria-label="Schließen">&times;</button>
+    </div>
+    <div id="help-module-content"></div>
+    <div class="help-section">
+      <h3>Smartboard-Tastenkürzel</h3>
+      <div class="help-row"><span class="help-key">1 – 5</span><span class="help-desc">Themengebiet wechseln</span></div>
+      <div class="help-row"><span class="help-key">Tab / M</span><span class="help-desc">Nächstes Modul · Themen-Übersicht</span></div>
+      <div class="help-row"><span class="help-key">Leertaste</span><span class="help-desc">Tafelbild einfrieren (Zeiger-Modus)</span></div>
+      <div class="help-row"><span class="help-key">T / G / F</span><span class="help-desc">Hell/Dunkel · Raster · Formeln</span></div>
+      <div class="help-row"><span class="help-key">A / V</span><span class="help-desc">Akustik ein/aus · Vollbild</span></div>
+      <div class="help-row"><span class="help-key">H / I / R</span><span class="help-desc">Hand · Hinweise · Modul-Reset</span></div>
+    </div>
+    <div class="help-footer">
+      <button id="btn-back-start" class="secondary-btn" type="button">Zur Start-Übersicht</button>
+      <a href="../index.html" class="secondary-btn portal-link-btn">← Alle Bereiche (Portal)</a>
+    </div>
+  </aside>
+
+  <!-- Startbildschirm (nach den 5 KC-Niedersachsen-Themengebieten gegliedert) -->
+  <section id="start-screen" aria-label="Startbildschirm Physik-Gestenlabor">
+    <div class="start-card">
+      <div class="start-top-row">
+        <div class="start-eyebrow">Kerncurriculum Physik · Gymnasiale Oberstufe Niedersachsen</div>
+        <div class="start-top-actions">
+          <a href="../index.html" class="theme-chip portal-chip" title="Zurück zum Hauptportal">← Alle Bereiche</a>
+          <button id="btn-start-theme" class="theme-chip" type="button" title="Hintergrund wechseln">
+            <span id="start-theme-label">Neutral Dunkel</span>
+          </button>
+        </div>
+      </div>
+
+      <h1>Physik-Gestenlabor</h1>
+      <p class="start-lead">
+        11 interaktive Oberstufen-Experimente und Modelle — strukturiert nach den 5 Themengebieten der Oberstufe.
+        Steuerung ausschließlich per <strong>Pinch</strong> (Daumen + Zeigefinger) oder Touch/Maus; <strong>das Kamerabild bleibt vollständig verborgen</strong>.
+      </p>
+
+      <div class="privacy-strip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path d="M9 12l2 2 4-4" />
+        </svg>
+        <span><strong>Smartboard-Prinzip:</strong> Offene Hände bewegen nichts versehentlich · Nur <strong>Pinch</strong> greift Objekte &amp; klickt obere Buttons · Kein Kamerabild sichtbar</span>
+      </div>
+
+      <!-- Themengebiet-Filter auf dem Startbildschirm -->
+      <div id="start-topic-filter" class="start-topic-filter" role="tablist" aria-label="Themengebiet filtern"></div>
+
+      <!-- Dynamisch generierte, thematisch gruppierte Modulkarten -->
+      <div id="start-module-catalog" class="start-module-catalog" role="radiogroup" aria-label="Startmodul auswählen"></div>
+
+      <div class="start-actions">
+        <button id="btn-start-camera" class="btn-primary" type="button">
+          Mit Hand-Tracking starten (ohne Kamerabild)
+        </button>
+        <button id="btn-start-sandbox" class="btn-secondary" type="button">
+          Touch- / Maus-Modus (ohne Kamera)
+        </button>
+      </div>
+
+      <div id="start-status" role="status" aria-live="polite"></div>
+
+      <div class="start-foot">
+        <strong>Leertaste</strong> friert als Tafelbild ein · <strong>M</strong> öffnet alle Themengebiete · <strong>T</strong> wechselt Hell/Dunkel · <strong>F</strong> Formeln
+      </div>
+    </div>
+  </section>
+
+  <!-- Modulare Skripte (mit Cache-Busting für zuverlässiges Nachladen auf GitHub Pages) -->
+  <script src="js/core.js?v=20261210-3"></script>
+  <script src="js/hand-tracker.js?v=20261210-3"></script>
+  <!-- Themengebiet 1: Mechanik & Schwingungen -->
+  <script src="js/modules/oscillation.js?v=20261210-3"></script>
+  <script src="js/modules/gravity.js?v=20261210-3"></script>
+  <!-- Themengebiet 2: Elektrische & Magnetische Felder, Induktion -->
+  <script src="js/modules/efield.js?v=20261210-3"></script>
+  <script src="js/modules/magnet3d.js?v=20261210-3"></script>
+  <script src="js/modules/induction.js?v=20261210-3"></script>
+  <script src="js/modules/millikan.js?v=20261210-3"></script>
+  <!-- Themengebiet 3: Wellen & Optik -->
+  <script src="js/modules/waves.js?v=20261210-3"></script>
+  <script src="js/modules/slit.js?v=20261210-3"></script>
+  <script src="js/modules/optics.js?v=20261210-3"></script>
+  <!-- Themengebiet 4: Quantenobjekte & Atomhülle -->
+  <script src="js/modules/photoeffect.js?v=20261210-3"></script>
+  <!-- Themengebiet 5: Atomkern & Radioaktivität -->
+  <script src="js/modules/nuclear.js?v=20261210-3"></script>
+  <!-- Hauptsteuerung -->
+  <script src="js/app.js?v=20261210-3"></script>
+</body>
+</html>
