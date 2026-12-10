@@ -1,0 +1,53 @@
+# Konzept: Analysis-Gestenlabor — Gymnasiale Oberstufe Niedersachsen (Jg. 11 & eA / LK)
+
+## 1. Leitidee & Zielsetzung
+
+Das **Analysis-Gestenlabor** (`analysis/index.html`, direkt bereit für GitHub Pages unter `/analysis/`) überträgt das datenschutzkonforme 21-Punkt-Hand-Tracking- und Smartboard-Konzept des Physik-Gestenlabors auf den Inhaltsbereich **Analysis der gymnasialen Oberstufe in Niedersachsen** — von den **Grundlagen der Differentialrechnung aus der Einführungsphase (Jahrgang 11)** bis zu allen zentralen Kompetenzen des **erhöhten Anforderungsniveaus (eA / LK)**.
+
+Jedes der 10 interaktiven Module bietet neben der direkten Kurven- und Parametersteuerung ein **per Finger-Pinch bedienbares Erläuterungs-Drop-Down-Menü (`Erläuterungen ▾`)**, das rechts neben dem laufenden Graphen ausklappt und Live-Diagnose, anschauliche Erklärung, Definitionen/Sätze, Abitur-Rechenschema sowie typische Fehlerquellen liefert.
+
+---
+
+## 2. Smartboard-, Pinch- & Datenschutzprinzipien
+
+1. **Kein sichtbares Kamerabild (Privacy-by-Design):** MediaPipe läuft vollständig lokal im Browser auf einem unsichtbaren `<video>`-Sensor; sichtbar sind nur die mathematische Visualisierung und die transparente Hand-Darstellung.
+2. **Reine Finger-Pinch-Steuerung:** Offene Hände lösen nichts versehentlich aus. Erst der gezielte Pinch (Daumen + Zeigefinger) greift Kurvenpunkte ($P, Q, a, b, H, T, f_0, S$), Regler, das 3D-Rotationsmodell oder UI-Schaltflächen.
+3. **Finger-Pinch Drop-Down für Erläuterungen (`E`):**
+   - Über den Button **`Erläuterungen ▾`** in der oberen Leiste (oder direkt an der Formel-Karte) klappt rechts das Erläuterungs-Menü auf.
+   - **Auto-Akkordeon:** 4 klar gegliederte Abschnitte sind ohne mühsames Scrollen per Air-Pinch auf- und zuklappbar; der Graph links daneben bleibt dabei live interaktiv!
+   - **Live-Bezug:** Das grüne Diagnose-Banner im Drop-Down passt sich in Echtzeit an den aktuellen Zustand im Graphen an (z.B. Knickstelle, Sattelpunkt, Konvergenz/Divergenz, Optimum).
+   - **Direktlinks für Schüler:** Über URL-Anker wie `analysis/#rotation3d` oder `analysis/?modul=diff-basics` lässt sich gezielt ein bestimmtes Thema vorauswählen.
+
+---
+
+## 3. Zuordnung zum Kerncurriculum Mathematik Niedersachsen (GOST — Jg. 11 & eA)
+
+### 1. Grundlagen Differentialrechnung *(Einführungsphase — Jg. 11)*
+| Modul | Datei | Lehrplanbezug & Pinch-Steuerung |
+| :--- | :--- | :--- |
+| **Sekante, Tangente & Ableitungsbegriff** | `js/modules/diff-basics.js` | Mittlere vs. lokale Änderungsrate, Differenzen- und Differentialquotient ($h \to 0$), Steigungsdreieck, Tangente, Normale, grafisches Ableiten $f'(x)$ sowie Nicht-Differenzierbarkeit am Knick ($f(x)=\|x\|$). **Pinch:** $P$ & $Q$ direkt ziehen. |
+| **Kurvendiskussion & NEW-Regel** | `js/modules/curve-sketch.js` | 3-fach synchronisierte Graphen $f, f', f''$, Monotonie- & Krümmungsintervalle, notwendige & hinreichende Kriterien (VZW), Null-, Extrem-, Wende- & Sattelpunkte. **Pinch:** Synchron-Scanner $x_0$ & Parameter $b, c$. |
+
+### 2. e-/ln-Funktionen & Funktionsscharen *(Q-Phase — eA / LK)*
+| Modul | Datei | Lehrplanbezug & Pinch-Steuerung |
+| :--- | :--- | :--- |
+| **e-, ln- & Verknüpfte Funktionen** | `js/modules/exp-log.js` | Herleitung der Eulerschen Zahl $e$ über $f(x)=b^x$ vs. $f'(x)=\ln(b)b^x$, Umkehrfunktion $\ln(x)$ (Spiegelung an $y=x$), Produkt-/Kettenregel bei $(x+b)e^{-kx}$, Dominanz der $e$-Funktion & Gaußsche Glockenkurve. |
+| **Funktionsscharen & Ortskurven** | `js/modules/param-family.js` | Scharfächer für $x e^{-ax}$, $x^3 - ax$ (Fallunterscheidung $a \gtrless 0$), $(x-a)e^{-x}$ und Parabelschar mit Fixpunkten & exakten Ortskurven der Extrem- und Wendepunkte. **Pinch:** Parameter $a$ oder direkt $H_a$ entlang der Ortskurve ziehen. |
+
+### 3. Integralrechnung & Hauptsatz *(Q-Phase — eA / LK)*
+| Modul | Datei | Lehrplanbezug & Pinch-Steuerung |
+| :--- | :--- | :--- |
+| **Ober-/Untersumme & Hauptsatz (HDI)** | `js/modules/integral-hdi.js` | Untersumme $U_n$, Obersumme $O_n$, Mittelpunktsregel, orientierter Flächeninhalt vs. $\int_a^b \|f(x)\|\,\mathrm{d}x$ sowie synchroner Graph der Integralfunktion $I_a(x) = \int_a^x f(t)\,\mathrm{d}t$ und Stammfunktionen $F(x)+C$. |
+| **Flächen, Mittelwert & Uneigentliche Integrale** | `js/modules/integral-apps.js` | Fläche zwischen zwei Graphen (mit Schnittpunkten), Integral-Mittelwert $\bar{y}$ (flächengleiches Rechteck) und **uneigentliche Integrale** (Typ 1 $z\to\infty$ & Typ 2 Polstelle $\varepsilon\to 0^+$) mit Live-Konvergenz-Diagramm $A(z)$ rund um $p=1$. |
+
+### 4. Rotationskörper & Optimierung *(Q-Phase — eA / LK)*
+| Modul | Datei | Lehrplanbezug & Pinch-Steuerung |
+| :--- | :--- | :--- |
+| **3D-Rotationskörper um die x-Achse** | `js/modules/rotation3d.js` | $V = \pi\int_a^b (f(x))^2\,\mathrm{d}x$ als frei drehbares 3D-Modell (Paraboloid, Kegel, Kugel, Vase, Gabriels Horn $1/x$), Rotationswinkel $\varphi \in [0^\circ; 360^\circ]$ und Zylinderscheiben-Approximation. **Pinch:** 1× Drehen, 2× Zoomen. |
+| **Extremwertprobleme mit Nebenbedingungen** | `js/modules/optimization.js` | Live-Split-Screen aus geometrischer Figur und Zielfunktion $Z(u)$ inkl. $Z'(u)$: Rechteck unter Parabel, materialsparende Konservendose ($V=1\,\text{L} \Rightarrow h=2r$) und Blechschachtel. |
+
+### 5. Wachstums-DGL & Funktionsanpassung *(Q-Phase — eA / LK)*
+| Modul | Datei | Lehrplanbezug & Pinch-Steuerung |
+| :--- | :--- | :--- |
+| **Wachstumsmodelle & Differentialgleichungen** | `js/modules/growth-ode.js` | Exponentielles, beschränktes & **logistisches Wachstum** mit interaktivem **Richtungsfeld**, verschiebbarem $f_0$ (auch $f_0 > S$) und Sättigungsgrenze $S$, Wendepunkt bei $S/2$ und Rate $f'(t)$. |
+| **Trassierung (C⁰/C¹/C²) & Steckbrief** | `js/modules/reconstruction.js` | Vergleich $C^0$ (Knick), $C^1$ (knickfrei, Krümmungssprung) und $C^2$ (krümmungsruckfrei, Grad 5) mit synchronem $f'/f''$-Monitor sowie interaktive 4×4-LGS-Steckbriefaufgabe (Grad 3). |

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analysis-Gestenlabor — Oberstufe Niedersachsen (eA / LK &amp; Jg. 11)</title>
+  <link rel="stylesheet" href="css/analysis.css?v=20261210-1" />
+</head>
+<body>
+  <!-- Unsichtbares Kamera-Sensor-Element: wird NIEMALS angezeigt (Datenschutz / Smartboard) -->
+  <video id="webcam" autoplay playsinline muted aria-hidden="true"></video>
+
+  <!-- Hauptbühne mit neutralem Hintergrund -->
+  <div id="stage">
+    <canvas id="sim-canvas" aria-label="Interaktive Analysis-Visualisierung"></canvas>
+  </div>
+
+  <!-- Eigenes transparentes Overlay für die Hand-Darstellung (liegt ÜBER allen Buttons & Drop-Downs!) -->
+  <canvas id="hand-canvas" aria-hidden="true"></canvas>
+
+  <!-- Obere Smartboard-Steuerleiste (Zeile 1: 5 Analysis-Bereiche KC Niedersachsen) -->
+  <header id="topbar" class="hidden" role="banner">
+    <div class="topbar-left">
+      <button id="btn-topics-menu" class="brand-btn" type="button" title="Alle Analysis-Themen & Module anzeigen (M)" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19h16" />
+          <path d="M5 19V5" />
+          <path d="M6 16c2.5-7 5-9 7-4s4.5 2 6-6" />
+        </svg>
+        <span class="brand-title">Themen</span>
+      </button>
+      <button id="btn-tracking-status" class="status-pill" type="button" title="Kamera-Tracking starten oder Status prüfen">
+        <span class="status-dot" id="tracking-dot"></span>
+        <span id="tracking-label">Bereit</span>
+      </button>
+    </div>
+
+    <!-- 5 Themengebiete Analysis (E-Phase Jg. 11 + Q-Phase eA / LK Niedersachsen) -->
+    <nav id="module-nav" aria-label="Themengebiete Analysis Oberstufe"></nav>
+
+    <div class="topbar-right">
+      <!-- Prominenter Finger-Pinch Drop-Down-Trigger für Erläuterungen -->
+      <button id="btn-explain" class="explain-trigger-btn" type="button" title="Erläuterungen & Abitur-Rechenschema per Pinch öffnen (E)" aria-expanded="false" aria-controls="explain-dropdown">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </svg>
+        <span>Erläuterungen</span>
+        <span class="chevron">▾</span>
+      </button>
+
+      <button id="btn-freeze" class="icon-btn" type="button" title="Tafelbild einfrieren / fortsetzen (Leertaste)" aria-pressed="false">
+        <svg id="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="8" y1="6" x2="8" y2="18" />
+          <line x1="16" y1="6" x2="16" y2="18" />
+        </svg>
+        <svg id="icon-play" class="hidden" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+          <polygon points="7,5 19,12 7,19" />
+        </svg>
+        <span class="btn-label">Pause</span>
+      </button>
+
+      <button id="btn-grid" class="icon-btn active" type="button" title="Hintergrundraster ein/aus (G)" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <line x1="9" y1="3" x2="9" y2="21" />
+          <line x1="15" y1="3" x2="15" y2="21" />
+          <line x1="3" y1="9" x2="21" y2="9" />
+          <line x1="3" y1="15" x2="21" y2="15" />
+        </svg>
+      </button>
+
+      <button id="btn-hud" class="icon-btn active" type="button" title="Formeln & Live-Werte ein/aus (F)" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 18h14" />
+          <path d="M7 14l4-6 3 4 4-6" />
+        </svg>
+      </button>
+
+      <button id="btn-audio" class="icon-btn" type="button" title="Klick-Feedback ein/aus (A)" aria-pressed="false">
+        <svg id="icon-audio-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <line x1="22" y1="9" x2="16" y2="15" />
+          <line x1="16" y1="9" x2="22" y2="15" />
+        </svg>
+        <svg id="icon-audio-on" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+          <path d="M18.8 5.8a9 9 0 0 1 0 12.4" />
+        </svg>
+      </button>
+
+      <button id="btn-theme" class="icon-btn" type="button" title="Hintergrund: Neutral Dunkel / Neutral Hell (T)">
+        <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+        <svg id="icon-moon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
+
+      <button id="btn-fullscreen" class="icon-btn" type="button" title="Vollbild für Smartboard (V)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 3 21 3 21 9" />
+          <polyline points="9 21 3 21 3 15" />
+          <line x1="21" y1="3" x2="14" y2="10" />
+          <line x1="3" y1="21" x2="10" y2="14" />
+        </svg>
+      </button>
+
+      <button id="btn-help" class="icon-btn" type="button" title="Gesten & Tastenkürzel (?)" aria-expanded="false">
+        <span class="help-glyph">?</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Zeile 2: Module des Themengebiets + Kontext-Steuerung (Air-Pinch-klickbar!) -->
+  <div id="module-dock" class="hidden" role="toolbar" aria-label="Modul-Auswahl und Parameter"></div>
+
+  <!-- Strukturierte Themen-Übersicht (Drawer oben, komplett per Air-Pinch bedienbar) -->
+  <aside id="topic-drawer" aria-label="Themengebiete Analysis Oberstufe">
+    <div class="drawer-header">
+      <div>
+        <h2>Kerncurriculum Mathematik (Analysis) — Oberstufe Niedersachsen (eA / LK)</h2>
+        <p class="drawer-sub">Wähle per Finger-Pinch oder Touch ein Themengebiet (inkl. Grundlagen Jg. 11) aus</p>
+      </div>
+      <button id="btn-drawer-close" class="help-close" type="button" aria-label="Schließen">&times;</button>
+    </div>
+    <div id="drawer-content" class="drawer-grid"></div>
+  </aside>
+
+  <!-- Finger-Pinch Drop-Down-Menü für mathematische Erläuterungen -->
+  <aside id="explain-dropdown" aria-label="Erläuterungen zum aktuellen Analysis-Thema">
+    <div class="explain-head">
+      <div>
+        <div id="explain-phase" class="explain-eyebrow">E-Phase (Jg. 11) · Grundlagen</div>
+        <h2 id="explain-title" class="explain-title">Sekante, Tangente &amp; Ableitungsbegriff</h2>
+      </div>
+      <div class="explain-head-actions">
+        <button id="btn-explain-close" class="help-close" type="button" aria-label="Erläuterungen schließen">&times;</button>
+      </div>
+    </div>
+
+    <div id="explain-live" class="explain-live-banner" aria-live="polite">
+      <span class="explain-live-label">Live im Graphen</span>
+      <span id="explain-live-text"></span>
+    </div>
+
+    <div id="explain-body" class="explain-body" role="region" aria-label="Aufklappbare Erläuterungsabschnitte"></div>
+
+    <div id="explain-footer" class="explain-footer"></div>
+  </aside>
+
+  <!-- Einfrieren-Banner (Tafelbild-Modus) -->
+  <div id="freeze-banner" class="hidden" role="status">
+    <span class="freeze-dot"></span>
+    <span>Tafelbild eingefroren — Hände dienen als Zeiger · Leertaste zum Fortsetzen</span>
+  </div>
+
+  <!-- Rechte Live-Messwerte & Formeln Karte -->
+  <aside id="hud-card" class="hidden" aria-label="Formeln und Live-Werte">
+    <div class="hud-header">
+      <span id="hud-topic">Differentialrechnung</span>
+      <span id="hud-grade" class="hud-badge">E-Phase (Jg. 11)</span>
+    </div>
+    <div id="hud-formula" class="hud-formula"></div>
+    <div id="hud-metrics" class="hud-metrics"></div>
+    <div id="hud-note" class="hud-note"></div>
+    <button id="btn-hud-explain" class="hud-explain-btn" type="button">
+      <span>Erläuterungen &amp; Rechenschema</span>
+      <span>▾</span>
+    </button>
+  </aside>
+
+  <!-- Linke kompakte Gesten-Legende für das aktuelle Modul -->
+  <aside id="gesture-guide" class="hidden" aria-label="Aktive Handgesten">
+    <div class="guide-title">
+      <span>Pinch-Steuerung</span>
+      <span class="guide-hint" id="guide-input-hint">Kamera · Kein Videobild</span>
+    </div>
+    <div id="gesture-list" class="gesture-list"></div>
+  </aside>
+
+  <!-- Dezente Status-Meldung -->
+  <div id="toast-pill" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- Hilfe- & Tastenbelegungs-Panel -->
+  <aside id="help-panel" aria-label="Hilfe und Steuerung">
+    <div class="help-header">
+      <h2>Steuerung &amp; Smartboard-Hilfe</h2>
+      <button id="btn-help-close" class="help-close" type="button" aria-label="Schließen">&times;</button>
+    </div>
+    <div id="help-module-content"></div>
+    <div class="help-section">
+      <h3>Smartboard-Tastenkürzel</h3>
+      <div class="help-row"><span class="help-key">1 – 5</span><span class="help-desc">Themengebiet wechseln</span></div>
+      <div class="help-row"><span class="help-key">E</span><span class="help-desc">Erläuterungs-Drop-Down öffnen/schließen</span></div>
+      <div class="help-row"><span class="help-key">Tab / M</span><span class="help-desc">Nächstes Modul · Themen-Übersicht</span></div>
+      <div class="help-row"><span class="help-key">Leertaste</span><span class="help-desc">Tafelbild einfrieren (Zeiger-Modus)</span></div>
+      <div class="help-row"><span class="help-key">T / G / F</span><span class="help-desc">Hell/Dunkel · Raster · Formeln</span></div>
+      <div class="help-row"><span class="help-key">H / I / R</span><span class="help-desc">Hand · Hinweise · Modul-Reset</span></div>
+    </div>
+    <div class="help-footer">
+      <button id="btn-back-start" class="secondary-btn" type="button">Zur Start-Übersicht</button>
+    </div>
+  </aside>
+
+  <!-- Startbildschirm (nach den 5 KC-Niedersachsen-Analysis-Gebieten gegliedert) -->
+  <section id="start-screen" aria-label="Startbildschirm Analysis-Gestenlabor">
+    <div class="start-card">
+      <div class="start-top-row">
+        <div class="start-eyebrow">Kerncurriculum Mathematik · Oberstufe Niedersachsen (Jg. 11 &amp; eA / LK)</div>
+        <button id="btn-start-theme" class="theme-chip" type="button" title="Hintergrund wechseln">
+          <span id="start-theme-label">Neutral Dunkel</span>
+        </button>
+      </div>
+
+      <h1>Analysis-Gestenlabor</h1>
+      <p class="start-lead">
+        10 interaktive Analysis-Visualisierungen — von den <strong>Grundlagen der Differentialrechnung aus Jahrgang 11</strong> bis zu allen zentralen <strong>eA/LK-Themen</strong> (e-Funktionen, Ortskurven, uneigentliche Integrale, 3D-Rotationskörper, Optimierung, DGL &amp; Trassierung).
+        Zu jedem Thema lassen sich strukturierte <strong>Erläuterungen per Finger-Pinch-Drop-Down</strong> direkt neben dem Graphen aufklappen.
+      </p>
+
+      <div class="privacy-strip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path d="M9 12l2 2 4-4" />
+        </svg>
+        <span><strong>Smartboard-Prinzip:</strong> Nur <strong>Pinch</strong> (Daumen + Zeigefinger) greift Kurvenpunkte, Regler &amp; das <strong>Erläuterungs-Drop-Down</strong> · Das Kamerabild bleibt vollständig verborgen</span>
+      </div>
+
+      <!-- Themengebiet-Filter auf dem Startbildschirm -->
+      <div id="start-topic-filter" class="start-topic-filter" role="tablist" aria-label="Themengebiet filtern"></div>
+
+      <!-- Dynamisch generierte, thematisch gruppierte Modulkarten -->
+      <div id="start-module-catalog" class="start-module-catalog" role="radiogroup" aria-label="Startmodul auswählen"></div>
+
+      <div class="start-actions">
+        <button id="btn-start-camera" class="btn-primary" type="button">
+          Mit Hand-Tracking starten (ohne Kamerabild)
+        </button>
+        <button id="btn-start-sandbox" class="btn-secondary" type="button">
+          Touch- / Maus-Modus (ohne Kamera)
+        </button>
+      </div>
+
+      <div id="start-status" role="status" aria-live="polite"></div>
+
+      <div class="start-foot">
+        <strong>E</strong> öffnet das Erläuterungs-Drop-Down · <strong>Leertaste</strong> friert als Tafelbild ein · <strong>M</strong> Themen · <strong>T</strong> Hell/Dunkel
+      </div>
+    </div>
+  </section>
+
+  <!-- Modulare Skripte -->
+  <script src="js/core.js?v=20261210-1"></script>
+  <script src="js/hand-tracker.js?v=20261210-1"></script>
+  <script src="js/explanations.js?v=20261210-1"></script>
+  <!-- Themengebiet 1: Grundlagen Differentialrechnung (Jg. 11) -->
+  <script src="js/modules/diff-basics.js?v=20261210-1"></script>
+  <script src="js/modules/curve-sketch.js?v=20261210-1"></script>
+  <!-- Themengebiet 2: e-Funktion & Funktionsscharen (Q-Phase eA) -->
+  <script src="js/modules/exp-log.js?v=20261210-1"></script>
+  <script src="js/modules/param-family.js?v=20261210-1"></script>
+  <!-- Themengebiet 3: Integralrechnung (Q-Phase eA) -->
+  <script src="js/modules/integral-hdi.js?v=20261210-1"></script>
+  <script src="js/modules/integral-apps.js?v=20261210-1"></script>
+  <!-- Themengebiet 4: Rotationskörper & Extremwertprobleme (Q-Phase eA) -->
+  <script src="js/modules/rotation3d.js?v=20261210-1"></script>
+  <script src="js/modules/optimization.js?v=20261210-1"></script>
+  <!-- Themengebiet 5: Wachstumsmodelle & Trassierung (Q-Phase eA) -->
+  <script src="js/modules/growth-ode.js?v=20261210-1"></script>
+  <script src="js/modules/reconstruction.js?v=20261210-1"></script>
+  <!-- Hauptsteuerung -->
+  <script src="js/app.js?v=20261210-1"></script>
+</body>
+</html>
