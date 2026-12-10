@@ -36,10 +36,102 @@
 
   ML.EXPLANATIONS = {
     // ========================================================================
-    // 0.1 Jahrgang 10: Potenzfunktionen, Transformationen & Nullstellen
+    // 0.1 Jahrgang 10: Quadratische Funktionen (Parabeln, 3 Formen & pq-Formel)
+    // ========================================================================
+    "jg10-quad": {
+      title: "Quadratische Funktionen (Parabeln & pq-Formel)",
+      phase: "Jahrgang 10 (Sek I) · Parabeln",
+      sections: [
+        {
+          title: "Die 3 Darstellungsformen einer Parabel",
+          html: `
+            <p>Jede quadratische Funktion beschreibt eine <strong>Parabel</strong> — und je nach Aufgabe nutzt man eine von <strong>drei Darstellungsformen</strong>, aus denen man jeweils andere Eigenschaften sofort ablesen kann:</p>
+            <table class="explain-table">
+              <thead><tr><th>Form</th><th>Gleichung</th><th>Sofort ablesbar</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Scheitelpunktform</strong></td><td>${m("a · (x − d)<sup>2</sup> + e")}</td><td>Scheitel ${m("S(d | e)")}, Öffnung &amp; Streckung ${m("a")}</td></tr>
+                <tr><td><strong>Normalform</strong></td><td>${m("a·x<sup>2</sup> + b·x + c")}</td><td>y-Achsenabschnitt ${m("c = f(0)")}</td></tr>
+                <tr><td><strong>Faktorform</strong></td><td>${m("a · (x − x<sub>1</sub>)(x − x<sub>2</sub>)")}</td><td>Nullstellen ${m("x<sub>1</sub>")} und ${m("x<sub>2</sub>")}</td></tr>
+              </tbody>
+            </table>
+            ${merksatz("Verschieben, Strecken & Spiegeln", `Ausgehend von der Normalparabel ${m("x<sup>2</sup>")} schiebt ${m("d")} nach rechts/links, ${m("e")} nach oben/unten; ${m("|a| &gt; 1")} streckt (schmaler), ${m("0 &lt; |a| &lt; 1")} staucht (breiter) und ${m("a &lt; 0")} spiegelt die Parabel nach unten!`)}
+          `
+        },
+        {
+          title: "Formelsammlung: pq-Formel, Diskriminante & Quadratische Ergänzung",
+          html: `
+            <div class="explain-subhead">Nullstellen mit der pq-Formel (für ${m("x<sup>2</sup> + px + q = 0")})</div>
+            ${block(
+              `<span>x<sub>1,2</sub> = −${frac("p", "2")} ± ${sqrtOp("(" + frac("p", "2") + ")<sup>2</sup> − q")} &nbsp;&nbsp;mit Diskriminante&nbsp; D = (${frac("p", "2")})<sup>2</sup> − q</span>`,
+              `<span>Scheitelpunkt direkt aus Normalform: &nbsp; x<sub>S</sub> = −${frac("p", "2")} = −${frac("b", "2a")} &nbsp;&nbsp;(Symmetrieachse!)</span>`
+            )}
+            <table class="explain-table">
+              <thead><tr><th>Diskriminante ${m("D")}</th><th>Anzahl Nullstellen</th><th>Lage der Parabel zur x-Achse</th></tr></thead>
+              <tbody>
+                <tr><td><strong>${m("D &gt; 0")}</strong></td><td><strong>2</strong> verschiedene NST</td><td>Parabel <strong>schneidet</strong> die x-Achse zweimal (symmetrisch zu ${m("−p/2")})</td></tr>
+                <tr><td><strong>${m("D = 0")}</strong></td><td><strong>1</strong> doppelte NST</td><td>Scheitelpunkt <strong>berührt</strong> die x-Achse genau in ${m("x = −p/2")}</td></tr>
+                <tr><td><strong>${m("D &lt; 0")}</strong></td><td><strong>0</strong> reelle NST</td><td>Parabel liegt komplett ober- oder unterhalb der x-Achse</td></tr>
+              </tbody>
+            </table>
+          `
+        },
+        {
+          title: "Durchgerechnete Beispiele (Umwandeln & pq-Formel)",
+          html: `
+            ${example(
+              "Beispiel A: Normalform → Scheitelpunktform (Quadratische Ergänzung)",
+              `
+                <p><strong>Gegeben:</strong> ${m("f(x) = 2x<sup>2</sup> − 8x + 6")}.</p>
+                ${block(
+                  `<span>1. Faktor 2 ausklammern: &nbsp; f(x) = 2 · (x<sup>2</sup> − 4x) + 6</span>`,
+                  `<span>2. Quadratisch ergänzen (+2² − 2²): &nbsp; 2 · [ (x − 2)<sup>2</sup> − 4 ] + 6</span>`,
+                  `<span>3. Ausmultiplizieren: &nbsp; <strong>f(x) = 2(x − 2)<sup>2</sup> − 2</strong> &nbsp;⇒&nbsp; <strong>S(2 | −2)</strong></span>`
+                )}
+              `
+            )}
+            ${example(
+              "Beispiel B: Nullstellen mit der pq-Formel",
+              `
+                <p><strong>Ansatz:</strong> ${m("2x<sup>2</sup> − 8x + 6 = 0")} zuerst durch ${m("2")} teilen ⇒ ${m("x<sup>2</sup> − 4x + 3 = 0")} (${m("p = −4, q = 3")}):</p>
+                ${block(
+                  `<span>x<sub>1,2</sub> = −(${frac("−4", "2")}) ± ${sqrtOp("2<sup>2</sup> − 3")} = 2 ± ${sqrtOp("1")} &nbsp;⇒&nbsp; <strong>x<sub>1</sub> = 1, &nbsp; x<sub>2</sub> = 3</strong></span>`
+                )}
+                <p>Beachte: Der Scheitel ${m("x<sub>S</sub> = 2")} liegt exakt in der Mitte zwischen ${m("1")} und ${m("3")}!</p>
+              `
+            )}
+          `
+        },
+        {
+          title: "Rechenschema: Welche Strategie wann?",
+          html: `
+            <ol class="explain-list">
+              <li><strong>Scheitelpunktform gegeben (${m("a(x−d)<sup>2</sup> + e = 0")}):</strong> Keine pq-Formel nötig! Einfach nach ${m("(x − d)<sup>2</sup>")} umstellen und direkt ${m("±" + sqrtOp("…"))} ziehen!</li>
+              <li><strong>Normalform ${m("ax<sup>2</sup> + bx + c = 0")}:</strong> Erst durch ${m("a")} teilen (Normieren!), dann pq-Formel (oder wenn ${m("c = 0")}: einfach ${m("x")} ausklammern!).</li>
+              <li><strong>Scheitel aus zwei Nullstellen:</strong> ${m("x<sub>S</sub> = " + frac("x<sub>1</sub> + x<sub>2</sub>", "2"))} und ${m("y<sub>S</sub> = f(x<sub>S</sub>)")}!</li>
+            </ol>
+          `
+        },
+        {
+          title: "Typische Fehler & Tipps für Klassenarbeiten",
+          html: `
+            ${warn(
+              "Die 3 häufigsten Parabel-Fehler!",
+              `1. <strong>pq-Formel ohne Normieren:</strong> Vor ${m("x<sup>2</sup>")} muss zwingend eine <strong>1</strong> stehen — bei ${m("2x<sup>2</sup> − 8x + 6 = 0")} zuerst durch 2 teilen!<br>2. <strong>Doppelte Wurzel vergessen:</strong> ${m("(x − 1)<sup>2</sup> = 9")} hat <em>zwei</em> Lösungen: ${m("x − 1 = +3")} <strong>und</strong> ${m("x − 1 = −3")}!<br>3. <strong>Vorzeichen in ${m("(x − d)<sup>2</sup>")}:</strong> ${m("(x + 2)<sup>2</sup>")} bedeutet Verschiebung nach <strong>links</strong> (${m("d = −2")})!`
+            )}
+          `
+        }
+      ],
+      related: [
+        { id: "jg10-poly", label: "Weiter Jg. 10: Höhere Potenzfunktionen (x³, x⁴) →" },
+        { id: "diff-basics", label: "Ausblick Jg. 11: Tangenten & Ableitung →" }
+      ]
+    },
+
+    // ========================================================================
+    // 0.2 Jahrgang 10: Potenzfunktionen, Transformationen & Nullstellen
     // ========================================================================
     "jg10-poly": {
-      title: "Potenzfunktionen, Parabel & Nullstellen",
+      title: "Potenzfunktionen & Nullstellen (Grad 2–4)",
       phase: "Jahrgang 10 (Sek I) · Einstieg Analysis",
       sections: [
         {
@@ -130,103 +222,192 @@
         }
       ],
       related: [
-        { id: "jg10-trig-exp", label: "Weiter Jg. 10: Einheitskreis, Sinus & Wachstum →" },
-        { id: "diff-basics", label: "Ausblick Jg. 11: Sekante & Tangente →" }
+        { id: "jg10-quad", label: "← Zurück Jg. 10: Quadratische Funktionen" },
+        { id: "jg10-trig", label: "Weiter Jg. 10: Einheitskreis & Sinus →" }
       ]
     },
 
     // ========================================================================
-    // 0.2 Jahrgang 10: Einheitskreis, Sinusfunktion & Exponentielles Wachstum
+    // 0.3 Jahrgang 10: Einheitskreis & Allgemeine Sinusfunktion
     // ========================================================================
-    "jg10-trig-exp": {
-      title: "Einheitskreis, Sinus & Exponentielles Wachstum",
-      phase: "Jahrgang 10 (Sek I) · Trigonometrie & Wachstum",
+    "jg10-trig": {
+      title: "Einheitskreis & Allgemeine Sinusfunktion",
+      phase: "Jahrgang 10 (Sek I) · Trigonometrie",
       sections: [
         {
-          title: "Grundidee: Vom Einheitskreis zur Sinuswelle & Prozentwachstum",
+          title: "Grundidee: Vom Einheitskreis zur periodischen Sinuswelle",
           html: `
-            <p><strong>1. Einheitskreis &amp; Sinusfunktion:</strong> Dreht man einen Punkt ${m("P")} auf dem Kreis mit Radius ${m("r = 1")} um den Winkel ${m("α")}, gibt seine <strong>y-Koordinate</strong> exakt <strong>${m("sin(α)")}</strong> (grüner Balken) und seine <strong>x-Koordinate</strong> exakt <strong>${m("cos(α)")}</strong> (oranger Balken) an! Rollt man diese Bewegung nach rechts ab, entsteht die periodische Sinuswelle.</p>
-            <p><strong>2. Exponentielles Wachstum:</strong> Während lineares Wachstum in jedem Schritt denselben Betrag <em>addiert</em> (${m("+m")}), wird beim exponentiellen Wachstum in jedem Schritt mit demselben Wachstumsfaktor <strong>${m("a")}</strong> <em>multipliziert</em> — genau wie bei Zinseszins, Bakterien oder radioaktivem Zerfall!</p>
-            ${merksatz("Pinch-Tipp", "Drehe links den Punkt P per Pinch um den Einheitskreis — oder schalte oben auf „Linear vs. Exponentiell“ um, um das Wettrennen beider Kurven zu testen!")}
+            <p>Im rechtwinkligen Dreieck gelten Sinus und Cosinus zunächst nur für Winkel zwischen ${m("0°")} und ${m("90°")}. Der <strong>Einheitskreis</strong> (Kreis mit Radius ${m("r = 1")} um den Ursprung) erweitert sie genial auf <em>alle</em> Winkel — sogar über ${m("360°")} hinaus!</p>
+            <ul class="explain-list">
+              <li><strong>${m("sin(α)")} (grüner Balken):</strong> y-Koordinate (Höhe) des Punktes ${m("P")} auf dem Einheitskreis.</li>
+              <li><strong>${m("cos(α)")} (oranger Balken):</strong> x-Koordinate (waagerechter Abstand) von ${m("P")}.</li>
+              <li><strong>Periodizität:</strong> Nach jeder vollen Umdrehung (${m("360° = 2π")}) wiederholen sich alle Werte exakt — rollt man die Bewegung nach rechts ab, entsteht die <strong>Sinuswelle</strong>!</li>
+            </ul>
+            ${merksatz("Trigonometrischer Pythagoras", `Da der Radius immer ${m("r = 1")} ist, liefert das rechtwinklige Dreieck im Einheitskreis für jeden Winkel: ${m("sin<sup>2</sup>(α) + cos<sup>2</sup>(α) = 1")}!`)}
           `
         },
         {
-          title: "Formelsammlung: Sinus-Parameter, Bogenmaß & Logarithmus",
+          title: "Formelsammlung: Bogenmaß & Alle 4 Parameter (a, b, c, d)",
           html: `
-            <div class="explain-subhead">Allgemeine Sinusfunktion &amp; Bogenmaß</div>
             ${block(
-              `<span>f(x) = a · sin(b · (x − c)) + d &nbsp;&nbsp;|&nbsp;&nbsp; Periode p = ${frac("2π", "|b|")}</span>`,
-              `<span>Bogenmaß: &nbsp; x = ${frac("α", "180°")} · π &nbsp;&nbsp;(90° = ${frac("π", "2")}, &nbsp; 180° = π, &nbsp; 360° = 2π)</span>`
+              `<span><strong>Allgemeine Sinusfunktion:</strong> &nbsp; f(x) = a · sin( b · (x − c) ) + d</span>`,
+              `<span><strong>Bogenmaß ↔ Gradmaß:</strong> &nbsp; x = ${frac("α", "180°")} · π &nbsp;&nbsp;⇔&nbsp;&nbsp; α = ${frac("x", "π")} · 180°</span>`
             )}
             <table class="explain-table">
-              <thead><tr><th>Parameter</th><th>Bedeutung bei ${m("a·sin(b·x) + d")}</th></tr></thead>
+              <thead><tr><th>Parameter</th><th>Bedeutung am Graphen</th><th>Formel / Merkhilfe</th></tr></thead>
               <tbody>
-                <tr><td><strong>Amplitude ${m("|a|")}</strong></td><td>Maximaler Ausschlag ab der Mittellinie (${m("a &lt; 0")} spiegelt!)</td></tr>
-                <tr><td><strong>Frequenz ${m("b")}</strong></td><td>Anzahl voller Schwingungen auf ${m("[0; 2π]")}; Periode ${m("p = " + frac("2π", "|b|"))}</td></tr>
-                <tr><td><strong>Mittellinie ${m("d")}</strong></td><td>Vertikale Verschiebung; Wertebereich ${m("[d − |a| ; d + |a|]")}</td></tr>
+                <tr><td><strong>Amplitude ${m("a")}</strong></td><td>Streckung in y-Richtung (Spiegelung bei ${m("a &lt; 0")})</td><td>Ausschlag ${m("|a| = " + frac("y<sub>max</sub> − y<sub>min</sub>", "2"))}</td></tr>
+                <tr><td><strong>Frequenz ${m("b")}</strong></td><td>Stauchung/Streckung in x-Richtung</td><td>Periode ${m("p = " + frac("2π", "|b|"))} &nbsp;⇔&nbsp; ${m("b = " + frac("2π", "p"))}</td></tr>
+                <tr><td><strong>Phase ${m("c")}</strong></td><td>Verschiebung nach rechts (${m("c &gt; 0")}) / links (${m("c &lt; 0")})</td><td>Startpunkt der Welle auf Mittellinie: ${m("(c | d)")}</td></tr>
+                <tr><td><strong>Mittellinie ${m("d")}</strong></td><td>Verschiebung nach oben/unten</td><td>${m("d = " + frac("y<sub>max</sub> + y<sub>min</sub>", "2"))}</td></tr>
               </tbody>
             </table>
-            <div class="explain-subhead">Exponentialfunktion &amp; Logarithmus (Jg. 10)</div>
-            ${block(
-              `<span>f(x) = c · a<sup>x</sup> &nbsp;&nbsp;mit&nbsp;&nbsp; a = 1 + ${frac("p", "100")} &nbsp;(Zunahme: a &gt; 1, Abnahme: 0 &lt; a &lt; 1)</span>`,
-              `<span>a<sup>x</sup> = k &nbsp;⇔&nbsp; x = log<sub>a</sub>(k) = ${frac("ln(k)", "ln(a)")}</span>`,
-              `<span>Verdopplungszeit T<sub>2</sub> = ${frac("ln(2)", "ln(a)")} &nbsp;&nbsp;|&nbsp;&nbsp; Halbwertszeit T<sub>1/2</sub> = ${frac("ln(0,5)", "ln(a)")}</span>`
-            )}
+            <div class="explain-subhead">Wichtige exakte Werte (auswendig wissen!)</div>
+            <table class="explain-table">
+              <thead><tr><th>Winkel</th><th>${m("0° (0)")}</th><th>${m("90° (" + frac("π", "2") + ")")}</th><th>${m("180° (π)")}</th><th>${m("270° (" + frac("3π", "2") + ")")}</th><th>${m("360° (2π)")}</th></tr></thead>
+              <tbody>
+                <tr><td><strong>${m("sin(x)")}</strong></td><td>${m("0")}</td><td>${m("1")}</td><td>${m("0")}</td><td>${m("−1")}</td><td>${m("0")}</td></tr>
+                <tr><td><strong>${m("cos(x)")}</strong></td><td>${m("1")}</td><td>${m("0")}</td><td>${m("−1")}</td><td>${m("0")}</td><td>${m("1")}</td></tr>
+              </tbody>
+            </table>
           `
         },
         {
-          title: "Durchgerechnete Beispiele (Periode & Verdopplungszeit)",
+          title: "Durchgerechnetes Beispiel: Riesenrad & Gezeiten modellieren",
           html: `
             ${example(
-              "Beispiel A: Sinusfunktion aus Riesenrad-Daten aufstellen",
+              "Beispiel: Ein Riesenrad mit Radius 20 m, Einstieg in 2 m Höhe, Umlaufzeit 60 s",
               `
-                <p>Ein Riesenrad hat Radius ${m("20 m")}, Mittelpunkt in ${m("22 m")} Höhe und braucht ${m("60 s")} für eine Umdrehung:</p>
+                <p><strong>1. Tiefster &amp; höchster Punkt:</strong> ${m("y<sub>min</sub> = 2 m")}, &nbsp; ${m("y<sub>max</sub> = 2 + 2·20 = 42 m")}.</p>
+                <p><strong>2. Parameter bestimmen:</strong></p>
                 <ul class="explain-list">
-                  <li>Amplitude ${m("a = 20")}, Mittellinie ${m("d = 22")}</li>
-                  <li>Periode ${m("p = 60 ⇒ b = " + frac("2π", "60") + " = " + frac("π", "30"))}</li>
+                  <li>Amplitude: ${m("a = " + frac("42 − 2", "2") + " = <strong>20</strong>")}</li>
+                  <li>Mittellinie: ${m("d = " + frac("42 + 2", "2") + " = <strong>22</strong>")}</li>
+                  <li>Frequenz aus Periode ${m("p = 60 s")}: ${m("b = " + frac("2π", "60") + " = <strong>" + frac("π", "30") + "</strong>")}</li>
+                  <li>Start ganz unten bei ${m("t = 0")} ⇒ nach einer Viertelperiode (${m("c = 15 s")}) passiert man die Mittellinie steigend!</li>
                 </ul>
-                ${block(`<span>h(t) = 20 · sin(${frac("π", "30")} · t) + 22 &nbsp;&nbsp;(Höhe zwischen 2 m und 42 m!)</span>`)}
-              `
-            )}
-            ${example(
-              "Beispiel B: Wann verdoppelt sich ein Bestand bei +8 % pro Jahr?",
-              `
-                <p><strong>Gegeben:</strong> Wachstumsfaktor ${m("a = 1 + 0,08 = 1,08")}. Gesucht ist ${m("x")} mit ${m("c · 1,08<sup>x</sup> = 2 · c")}:</p>
-                ${block(
-                  `<span>Durch c teilen: &nbsp; 1,08<sup>x</sup> = 2</span>`,
-                  `<span>Logarithmus anwenden: &nbsp; x = log<sub>1,08</sub>(2) = ${frac("ln(2)", "ln(1,08)")} ≈ <strong>9,01 Jahre</strong></span>`
-                )}
-                <p><strong>Erstaunlich:</strong> Die Verdopplungszeit hängt überhaupt <em>nicht</em> vom Startwert ${m("c")} ab!</p>
+                ${block(`<span>h(t) = 20 · sin(${frac("π", "30")} · (t − 15)) + 22 &nbsp;&nbsp;= &nbsp;−20 · cos(${frac("π", "30")} · t) + 22</span>`)}
               `
             )}
           `
         },
         {
-          title: "Rechenschema für Klassenarbeiten in Jg. 10",
+          title: "Rechenschema: Gleichung aus einem Graphen ablesen",
           html: `
-            <div class="explain-subhead">Exponentialgleichungen ${m("c · a<sup>x</sup> = y")} lösen</div>
             <ol class="explain-list">
-              <li><strong>Potenz isolieren:</strong> Beide Seiten durch den Startwert ${m("c")} teilen ⇒ ${m("a<sup>x</sup> = " + frac("y", "c"))}.</li>
-              <li><strong>Logarithmieren:</strong> ${m("x = log<sub>a</sub>(" + frac("y", "c") + ")")} direkt oder über ${m(frac("ln(y/c)", "ln(a)"))} berechnen.</li>
-              <li><strong>Faktor ${m("a")} aus zwei Punkten:</strong> ${m("a = (" + frac("y<sub>2</sub>", "y<sub>1</sub>") + ")<sup>1/(x<sub>2</sub>−x<sub>1</sub>)</sup>")} (Wurzelziehen!).</li>
+              <li><strong>${m("y<sub>max</sub>")} und ${m("y<sub>min</sub>")} ablesen:</strong> Daraus sofort ${m("d = " + frac("y<sub>max</sub> + y<sub>min</sub>", "2"))} und ${m("a = " + frac("y<sub>max</sub> − y<sub>min</sub>", "2"))} berechnen.</li>
+              <li><strong>Periode ${m("p")} ablesen:</strong> Abstand zwischen zwei benachbarten Hochpunkten (oder zwei aufsteigenden Mittellinien-Durchgängen) ⇒ ${m("b = " + frac("2π", "p"))}.</li>
+              <li><strong>Phase ${m("c")} ablesen:</strong> x-Wert eines Punktes auf der Mittellinie ${m("y = d")}, an dem der Graph <em>nach oben</em> steigt!</li>
             </ol>
           `
         },
         {
-          title: "Typische Fehler & Brücke zur Oberstufe",
+          title: "Typische Fehler & Cosinus-Zusammenhang",
           html: `
             ${warn(
-              "Die 2 häufigsten Stolpersteine in Jg. 10!",
-              `1. <strong>Prozent-Falle beim Zerfall:</strong> „nimmt um 15 % ab“ bedeutet <strong>${m("a = 1 − 0,15 = 0,85")}</strong> — niemals ${m("a = 0,15")}!<br>2. <strong>Gradmaß vs. Bogenmaß:</strong> Bei Funktionsgraphen ${m("sin(x)")} muss der Taschenrechner auf <strong>RAD</strong> stehen (volle Umdrehung = ${m("2π ≈ 6,28")}, nicht 360!).`
+              "Gradmaß (DEG) vs. Bogenmaß (RAD) & Klammer bei b·(x − c)!",
+              `1. Für Funktionsgraphen ${m("sin(x)")} muss der Rechner zwingend auf <strong>RAD</strong> stehen!<br>2. Bei ${m("sin(2x − π)")} ist die Phasenverschiebung <em>nicht</em> ${m("π")}, sondern erst nach Ausklammern von ${m("b = 2")}: ${m("sin(2·(x − " + frac("π", "2") + "))")} ⇒ ${m("c = " + frac("π", "2"))}!`
             )}
             <ul class="explain-list">
-              <li><strong>Brücke zur Oberstufe (Q-Phase):</strong> In der Oberstufe ersetzt man jede Basis ${m("a<sup>x</sup>")} durch die elegante Eulersche Basis ${m("e<sup>k·x</sup>")} (mit ${m("k = ln(a)")}) — schau gerne mal ins Modul <em>e- &amp; ln-Funktionen</em>!</li>
+              <li><strong>Cosinus ist nur ein verschobener Sinus:</strong> ${m("cos(x) = sin(x + " + frac("π", "2") + ")")} — teste im Dock den Button <em>cos(x) = sin(x + π/2)</em>!</li>
             </ul>
           `
         }
       ],
       related: [
-        { id: "jg10-poly", label: "← Zurück Jg. 10: Potenzfunktionen & Nullstellen" },
+        { id: "jg10-exp", label: "Weiter Jg. 10: Exponentialfunktionen & Wachstum →" },
+        { id: "uni-fourier", label: "Ausblick Uni-Math: Kreise zeichnen Figuren (Fourier) →" }
+      ]
+    },
+
+    // ========================================================================
+    // 0.4 Jahrgang 10: Exponentialfunktionen, Wachstum & Logarithmus
+    // ========================================================================
+    "jg10-exp": {
+      title: "Exponentialfunktionen, Wachstum & Logarithmus",
+      phase: "Jahrgang 10 (Sek I) · Wachstum & Logarithmus",
+      sections: [
+        {
+          title: "Grundidee: Multiplizieren statt Addieren!",
+          html: `
+            <p>Der entscheidende Unterschied zwischen <strong>linearem</strong> und <strong>exponentiellem Wachstum</strong> steckt in der Rechenoperation pro Zeitschritt:</p>
+            <ul class="explain-list">
+              <li><strong>Lineares Wachstum ${m("g(x) = c + m·x")}:</strong> In jedem Schritt wird derselbe Betrag ${m("m")} <em>addiert</em> (z.B. jeden Monat +50 € ins Sparschwein).</li>
+              <li><strong>Exponentielles Wachstum ${m("f(x) = c · a<sup>x</sup>")}:</strong> In jedem Schritt wird mit demselben <strong>Wachstumsfaktor ${m("a")}</strong> <em>multipliziert</em> (z.B. jedes Jahr +5 % Zinseszins ⇒ ${m("· 1,05")}).</li>
+            </ul>
+            ${merksatz("Die Macht der Verdopplungs- & Halbwertszeit", "Bei jedem exponentiellen Prozess verdoppelt (a > 1) bzw. halbiert (0 < a < 1) sich der Bestand stets in exakt derselben Zeitspanne — egal wie groß oder klein der Bestand gerade ist! Deshalb überholt exponentielles Wachstum langfristig JEDES lineare Wachstum.")}
+          `
+        },
+        {
+          title: "Formelsammlung: Wachstumsfaktor, Logarithmus & Umkehrfunktion",
+          html: `
+            ${block(
+              `<span>f(x) = c · a<sup>x</sup> &nbsp;&nbsp;(c = Anfangswert f(0), &nbsp; a = Wachstumsfaktor &gt; 0)</span>`,
+              `<span>Prozentrate p %: &nbsp; a = 1 + ${frac("p", "100")} &nbsp;(Zunahme: a &gt; 1 &nbsp;|&nbsp; Abnahme: 0 &lt; a &lt; 1)</span>`,
+              `<span><strong>Logarithmus:</strong> &nbsp; a<sup>x</sup> = k &nbsp;⇔&nbsp; x = log<sub>a</sub>(k) = ${frac("ln(k)", "ln(a)")}</span>`
+            )}
+            <table class="explain-table">
+              <thead><tr><th>Gesuchte Größe</th><th>Formel</th><th>Hinweis</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Faktor ${m("a")}</strong> aus 2 Punkten</td><td>${m("a = (" + frac("f(x<sub>2</sub>)", "f(x<sub>1</sub>)") + ")<sup>1/(x<sub>2</sub> − x<sub>1</sub>)</sup>")}</td><td>Wurzel aus dem Quotienten</td></tr>
+                <tr><td><strong>Verdopplungszeit ${m("T<sub>2</sub>")}</strong></td><td>${m("T<sub>2</sub> = log<sub>a</sub>(2) = " + frac("ln(2)", "ln(a)"))}</td><td>nur für ${m("a &gt; 1")} (unabhängig von ${m("c")}!)</td></tr>
+                <tr><td><strong>Halbwertszeit ${m("T<sub>1/2</sub>")}</strong></td><td>${m("T<sub>1/2</sub> = log<sub>a</sub>(0,5) = " + frac("ln(0,5)", "ln(a)"))}</td><td>nur für ${m("0 &lt; a &lt; 1")}</td></tr>
+                <tr><td><strong>Umkehrfunktion</strong></td><td>${m("f(x) = a<sup>x</sup> ↔ g(x) = log<sub>a</sub>(x)")}</td><td>Spiegelung an ${m("y = x")} (${m("x &gt; 0")})</td></tr>
+              </tbody>
+            </table>
+          `
+        },
+        {
+          title: "Durchgerechnete Beispiele (Zinseszins & Radioaktiver Zerfall)",
+          html: `
+            ${example(
+              "Beispiel A: Zinseszins — Wann verdoppelt sich Kapital bei +6 % pro Jahr?",
+              `
+                <p><strong>Faktor:</strong> ${m("a = 1 + 0,06 = 1,06")}. Ansatz ${m("c · 1,06<sup>x</sup> = 2·c")} durch ${m("c")} teilen:</p>
+                ${block(
+                  `<span>1,06<sup>x</sup> = 2 &nbsp;⇒&nbsp; x = log<sub>1,06</sub>(2) = ${frac("ln(2)", "ln(1,06)")} ≈ <strong>11,9 Jahre</strong></span>`
+                )}
+              `
+            )}
+            ${example(
+              "Beispiel B: Medikamentenabbau (−20 % pro Stunde, Start 400 mg)",
+              `
+                <p><strong>Funktionsgleichung:</strong> „−20 %“ ⇒ ${m("a = 1 − 0,20 = 0,80")} ⇒ ${m("f(t) = 400 · 0,8<sup>t</sup>")}.</p>
+                <p><strong>Wann sind nur noch 50 mg im Blut?</strong></p>
+                ${block(
+                  `<span>400 · 0,8<sup>t</sup> = 50 &nbsp;⇒&nbsp; 0,8<sup>t</sup> = ${frac("50", "400")} = 0,125</span>`,
+                  `<span>t = log<sub>0,8</sub>(0,125) = ${frac("ln(0,125)", "ln(0,8)")} ≈ <strong>9,32 Stunden</strong></span>`
+                )}
+              `
+            )}
+          `
+        },
+        {
+          title: "Rechenschema: Exponentialgleichungen & Logarithmusgesetze",
+          html: `
+            <ol class="explain-list">
+              <li><strong>Potenz allein stellen:</strong> Bei ${m("c · a<sup>x</sup> = y")} immer zuerst durch ${m("c")} teilen ⇒ ${m("a<sup>x</sup> = " + frac("y", "c"))}.</li>
+              <li><strong>Logarithmus ziehen:</strong> ${m("x = log<sub>a</sub>(" + frac("y", "c") + ") = " + frac("ln(y/c)", "ln(a)"))} (oder mit ${m("lg")} zur Basis 10).</li>
+              <li><strong>Wichtige Logarithmus-Werte:</strong> ${m("log<sub>a</sub>(1) = 0")} (weil ${m("a<sup>0</sup> = 1")}), &nbsp; ${m("log<sub>a</sub>(a) = 1")} (weil ${m("a<sup>1</sup> = a")}).</li>
+              <li><strong>Rechengesetze:</strong> ${m("log<sub>a</sub>(u·v) = log<sub>a</sub> u + log<sub>a</sub> v")}, &nbsp; ${m("log<sub>a</sub>(u<sup>r</sup>) = r · log<sub>a</sub> u")}.</li>
+            </ol>
+          `
+        },
+        {
+          title: "Typische Fehler & Brücke zur Oberstufe (Basis e)",
+          html: `
+            ${warn(
+              "Zerfalls-Falle & negative Logarithmen!",
+              `1. „Nimmt um 25 % ab“ bedeutet <strong>${m("a = 1 − 0,25 = 0,75")}</strong> — niemals ${m("a = 0,25")}!<br>2. ${m("log<sub>a</sub>(x)")} ist nur für <strong>${m("x &gt; 0")}</strong> definiert — weil ${m("a<sup>x</sup>")} für ${m("a &gt; 0")} niemals Null oder negativ wird (die x-Achse ist Asymptote!).`
+            )}
+            <ul class="explain-list">
+              <li><strong>Ausblick Q-Phase:</strong> In der Oberstufe schreibt man jede Exponentialfunktion mit der Eulerschen Zahl ${m("e ≈ 2,718")} als ${m("c · e<sup>k·x</sup>")} (mit ${m("k = ln(a)")}), weil sich ${m("e<sup>x</sup>")} perfekt ableiten lässt!</li>
+            </ul>
+          `
+        }
+      ],
+      related: [
+        { id: "jg10-trig", label: "← Zurück Jg. 10: Einheitskreis & Sinus" },
         { id: "exp-log", label: "Ausblick Oberstufe: Die Eulersche Zahl e →" }
       ]
     },

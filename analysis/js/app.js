@@ -20,18 +20,32 @@
       color: "#14b8a6",
       modules: [
         {
-          id: "jg10-poly",
-          short: "Potenz & NST",
-          title: "Potenzfunktionen, Parabel & Nullstellen",
-          tag: "Jg. 10 · Sek I",
-          desc: "Scheitel S(d|e) & Faktor a bei x², x³, x⁴ direkt ziehen; 3 Nullstellen aufeinander schieben (Berührpunkt & Sattelstelle!)."
+          id: "jg10-quad",
+          short: "Quadratische Fkt.",
+          title: "Quadratische Funktionen (Parabeln & pq-Formel)",
+          tag: "Jg. 10 · Parabeln",
+          desc: "Scheitelpunktform a(x−d)²+e (Verschieben, Strecken, Spiegeln), ziehbare Nullstellen (Faktorform) & pq-Formel mit Diskriminante D."
         },
         {
-          id: "jg10-trig-exp",
-          short: "Sinus & Wachstum",
-          title: "Einheitskreis, Sinus & Exponentielles Wachstum",
-          tag: "Jg. 10 · Sek I",
-          desc: "Punkt am Einheitskreis drehen → Sinuswelle abrollen (Amplitude, Periode) sowie Linear vs. Exponentiell (c·aˣ & Logarithmus)."
+          id: "jg10-poly",
+          short: "Potenz & NST",
+          title: "Potenzfunktionen & Nullstellen (Grad 2–4)",
+          tag: "Jg. 10 · Ganzrational",
+          desc: "x², x³, x⁴ transformieren, Symmetrie & Globalverhalten erkunden sowie 3 Nullstellen aufeinander schieben (Berühr- & Sattelstelle!)."
+        },
+        {
+          id: "jg10-trig",
+          short: "Einheitskreis & Sinus",
+          title: "Einheitskreis & Allgemeine Sinusfunktion",
+          tag: "Jg. 10 · Trigonometrie",
+          desc: "Punkt am Einheitskreis drehen → Sinuswelle abrollen (Grad-/Bogenmaß) sowie a·sin(b(x−c))+d mit Amplitude, Periode, Phase & Mittellinie."
+        },
+        {
+          id: "jg10-exp",
+          short: "Wachstum & log",
+          title: "Exponentialfunktionen, Wachstum & Logarithmus",
+          tag: "Jg. 10 · Wachstum",
+          desc: "f(x) = c·aˣ (Bakterien, Zinseszins, Zerfall) mit Verdopplungs-/Halbwertszeit, Linear-Vergleich sowie Spiegelung aˣ ↔ logₐ(x)."
         }
       ]
     },

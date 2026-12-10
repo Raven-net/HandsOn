@@ -25,8 +25,10 @@ Jedes der 10 interaktiven Module bietet neben der direkten Kurven- und Parameter
 ### 0. Einstieg Analysis *(Sek I — Jahrgang 10)*
 | Modul | Datei | Lehrplanbezug & Pinch-Steuerung |
 | :--- | :--- | :--- |
-| **Potenzfunktionen, Parabel & Nullstellen** | `js/modules/jg10-poly.js` | Transformationen $f(x)=a(x-d)^n+e$ ($n\in\{2,3,4\}$) per Pinch direkt am Scheitel $S(d\|e)$ & Streckpunkt; Symmetrie, Globalverhalten sowie 3 ziehbare Nullstellen (einfach, doppelt = Berührpunkt, dreifach = Sattelstelle). |
-| **Einheitskreis, Sinus & Exponentielles Wachstum** | `js/modules/jg10-trig-exp.js` | Split-Screen Einheitskreis ↔ abgerollte allgemeine Sinusfunktion $a\sin(bx)+d$ (Grad-/Bogenmaß, Amplitude, Periode) sowie Wettrennen Linear vs. Exponentiell $c\cdot a^x$ mit Logarithmus-Lösung & Verdopplungs-/Halbwertszeit. |
+| **Quadratische Funktionen (Parabeln & pq-Formel)** | `js/modules/jg10-quad.js` | Scheitelpunktform $a(x-d)^2+e$ (Scheitel $S$ & Streckpunkt $a$ ziehen, Verschieben/Strecken/Spiegeln), Faktorform mit 2 ziehbaren Nullstellen (inkl. doppelter NST) sowie $pq$-Formel ($x^2+px+q$) mit visueller Symmetrieachse $-p/2$ und Diskriminante $D$. |
+| **Potenzfunktionen & Nullstellen (Grad 2–4)** | `js/modules/jg10-poly.js` | Transformationen $f(x)=a(x-d)^n+e$ ($n\in\{2,3,4\}$), Symmetrie, Globalverhalten sowie 3 ziehbare Nullstellen (einfach, doppelt = Berührpunkt, dreifach = Sattelstelle). |
+| **Einheitskreis & Allgemeine Sinusfunktion** | `js/modules/jg10-trig.js` | Split-Screen Einheitskreis ↔ Sinus-/Cosinuswelle (Grad-/Bogenmaß, $\sin^2+\cos^2=1$) sowie allgemeine Sinusfunktion $a\sin(b(x-c))+d$ mit allen 4 Parametern, Periodenklammer & $\cos(x)=\sin(x+\frac{\pi}{2})$. |
+| **Exponentialfunktionen, Wachstum & Logarithmus** | `js/modules/jg10-exp.js` | $c\cdot a^x$ (Bakterien, Zinseszins, Zerfall) mit visuellen Verdopplungs-/Halbwerts-Stufen ($T_2/T_{1/2}$), Linear-Vergleich, Zielwert-Logarithmus sowie Umkehrfunktion $a^x \leftrightarrow \log_a(x)$ gespiegelt an $y=x$. |
 
 ### 1. Grundlagen Differentialrechnung *(Einführungsphase — Jg. 11)*
 | Modul | Datei | Lehrplanbezug & Pinch-Steuerung |
