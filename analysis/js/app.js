@@ -12,8 +12,32 @@
   // --------------------------------------------------------------------------
   const CURRICULUM_TOPICS = [
     {
-      id: "diff",
+      id: "jg10",
       num: 1,
+      short: "Jg. 10",
+      title: "Einstieg Analysis (Jahrgang 10)",
+      phase: "Sek I · Jahrgang 10",
+      color: "#14b8a6",
+      modules: [
+        {
+          id: "jg10-poly",
+          short: "Potenz & NST",
+          title: "Potenzfunktionen, Parabel & Nullstellen",
+          tag: "Jg. 10 · Sek I",
+          desc: "Scheitel S(d|e) & Faktor a bei x², x³, x⁴ direkt ziehen; 3 Nullstellen aufeinander schieben (Berührpunkt & Sattelstelle!)."
+        },
+        {
+          id: "jg10-trig-exp",
+          short: "Sinus & Wachstum",
+          title: "Einheitskreis, Sinus & Exponentielles Wachstum",
+          tag: "Jg. 10 · Sek I",
+          desc: "Punkt am Einheitskreis drehen → Sinuswelle abrollen (Amplitude, Periode) sowie Linear vs. Exponentiell (c·aˣ & Logarithmus)."
+        }
+      ]
+    },
+    {
+      id: "diff",
+      num: 2,
       short: "Differential",
       title: "Grundlagen Differentialrechnung",
       phase: "E-Phase (Jg. 11)",
@@ -37,7 +61,7 @@
     },
     {
       id: "exp",
-      num: 2,
+      num: 3,
       short: "e-Fkt. & Schar",
       title: "e-/ln-Funktionen & Funktionsscharen",
       phase: "Q-Phase (eA)",
@@ -61,7 +85,7 @@
     },
     {
       id: "int",
-      num: 3,
+      num: 4,
       short: "Integral",
       title: "Integralrechnung & Hauptsatz",
       phase: "Q-Phase (eA)",
@@ -72,7 +96,7 @@
           short: "Ober-/Untersumme",
           title: "Ober-, Untersumme & Hauptsatz (HDI)",
           tag: "Q-Phase · eA",
-          desc: "Untersumme U_n & Obersumme O_n einzeln oder zusammen steuern, Grenzen a, b verschieben & Integralfunktion I_a(x)."
+          desc: "Untersumme U_n, Obersumme O_n & Mittelwertsumme M_n steuern, Grenzen a, b verschieben & Integralfunktion I_a(x)."
         },
         {
           id: "integral-apps",
@@ -85,7 +109,7 @@
     },
     {
       id: "rot",
-      num: 4,
+      num: 5,
       short: "Rot. & Opt.",
       title: "Rotationskörper & Optimierung",
       phase: "Q-Phase (eA)",
@@ -109,7 +133,7 @@
     },
     {
       id: "growth",
-      num: 5,
+      num: 6,
       short: "Wachstum",
       title: "Wachstums-DGL & Funktionsanpassung",
       phase: "Q-Phase (eA)",
@@ -133,7 +157,7 @@
     },
     {
       id: "uni",
-      num: 6,
+      num: 7,
       short: "Uni-Math",
       title: "Über den Tellerrand (Uni-Math)",
       phase: "Ausblick · Hochschule",
@@ -1097,7 +1121,7 @@
       return;
     }
 
-    if (k >= "1" && k <= "6") {
+    if (k >= "1" && k <= "7") {
       const topic = CURRICULUM_TOPICS[parseInt(k, 10) - 1];
       if (topic) selectTopic(topic.id);
       return;

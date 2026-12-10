@@ -36,6 +36,202 @@
 
   ML.EXPLANATIONS = {
     // ========================================================================
+    // 0.1 Jahrgang 10: Potenzfunktionen, Transformationen & Nullstellen
+    // ========================================================================
+    "jg10-poly": {
+      title: "Potenzfunktionen, Parabel & Nullstellen",
+      phase: "Jahrgang 10 (Sek I) · Einstieg Analysis",
+      sections: [
+        {
+          title: "Grundidee: Verschieben, Strecken & Spiegeln",
+          html: `
+            <p>Alle einfachen Potenzfunktionen ${m("x<sup>2</sup>")}, ${m("x<sup>3</sup>")} und ${m("x<sup>4</sup>")} lassen sich mit nur drei Parametern beliebig im Koordinatensystem platzieren und verformen:</p>
+            ${block(`<span>f(x) = a · (x − d)<sup>n</sup> + e</span>`)}
+            <ul class="explain-list">
+              <li><strong>${m("d")} (waagerecht verschieben):</strong> ${m("d &gt; 0")} schiebt nach <strong>rechts</strong>, ${m("d &lt; 0")} nach <strong>links</strong>!</li>
+              <li><strong>${m("e")} (senkrecht verschieben):</strong> ${m("e &gt; 0")} schiebt nach <strong>oben</strong>, ${m("e &lt; 0")} nach <strong>unten</strong>!</li>
+              <li><strong>${m("a")} (strecken, stauchen &amp; spiegeln):</strong> ${m("|a| &gt; 1")} macht die Kurve schmaler (steiler), ${m("0 &lt; |a| &lt; 1")} breiter (flacher) und ${m("a &lt; 0")} spiegelt sie an der x-Achse!</li>
+            </ul>
+            ${merksatz("Warum steht in (x − d) ein Minus?", `Der Scheitel- bzw. Zentrumspunkt liegt dort, wo die Klammer Null wird: ${m("x − d = 0 ⇔ x = +d")}! Deshalb bedeutet ${m("(x − 2)<sup>2</sup>")} eine Verschiebung um 2 nach <strong>rechts</strong> und ${m("(x + 2)<sup>2</sup>")} um 2 nach <strong>links</strong>.`)}
+          `
+        },
+        {
+          title: "Symmetrie, Globalverhalten & Vielfachheit von Nullstellen",
+          html: `
+            <div class="explain-subhead">Globalverhalten (x → ±∞) &amp; Symmetrie</div>
+            <table class="explain-table">
+              <thead><tr><th>Typ</th><th>Symmetrie (ohne Verschiebung)</th><th>Verhalten für ${m("x → −∞ / +∞")} (${m("a &gt; 0")})</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Gerader Grad</strong> (${m("x<sup>2</sup>, x<sup>4</sup>")})</td><td>Achsensymmetrisch zur y-Achse (${m("f(−x) = f(x)")})</td><td>kommt von ${m("+∞")}, geht nach ${m("+∞")}</td></tr>
+                <tr><td><strong>Ungerader Grad</strong> (${m("x<sup>3</sup>, x<sup>5</sup>")})</td><td>Punktsymmetrisch zu ${m("(0 | 0)")} (${m("f(−x) = −f(x)")})</td><td>kommt von ${m("−∞")}, geht nach ${m("+∞")}</td></tr>
+              </tbody>
+            </table>
+            <div class="explain-subhead">Linearfaktorform &amp; Vielfachheit von Nullstellen</div>
+            ${block(`<span>f(x) = a · (x − x<sub>1</sub>) · (x − x<sub>2</sub>) · (x − x<sub>3</sub>)</span>`)}
+            <table class="explain-table">
+              <thead><tr><th>Vielfachheit</th><th>Faktor in ${m("f(x)")}</th><th>Aussehen am Graphen</th></tr></thead>
+              <tbody>
+                <tr><td><strong>1-fach (einfach)</strong></td><td>${m("(x − x<sub>0</sub>)")}</td><td>Graph <strong>schneidet</strong> die x-Achse (Vorzeichenwechsel)</td></tr>
+                <tr><td><strong>2-fach (doppelt)</strong></td><td>${m("(x − x<sub>0</sub>)<sup>2</sup>")}</td><td>Graph <strong>berührt</strong> die x-Achse (kein Vorzeichenwechsel!)</td></tr>
+                <tr><td><strong>3-fach (dreifach)</strong></td><td>${m("(x − x<sub>0</sub>)<sup>3</sup>")}</td><td>Graph schneidet waagerecht (<strong>Sattelstelle</strong>)</td></tr>
+              </tbody>
+            </table>
+          `
+        },
+        {
+          title: "Durchgerechnete Beispiele (Scheitelpunkt & Nullstellen)",
+          html: `
+            ${example(
+              "Beispiel A: Parabelgleichung aus Scheitelpunkt & Punkt ablesen",
+              `
+                <p><strong>Gegeben:</strong> Scheitelpunkt ${m("S(2 | −3)")} und ein weiterer Punkt ${m("P(4 | 5)")}.</p>
+                ${block(
+                  `<span>Ansatz: &nbsp; f(x) = a · (x − 2)<sup>2</sup> − 3</span>`,
+                  `<span>P(4 | 5) einsetzen: &nbsp; 5 = a · (4 − 2)<sup>2</sup> − 3 &nbsp;⇒&nbsp; 8 = 4a &nbsp;⇒&nbsp; <strong>a = 2</strong></span>`,
+                  `<span>Ergebnis: &nbsp; <strong>f(x) = 2(x − 2)<sup>2</sup> − 3 = 2x<sup>2</sup> − 8x + 5</strong></span>`
+                )}
+              `
+            )}
+            ${example(
+              "Beispiel B: Nullstellen durch Ausklammern & pq-Formel",
+              `
+                <p><strong>Gegeben:</strong> ${m("f(x) = x<sup>3</sup> − 4x<sup>2</sup> + 4x = 0")}.</p>
+                ${block(
+                  `<span>x ausklammern: &nbsp; x · (x<sup>2</sup> − 4x + 4) = 0</span>`,
+                  `<span>Binomische Formel: &nbsp; x · (x − 2)<sup>2</sup> = 0</span>`
+                )}
+                <p>Satz vom Nullprodukt: <strong>${m("x<sub>1</sub> = 0")}</strong> (einfache Nullstelle → Schnitt) und <strong>${m("x<sub>2,3</sub> = 2")}</strong> (doppelte Nullstelle → <em>Berührpunkt</em> auf der x-Achse!).</p>
+              `
+            )}
+          `
+        },
+        {
+          title: "Werkzeugkasten: Nullstellen sicher berechnen",
+          html: `
+            <ol class="explain-list">
+              <li><strong>Satz vom Nullprodukt:</strong> Liegt bereits ein Produkt vor (z.B. ${m("(x − 3)(x + 1)<sup>2</sup> = 0")}), einfach jeden Faktor einzeln gleich 0 setzen!</li>
+              <li><strong>Ausklammern:</strong> Fehlt das konstante Glied (alle Summanden enthalten ${m("x")}), zuerst die kleinste Potenz von ${m("x")} ausklammern!</li>
+              <li><strong>pq-Formel:</strong> Bei ${m("x<sup>2</sup> + px + q = 0")} (vor ${m("x<sup>2</sup>")} muss eine <strong>1</strong> stehen!): ${m("x<sub>1,2</sub> = −" + frac("p", "2") + " ± " + sqrtOp("(" + frac("p", "2") + ")<sup>2</sup> − q"))}.</li>
+              <li><strong>Substitution (Biquadratisch):</strong> Bei ${m("x<sup>4</sup> − 5x<sup>2</sup> + 4 = 0")} ersetze ${m("z = x<sup>2</sup>")}, löse nach ${m("z")} und ziehe am Ende ${m("x = ±" + sqrtOp("z"))}!</li>
+            </ol>
+          `
+        },
+        {
+          title: "Typische Fehler & Brücke zur Oberstufe",
+          html: `
+            ${warn(
+              "Vorzeichen-Falle bei (x − d) und beim Ausklammern!",
+              `1. Bei ${m("f(x) = (x + 3)<sup>2</sup> − 1")} liegt der Scheitelpunkt bei <strong>S(−3 | −1)</strong> (nicht bei +3!).<br>2. Beim Lösen von ${m("x<sup>3</sup> = 4x")} <strong>niemals durch x teilen</strong> — sonst verliert man die Lösung ${m("x = 0")}! Immer auf eine Seite bringen und ausklammern.`
+            )}
+            <ul class="explain-list">
+              <li><strong>So geht es in Jahrgang 11 weiter:</strong> Mit der Ableitung ${m("f′(x)")} kannst du bald nicht nur Nullstellen, sondern auch die exakten Hoch-, Tief- und Wendepunkte jeder beliebigen Kurve berechnen!</li>
+            </ul>
+          `
+        }
+      ],
+      related: [
+        { id: "jg10-trig-exp", label: "Weiter Jg. 10: Einheitskreis, Sinus & Wachstum →" },
+        { id: "diff-basics", label: "Ausblick Jg. 11: Sekante & Tangente →" }
+      ]
+    },
+
+    // ========================================================================
+    // 0.2 Jahrgang 10: Einheitskreis, Sinusfunktion & Exponentielles Wachstum
+    // ========================================================================
+    "jg10-trig-exp": {
+      title: "Einheitskreis, Sinus & Exponentielles Wachstum",
+      phase: "Jahrgang 10 (Sek I) · Trigonometrie & Wachstum",
+      sections: [
+        {
+          title: "Grundidee: Vom Einheitskreis zur Sinuswelle & Prozentwachstum",
+          html: `
+            <p><strong>1. Einheitskreis &amp; Sinusfunktion:</strong> Dreht man einen Punkt ${m("P")} auf dem Kreis mit Radius ${m("r = 1")} um den Winkel ${m("α")}, gibt seine <strong>y-Koordinate</strong> exakt <strong>${m("sin(α)")}</strong> (grüner Balken) und seine <strong>x-Koordinate</strong> exakt <strong>${m("cos(α)")}</strong> (oranger Balken) an! Rollt man diese Bewegung nach rechts ab, entsteht die periodische Sinuswelle.</p>
+            <p><strong>2. Exponentielles Wachstum:</strong> Während lineares Wachstum in jedem Schritt denselben Betrag <em>addiert</em> (${m("+m")}), wird beim exponentiellen Wachstum in jedem Schritt mit demselben Wachstumsfaktor <strong>${m("a")}</strong> <em>multipliziert</em> — genau wie bei Zinseszins, Bakterien oder radioaktivem Zerfall!</p>
+            ${merksatz("Pinch-Tipp", "Drehe links den Punkt P per Pinch um den Einheitskreis — oder schalte oben auf „Linear vs. Exponentiell“ um, um das Wettrennen beider Kurven zu testen!")}
+          `
+        },
+        {
+          title: "Formelsammlung: Sinus-Parameter, Bogenmaß & Logarithmus",
+          html: `
+            <div class="explain-subhead">Allgemeine Sinusfunktion &amp; Bogenmaß</div>
+            ${block(
+              `<span>f(x) = a · sin(b · (x − c)) + d &nbsp;&nbsp;|&nbsp;&nbsp; Periode p = ${frac("2π", "|b|")}</span>`,
+              `<span>Bogenmaß: &nbsp; x = ${frac("α", "180°")} · π &nbsp;&nbsp;(90° = ${frac("π", "2")}, &nbsp; 180° = π, &nbsp; 360° = 2π)</span>`
+            )}
+            <table class="explain-table">
+              <thead><tr><th>Parameter</th><th>Bedeutung bei ${m("a·sin(b·x) + d")}</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Amplitude ${m("|a|")}</strong></td><td>Maximaler Ausschlag ab der Mittellinie (${m("a &lt; 0")} spiegelt!)</td></tr>
+                <tr><td><strong>Frequenz ${m("b")}</strong></td><td>Anzahl voller Schwingungen auf ${m("[0; 2π]")}; Periode ${m("p = " + frac("2π", "|b|"))}</td></tr>
+                <tr><td><strong>Mittellinie ${m("d")}</strong></td><td>Vertikale Verschiebung; Wertebereich ${m("[d − |a| ; d + |a|]")}</td></tr>
+              </tbody>
+            </table>
+            <div class="explain-subhead">Exponentialfunktion &amp; Logarithmus (Jg. 10)</div>
+            ${block(
+              `<span>f(x) = c · a<sup>x</sup> &nbsp;&nbsp;mit&nbsp;&nbsp; a = 1 + ${frac("p", "100")} &nbsp;(Zunahme: a &gt; 1, Abnahme: 0 &lt; a &lt; 1)</span>`,
+              `<span>a<sup>x</sup> = k &nbsp;⇔&nbsp; x = log<sub>a</sub>(k) = ${frac("ln(k)", "ln(a)")}</span>`,
+              `<span>Verdopplungszeit T<sub>2</sub> = ${frac("ln(2)", "ln(a)")} &nbsp;&nbsp;|&nbsp;&nbsp; Halbwertszeit T<sub>1/2</sub> = ${frac("ln(0,5)", "ln(a)")}</span>`
+            )}
+          `
+        },
+        {
+          title: "Durchgerechnete Beispiele (Periode & Verdopplungszeit)",
+          html: `
+            ${example(
+              "Beispiel A: Sinusfunktion aus Riesenrad-Daten aufstellen",
+              `
+                <p>Ein Riesenrad hat Radius ${m("20 m")}, Mittelpunkt in ${m("22 m")} Höhe und braucht ${m("60 s")} für eine Umdrehung:</p>
+                <ul class="explain-list">
+                  <li>Amplitude ${m("a = 20")}, Mittellinie ${m("d = 22")}</li>
+                  <li>Periode ${m("p = 60 ⇒ b = " + frac("2π", "60") + " = " + frac("π", "30"))}</li>
+                </ul>
+                ${block(`<span>h(t) = 20 · sin(${frac("π", "30")} · t) + 22 &nbsp;&nbsp;(Höhe zwischen 2 m und 42 m!)</span>`)}
+              `
+            )}
+            ${example(
+              "Beispiel B: Wann verdoppelt sich ein Bestand bei +8 % pro Jahr?",
+              `
+                <p><strong>Gegeben:</strong> Wachstumsfaktor ${m("a = 1 + 0,08 = 1,08")}. Gesucht ist ${m("x")} mit ${m("c · 1,08<sup>x</sup> = 2 · c")}:</p>
+                ${block(
+                  `<span>Durch c teilen: &nbsp; 1,08<sup>x</sup> = 2</span>`,
+                  `<span>Logarithmus anwenden: &nbsp; x = log<sub>1,08</sub>(2) = ${frac("ln(2)", "ln(1,08)")} ≈ <strong>9,01 Jahre</strong></span>`
+                )}
+                <p><strong>Erstaunlich:</strong> Die Verdopplungszeit hängt überhaupt <em>nicht</em> vom Startwert ${m("c")} ab!</p>
+              `
+            )}
+          `
+        },
+        {
+          title: "Rechenschema für Klassenarbeiten in Jg. 10",
+          html: `
+            <div class="explain-subhead">Exponentialgleichungen ${m("c · a<sup>x</sup> = y")} lösen</div>
+            <ol class="explain-list">
+              <li><strong>Potenz isolieren:</strong> Beide Seiten durch den Startwert ${m("c")} teilen ⇒ ${m("a<sup>x</sup> = " + frac("y", "c"))}.</li>
+              <li><strong>Logarithmieren:</strong> ${m("x = log<sub>a</sub>(" + frac("y", "c") + ")")} direkt oder über ${m(frac("ln(y/c)", "ln(a)"))} berechnen.</li>
+              <li><strong>Faktor ${m("a")} aus zwei Punkten:</strong> ${m("a = (" + frac("y<sub>2</sub>", "y<sub>1</sub>") + ")<sup>1/(x<sub>2</sub>−x<sub>1</sub>)</sup>")} (Wurzelziehen!).</li>
+            </ol>
+          `
+        },
+        {
+          title: "Typische Fehler & Brücke zur Oberstufe",
+          html: `
+            ${warn(
+              "Die 2 häufigsten Stolpersteine in Jg. 10!",
+              `1. <strong>Prozent-Falle beim Zerfall:</strong> „nimmt um 15 % ab“ bedeutet <strong>${m("a = 1 − 0,15 = 0,85")}</strong> — niemals ${m("a = 0,15")}!<br>2. <strong>Gradmaß vs. Bogenmaß:</strong> Bei Funktionsgraphen ${m("sin(x)")} muss der Taschenrechner auf <strong>RAD</strong> stehen (volle Umdrehung = ${m("2π ≈ 6,28")}, nicht 360!).`
+            )}
+            <ul class="explain-list">
+              <li><strong>Brücke zur Oberstufe (Q-Phase):</strong> In der Oberstufe ersetzt man jede Basis ${m("a<sup>x</sup>")} durch die elegante Eulersche Basis ${m("e<sup>k·x</sup>")} (mit ${m("k = ln(a)")}) — schau gerne mal ins Modul <em>e- &amp; ln-Funktionen</em>!</li>
+            </ul>
+          `
+        }
+      ],
+      related: [
+        { id: "jg10-poly", label: "← Zurück Jg. 10: Potenzfunktionen & Nullstellen" },
+        { id: "exp-log", label: "Ausblick Oberstufe: Die Eulersche Zahl e →" }
+      ]
+    },
+
+    // ========================================================================
     // 1.1 Grundlagen Differentialrechnung (E-Phase, Jg. 11)
     // ========================================================================
     "diff-basics": {

@@ -22,6 +22,12 @@ Jedes der 10 interaktiven Module bietet neben der direkten Kurven- und Parameter
 
 ## 3. Zuordnung zum Kerncurriculum Mathematik Niedersachsen (GOST — Jg. 11 & eA)
 
+### 0. Einstieg Analysis *(Sek I — Jahrgang 10)*
+| Modul | Datei | Lehrplanbezug & Pinch-Steuerung |
+| :--- | :--- | :--- |
+| **Potenzfunktionen, Parabel & Nullstellen** | `js/modules/jg10-poly.js` | Transformationen $f(x)=a(x-d)^n+e$ ($n\in\{2,3,4\}$) per Pinch direkt am Scheitel $S(d\|e)$ & Streckpunkt; Symmetrie, Globalverhalten sowie 3 ziehbare Nullstellen (einfach, doppelt = Berührpunkt, dreifach = Sattelstelle). |
+| **Einheitskreis, Sinus & Exponentielles Wachstum** | `js/modules/jg10-trig-exp.js` | Split-Screen Einheitskreis ↔ abgerollte allgemeine Sinusfunktion $a\sin(bx)+d$ (Grad-/Bogenmaß, Amplitude, Periode) sowie Wettrennen Linear vs. Exponentiell $c\cdot a^x$ mit Logarithmus-Lösung & Verdopplungs-/Halbwertszeit. |
+
 ### 1. Grundlagen Differentialrechnung *(Einführungsphase — Jg. 11)*
 | Modul | Datei | Lehrplanbezug & Pinch-Steuerung |
 | :--- | :--- | :--- |
