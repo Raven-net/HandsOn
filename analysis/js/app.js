@@ -1037,6 +1037,25 @@
   btnHudExplain.addEventListener("click", () => toggleExplainDropdown(true));
   btnExplainClose.addEventListener("click", () => toggleExplainDropdown(false));
 
+  // Pinch- & Touch-Klick auf "Aha!-Auflösung zeigen" in den Entdeckungs-Missionen
+  explainBodyEl.addEventListener("click", (e) => {
+    const revBtn = e.target && e.target.closest ? e.target.closest(".explain-reveal-btn") : null;
+    if (!revBtn) return;
+    const body = revBtn.nextElementSibling;
+    if (!body || !body.classList.contains("explain-reveal-body")) return;
+    const opening = !body.classList.contains("open");
+    body.classList.toggle("open", opening);
+    revBtn.classList.toggle("open", opening);
+    revBtn.setAttribute("aria-expanded", String(opening));
+    const lbl = revBtn.querySelector(".reveal-label");
+    if (lbl) lbl.textContent = opening ? "Auflösung ausblenden" : "Aha!-Auflösung zeigen";
+    ML.audio.playTick(opening ? 600 : 440, 0.045);
+    requestAnimationFrame(() => {
+      updateExplainScrollHint();
+      if (opening) body.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  });
+
   btnTrackingStatus.addEventListener("click", async () => {
     if (tracker.cameraActive) {
       showToast("Privatsphäre-Tracking aktiv (kein Kamerabild sichtbar)");
