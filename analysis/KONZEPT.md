@@ -51,3 +51,11 @@ Jedes der 10 interaktiven Module bietet neben der direkten Kurven- und Parameter
 | :--- | :--- | :--- |
 | **Wachstumsmodelle & Differentialgleichungen** | `js/modules/growth-ode.js` | Exponentielles, beschränktes & **logistisches Wachstum** mit interaktivem **Richtungsfeld**, verschiebbarem $f_0$ (auch $f_0 > S$) und Sättigungsgrenze $S$, Wendepunkt bei $S/2$ und Rate $f'(t)$. |
 | **Trassierung (C⁰/C¹/C²) & Steckbrief** | `js/modules/reconstruction.js` | Vergleich $C^0$ (Knick), $C^1$ (knickfrei, Krümmungssprung) und $C^2$ (krümmungsruckfrei, Grad 5) mit synchronem $f'/f''$-Monitor sowie interaktive 4×4-LGS-Steckbriefaufgabe (Grad 3). |
+
+### 6. Über den Tellerrand — Uni-Math *(Ausblick · Hochschule)*
+| Modul | Datei | Inhalt & Pinch-Steuerung |
+| :--- | :--- | :--- |
+| **3D-Gebirge, Tangentialebene & Gradient** | `js/modules/uni-surface.js` | 4 drehbare 3D-Flächen $z=f(x,y)$ (Gipfel/Täler, Sattelpunkt, Gauß-Glocke, Krater), interaktive 2D-Höhenlinienkarte, Tangentialebene, Gradient $\nabla f$ & KI-Gradientenabstieg („Murmel −∇f“). |
+| **Fourier-Epizykel (Kreise zeichnen Formen)** | `js/modules/uni-fourier.js` | Rechteck (Gibbs-Phänomen), Sägezahn, Dreieck, Herz & **★ Eigene Form** (frei zeichnen → echte komplexe DFT in rotierende Kreise!). |
+| **Taylor-Polynome & Konvergenzradius** | `js/modules/uni-taylor.js` | Exakte Taylor-Polynome $T_0 \dots T_{17}$ für $\sin(x)$, $e^x$, $\ln(1+x)$ und $\frac{1}{1+x^2}$ (komplexe Polstellen $\pm i$) mit sichtbaren Konvergenzmauern & Fehlerbalken. |
+| **3D-Chaos (Attraktoren) & Hopf-Bifurkation** | `js/modules/uni-chaos.js` | Lorenz-Schmetterling & Aizawa-Torus frei drehbar mit Live-Schmetterlingseffekt ($\Delta_0 = 0{,}002$) sowie 2D-Hopf-Vektorfeld mit Grenzzyklus bei $\mu > 0$. |

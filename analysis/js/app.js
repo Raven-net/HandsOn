@@ -130,6 +130,44 @@
           desc: "Übergänge C⁰ (Knick), C¹ (knickfrei) & C² (ruckfrei) mit f′/f″-Monitor sowie 4×4-Steckbrief-LGS live lösen."
         }
       ]
+    },
+    {
+      id: "uni",
+      num: 6,
+      short: "Uni-Math",
+      title: "Über den Tellerrand (Uni-Math)",
+      phase: "Ausblick · Hochschule",
+      color: "#f472b6",
+      modules: [
+        {
+          id: "uni-surface",
+          short: "3D-Gebirge",
+          title: "3D-Gebirge, Tangentialebene & Gradient",
+          tag: "Uni-Math · Analysis II",
+          desc: "3D-Flächen z = f(x,y) frei drehen, Punkt über Höhenlinien ziehen, Tangentialebene, Gradient ∇f & KI-Murmel (−∇f)."
+        },
+        {
+          id: "uni-fourier",
+          short: "Fourier-Kreise",
+          title: "Fourier-Epizykel (Kreise zeichnen Formen)",
+          tag: "Uni-Math · Fourier",
+          desc: "Rotierende Kreise zeichnen Rechteck, Sägezahn, Dreieck, Herz — oder deine eigene mit Finger/Pinch gezeichnete Figur!"
+        },
+        {
+          id: "uni-taylor",
+          short: "Taylor-Reihe",
+          title: "Taylor-Polynome & Konvergenzradius",
+          tag: "Uni-Math · Potenzreihen",
+          desc: "Wie rechnet der Taschenrechner sin(x) & eˣ? Grad n ab Tangente T₁ aufziehen & Konvergenzmauer bei 1/(1+x²) entdecken."
+        },
+        {
+          id: "uni-chaos",
+          short: "3D-Chaos",
+          title: "3D-Chaos (Attraktoren) & Hopf-Bifurkation",
+          tag: "Uni-Math · Dynamik",
+          desc: "Lorenz-Schmetterling & Aizawa-Torus drehen, Schmetterlingseffekt (Δ₀ = 0,002) beobachten & 2D-Grenzzyklus auslösen."
+        }
+      ]
     }
   ];
 
@@ -1052,7 +1090,7 @@
       return;
     }
 
-    if (k >= "1" && k <= "5") {
+    if (k >= "1" && k <= "6") {
       const topic = CURRICULUM_TOPICS[parseInt(k, 10) - 1];
       if (topic) selectTopic(topic.id);
       return;

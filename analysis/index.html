@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Analysis-Gestenlabor — Oberstufe Niedersachsen (eA / LK &amp; Jg. 11)</title>
-  <link rel="stylesheet" href="css/analysis.css?v=20261210-3" />
+  <link rel="stylesheet" href="css/analysis.css?v=20261210-5" />
 </head>
 <body>
   <!-- Unsichtbares Kamera-Sensor-Element: wird NIEMALS angezeigt (Datenschutz / Smartboard) -->
@@ -201,7 +201,7 @@
     <div id="help-module-content"></div>
     <div class="help-section">
       <h3>Smartboard-Tastenkürzel</h3>
-      <div class="help-row"><span class="help-key">1 – 5</span><span class="help-desc">Themengebiet wechseln</span></div>
+      <div class="help-row"><span class="help-key">1 – 6</span><span class="help-desc">Themengebiet wechseln (inkl. Uni-Math)</span></div>
       <div class="help-row"><span class="help-key">E</span><span class="help-desc">Erläuterungs-Drop-Down öffnen/schließen</span></div>
       <div class="help-row"><span class="help-key">Tab / M</span><span class="help-desc">Nächstes Modul · Themen-Übersicht</span></div>
       <div class="help-row"><span class="help-key">Leertaste</span><span class="help-desc">Tafelbild einfrieren (Zeiger-Modus)</span></div>
@@ -229,7 +229,7 @@
 
       <h1>Analysis-Gestenlabor</h1>
       <p class="start-lead">
-        10 interaktive Analysis-Visualisierungen — von den <strong>Grundlagen der Differentialrechnung aus Jahrgang 11</strong> bis zu allen zentralen <strong>eA/LK-Themen</strong> (e-Funktionen, Ortskurven, uneigentliche Integrale, 3D-Rotationskörper, Optimierung, DGL &amp; Trassierung).
+        14 interaktive Analysis-Visualisierungen — von den <strong>Grundlagen der Differentialrechnung aus Jahrgang 11</strong> über alle <strong>eA/LK-Themen</strong> bis zu <strong>4 Ausblicken „Über den Tellerrand (Uni-Math)“</strong> (3D-Gebirge &amp; Gradient, Fourier-Kreise, Taylor-Reihen, 3D-Chaos).
         Zu jedem Thema lassen sich strukturierte <strong>Erläuterungen per Finger-Pinch-Drop-Down</strong> direkt neben dem Graphen aufklappen.
       </p>
 
@@ -267,7 +267,7 @@
   <!-- Modulare Skripte -->
   <script src="js/core.js?v=20261210-2"></script>
   <script src="js/hand-tracker.js?v=20261210-4"></script>
-  <script src="js/explanations.js?v=20261210-2"></script>
+  <script src="js/explanations.js?v=20261210-5"></script>
   <!-- Themengebiet 1: Grundlagen Differentialrechnung (Jg. 11) -->
   <script src="js/modules/diff-basics.js?v=20261210-2"></script>
   <script src="js/modules/curve-sketch.js?v=20261210-2"></script>
@@ -283,7 +283,12 @@
   <!-- Themengebiet 5: Wachstumsmodelle & Trassierung (Q-Phase eA) -->
   <script src="js/modules/growth-ode.js?v=20261210-2"></script>
   <script src="js/modules/reconstruction.js?v=20261210-2"></script>
+  <!-- Themengebiet 6: Über den Tellerrand (Uni-Math) -->
+  <script src="js/modules/uni-surface.js?v=20261210-5"></script>
+  <script src="js/modules/uni-fourier.js?v=20261210-5"></script>
+  <script src="js/modules/uni-taylor.js?v=20261210-5"></script>
+  <script src="js/modules/uni-chaos.js?v=20261210-5"></script>
   <!-- Hauptsteuerung -->
-  <script src="js/app.js?v=20261210-3"></script>
+  <script src="js/app.js?v=20261210-5"></script>
 </body>
 </html>

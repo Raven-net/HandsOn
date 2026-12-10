@@ -610,6 +610,211 @@
         { id: "curve-sketch", label: "Grundlagen: f, f′, f″ & Wendepunkte →" },
         { id: "growth-ode", label: "← Zurück: Wachstumsmodelle & DGL" }
       ]
+    },
+
+    // ------------------------------------------------------------------------
+    // 6.1 Uni-Math: 3D-Gebirge, Tangentialebene & Gradient
+    // ------------------------------------------------------------------------
+    "uni-surface": {
+      title: "3D-Gebirge, Tangentialebene & Gradient",
+      phase: "Über den Tellerrand · Analysis II (Uni)",
+      sections: [
+        {
+          title: "Was sieht man hier? (Von 2D zu 3D)",
+          html: `
+            <p>In der Schule hängen Funktionen meist nur von <em>einer</em> Variable x ab (Kurve in 2D). An der Universität und in Naturwissenschaft/KI hängen Größen wie Temperatur, Luftdruck oder Kosten von <strong>zwei oder mehr Variablen</strong> ab: <strong>z = f(x, y)</strong> formt ein <strong>3D-Gebirge</strong>!</p>
+            <p>Links oben siehst du dasselbe Gebirge von oben als <strong>Höhenlinien-Landkarte</strong> (wie beim Wandern). Schiebe den grünen Punkt P per Pinch über die Karte und drehe das 3D-Gebirge frei im Raum!</p>
+          `
+        },
+        {
+          title: "Brücke zum LK: Tangentialebene & Gradient ∇f",
+          html: `
+            <div class="math-block">
+              <span>∇f(x<sub>0</sub>, y<sub>0</sub>) = ( ${frac("∂f", "∂x")} , ${frac("∂f", "∂y")} )</span>
+            </div>
+            <ul class="explain-list">
+              <li><strong>Partielle Ableitungen f<sub>x</sub> und f<sub>y</sub>:</strong> Halte y fest und leite wie gewohnt nach x ab (blauer Pfeil) — und umgekehrt (violetter Pfeil).</li>
+              <li><strong>Tangentialebene statt Tangente:</strong> Die beiden Tangenten spannen die grüne Ebene auf, die das Gebirge in P perfekt berührt.</li>
+              <li><strong>Gradient ∇f (goldener Pfeil):</strong> Zeigt immer exakt <strong>senkrecht zu den Höhenlinien</strong> in Richtung des <strong>steilsten Anstiegs</strong>!</li>
+              <li><strong>Sattelpunkt:</strong> Im Modus <em>Sattelpunkt</em> gilt im Ursprung f<sub>x</sub> = 0 und f<sub>y</sub> = 0 (waagerechte Ebene) — trotzdem geht es in x-Richtung bergauf und in y-Richtung bergab!</li>
+            </ul>
+          `
+        },
+        {
+          title: "Wozu braucht man das? (KI & Maschinelles Lernen)",
+          html: `
+            <p>Wenn eine moderne <strong>Künstliche Intelligenz (Neuronales Netz)</strong> trainiert wird, sucht sie das tiefste Tal einer gigantischen „Fehler-Gebirgslandschaft“ mit Millionen von Variablen.</p>
+            <p>Dabei nutzt sie exakt den <strong>Gradientenabstieg (Gradient Descent)</strong>: Sie geht Schritt für Schritt in Richtung <strong>−∇f</strong> (steilster Abstieg) bergab — genau wie die <strong>Murmel (KI −∇f)</strong> im Dock oben!</p>
+          `
+        },
+        {
+          title: "Zum Ausprobieren im Unterricht",
+          html: `
+            <ul class="explain-list">
+              <li><strong>Sattelpunkt-Falle:</strong> Wähle <em>Sattelpunkt</em>, stelle P nahe an (0 | 0) und starte die Murmel — sie rutscht seitlich vom Pass herunter!</li>
+              <li><strong>Lokale vs. globale Täler:</strong> Starte die Murmel auf <em>Gipfel &amp; Täler</em> an zwei verschiedenen Stellen — je nach Startpunkt landet sie in unterschiedlichen Tälern.</li>
+            </ul>
+          `
+        }
+      ],
+      related: [
+        { id: "diff-basics", label: "Schul-Brücke: Tangente in 2D (Jg. 11) →" },
+        { id: "uni-fourier", label: "Weiter Uni-Math: Fourier-Kreise →" }
+      ]
+    },
+
+    // ------------------------------------------------------------------------
+    // 6.2 Uni-Math: Fourier-Epizykel
+    // ------------------------------------------------------------------------
+    "uni-fourier": {
+      title: "Fourier-Epizykel: Kreise zeichnen jede Figur",
+      phase: "Über den Tellerrand · Fourier-Analysis (Uni)",
+      sections: [
+        {
+          title: "Die faszinierende Idee von Joseph Fourier",
+          html: `
+            <p>Joseph Fourier entdeckte 1822 etwas scheinbar Unmögliches: <strong>Jede periodische Welle — ja sogar jede beliebige geschlossene Zeichnung — lässt sich als Summe perfekt runder Kreisbewegungen (Sinus &amp; Cosinus) darstellen!</strong></p>
+            <p>Jeder Kreis dreht sich mit einem ganzzahligen Vielfachen der Grundfrequenz (1ω, 2ω, 3ω, …) und hängt an der Spitze des vorherigen Kreises (<strong>Epizykel</strong>). Gemeinsam zeichnet die letzte Spitze wie durch Magie Rechtecke, Herzen oder deine eigene Skizze!</p>
+          `
+        },
+        {
+          title: "Formel & Gibbs-Phänomen",
+          html: `
+            <div class="math-block">
+              <span>f(t) = a<sub>0</sub> + Σ (a<sub>k</sub>·cos(kt) + b<sub>k</sub>·sin(kt)) &nbsp;≈&nbsp; Σ c<sub>k</sub>·e<sup>i·k·t</sup></span>
+            </div>
+            <ul class="explain-list">
+              <li><strong>Rechteckwelle:</strong> Braucht nur ungerade Frequenzen (1, 3, 5, …) mit abnehmenden Radien 1/1, 1/3, 1/5, …</li>
+              <li><strong>Gibbs-Phänomen:</strong> An harten Sprungstellen (Rechteck, Sägezahn) verschwinden kleine „Überschwinger-Ohren“ (~9 %) selbst bei vielen Kreisen nie vollständig!</li>
+              <li><strong>Dreieckswelle:</strong> Da es keine Sprünge gibt, fallen die Radien mit 1/k² extrem schnell ab — schon N = 3 sieht fast perfekt aus!</li>
+            </ul>
+          `
+        },
+        {
+          title: "Wozu braucht man das? (MP3, JPEG, WLAN & MRT)",
+          html: `
+            <ul class="explain-list">
+              <li><strong>MP3-Musik &amp; Audio-Equalizer:</strong> Zerlegt Schallwellen per schneller Fourier-Transformation (FFT) in Frequenzen und lässt unhörbare kleine Kreise einfach weg.</li>
+              <li><strong>JPEG-Bilder:</strong> Speichert statt einzelner Pixel nur die wichtigsten 2D-Wellen-Koeffizienten — senke im Modus <em>★ Eigene Form</em> den Regler N auf 5, um Datenkompression live zu sehen!</li>
+              <li><strong>Medizin &amp; Technik:</strong> Ohne Fourier-Analysis gäbe es weder MRT-Aufnahmen noch 5G/WLAN oder Rauschunterdrückung (ANC-Kopfhörer).</li>
+            </ul>
+          `
+        },
+        {
+          title: "Zum Ausprobieren im Unterricht",
+          html: `
+            <ul class="explain-list">
+              <li><strong>Eigene Handschrift zerlegen:</strong> Tippe oben auf <strong>★ Eigene Form</strong>, halte den Finger/Pinch gedrückt und male einen Buchstaben, Stern oder Blitz — sofort berechnet der Browser live die echte Diskrete Fourier-Transformation (DFT)!</li>
+              <li><strong>Kompressions-Test:</strong> Ziehe N danach von 30 langsam herunter auf 4 und beobachte, wie Details verschwinden.</li>
+            </ul>
+          `
+        }
+      ],
+      related: [
+        { id: "uni-taylor", label: "Weiter Uni-Math: Taylor-Polynome →" },
+        { id: "uni-surface", label: "← Zurück: 3D-Gebirge & Gradient" }
+      ]
+    },
+
+    // ------------------------------------------------------------------------
+    // 6.3 Uni-Math: Taylor-Polynome & Konvergenzradius
+    // ------------------------------------------------------------------------
+    "uni-taylor": {
+      title: "Taylor-Polynome & Konvergenzradius",
+      phase: "Über den Tellerrand · Analysis I & II (Uni)",
+      sections: [
+        {
+          title: "Wie rechnet dein Taschenrechner sin(1,2) oder e^0,5?",
+          html: `
+            <p>Ein Computerchip kann im Kern nur <strong>addieren und multiplizieren</strong> — er kennt also eigentlich nur <strong>Polynome</strong>! Die geniale Lösung stammt von Brook Taylor: Man baut ein Polynom T<sub>n</sub>(x), das in einem Punkt x<sub>0</sub> denselben Funktionswert, dieselbe Steigung, dieselbe Krümmung und dieselben höheren Ableitungen besitzt wie f(x).</p>
+            <p>Für <strong>n = 1</strong> ist T<sub>1</sub>(x) exakt die aus Klasse 11 bekannte <strong>Tangente</strong>! Mit jedem weiteren Grad schmiegt sich T<sub>n</sub>(x) weiter an die Kurve an.</p>
+          `
+        },
+        {
+          title: "Taylor-Formel & Konvergenzradius R",
+          html: `
+            <div class="math-block">
+              <span>T<sub>n</sub>(x) = f(x<sub>0</sub>) + f′(x<sub>0</sub>)(x−x<sub>0</sub>) + ${frac("f″(x<sub>0</sub>)", "2!")}(x−x<sub>0</sub>)<sup>2</sup> + … + ${frac("f<sup>(n)</sup>(x<sub>0</sub>)", "n!")}(x−x<sub>0</sub>)<sup>n</sup></span>
+            </div>
+            <ul class="explain-list">
+              <li><strong>Überall konvergent (R = ∞):</strong> Bei <strong>sin(x)</strong> und <strong>e<sup>x</sup></strong> lässt sich jeder beliebige x-Wert beliebig genau treffen, wenn n groß genug ist.</li>
+              <li><strong>Endlicher Konvergenzradius R:</strong> Bei <strong>ln(1 + x)</strong> liegt eine Polstelle bei x = −1 → das Polynom konvergiert nur im symmetrischen Intervall (x<sub>0</sub> − R ; x<sub>0</sub> + R) mit R = 1 + x<sub>0</sub>!</li>
+            </ul>
+          `
+        },
+        {
+          title: "Das Geheimnis von 1 / (1 + x²) — Komplexe Zahlen!",
+          html: `
+            <div class="explain-warn-box">
+              <strong>Echter Uni-Aha-Moment:</strong> Schalte auf <strong>1 / (1 + x²)</strong> und ziehe n auf 16! Die blaue Kurve ist auf ganz ℝ völlig glatt und ohne Polstelle — trotzdem explodiert das Polynom ab <strong>|x − x<sub>0</sub>| &gt; R = √(1 + x<sub>0</sub>²)</strong>!
+            </div>
+            <p>Der Grund liegt in den <strong>komplexen Zahlen ℂ</strong>: Setzt man x = ±i ein, wird der Nenner 1 + i² = 0! Der Konvergenzradius ist exakt der Abstand von x<sub>0</sub> zu diesen unsichtbaren Polstellen in der komplexen Ebene!</p>
+          `
+        },
+        {
+          title: "Zum Ausprobieren im Unterricht",
+          html: `
+            <ul class="explain-list">
+              <li><strong>Tangenten-Brücke:</strong> Stelle bei <strong>sin(x)</strong> Grad n = 1 ein (das ist die bekannte Kleinwinkelnäherung sin(x) ≈ x aus der Physik!), dann erhöhe Schritt für Schritt auf n = 3, 5, 7, 11.</li>
+              <li><strong>Konvergenzmauer verschieben:</strong> Ziehe bei <strong>ln(1 + x)</strong> oder <strong>1/(1 + x²)</strong> den grünen Punkt x<sub>0</sub> nach rechts — beobachte, wie der Konvergenzradius R mitwächst!</li>
+            </ul>
+          `
+        }
+      ],
+      related: [
+        { id: "diff-basics", label: "Schul-Brücke: Tangente & Ableitung →" },
+        { id: "uni-chaos", label: "Weiter Uni-Math: 3D-Chaos & Hopf →" }
+      ]
+    },
+
+    // ------------------------------------------------------------------------
+    // 6.4 Uni-Math: 3D-Chaos & Hopf-Bifurkation
+    // ------------------------------------------------------------------------
+    "uni-chaos": {
+      title: "3D-Chaos (Attraktoren) & Hopf-Bifurkation",
+      phase: "Über den Tellerrand · Dynamische Systeme (Uni)",
+      sections: [
+        {
+          title: "Vom Schul-Wachstum zum Schmetterlingseffekt",
+          html: `
+            <p>Im LK beschreiben Differentialgleichungen wie y′ = k·y einfaches Wachstum (1 Variable). Koppelt man jedoch <strong>drei nichtlineare Differentialgleichungen</strong> — wie der Meteorologe Edward Lorenz 1963 für Luftströmungen in der Atmosphäre — entsteht etwas völlig Neues: <strong>Deterministisches Chaos</strong>!</p>
+            <p>Obwohl jede Bahn zu 100 % eindeutig durch die Gleichungen festgelegt ist, führt schon eine winzige Änderung am Start (<strong>Δ<sub>0</sub> = 0,002</strong> zwischen Punkt A und B) nach kurzer Zeit zu völlig verschiedenen Zukünften.</p>
+          `
+        },
+        {
+          title: "Seltsame Attraktoren (Lorenz & Aizawa)",
+          html: `
+            <ul class="explain-list">
+              <li><strong>Lorenz-Schmetterling:</strong> Die Trajektorie verlässt den begrenzten 3D-Bereich nie, schneidet sich aber auch nie selbst und wechselt unvorhersagbar zwischen beiden „Flügeln“.</li>
+              <li><strong>Aizawa-Attraktor:</strong> Ein geometrisch faszinierender 3D-Torus mit zentralem Wirbelkanal — drehe das Modell per 1× Pinch und schaue direkt in den Tunnel hinein!</li>
+              <li><strong>Wettervorhersage:</strong> Genau deshalb sind Wetterberichte über ~10–14 Tage hinaus prinzipiell begrenzt — selbst mit beliebig schnellen Supercomputern.</li>
+            </ul>
+          `
+        },
+        {
+          title: "2D-Vektorfeld & Hopf-Bifurkation",
+          html: `
+            <p>Im 3. Tab siehst du ein 2D-Strömungsfeld mit dem Kipppunkt-Parameter <strong>μ</strong>:</p>
+            <ul class="explain-list">
+              <li><strong>μ ≤ 0 (Stabile Senke):</strong> Alle Partikel strudeln in den Ruhezustand (0 | 0) — Schwingungen sterben aus.</li>
+              <li><strong>μ &gt; 0 (Hopf-Bifurkation!):</strong> Der Ursprung wird instabil und es entsteht schlagartig ein <strong>stabiler Grenzzyklus</strong> (grüner Kreis r = √μ) — ein Modell für Herzschlag, Neuronenfeuer, Geigensaiten oder Flügelflattern!</li>
+            </ul>
+          `
+        },
+        {
+          title: "Zum Ausprobieren im Unterricht",
+          html: `
+            <ul class="explain-list">
+              <li><strong>Schmetterlingseffekt live:</strong> Tippe auf <em>Neu starten (Δ₀ = 0,002)</em> — erst fliegen der grüne Punkt A und der rote Punkt B exakt aufeinander, plötzlich springt einer auf den anderen Flügel!</li>
+              <li><strong>Kipppunkt auslösen:</strong> Im Modus <em>Hopf-Bifurkation</em> den Regler μ von −0,5 langsam über 0 ziehen und per Pinch neue Partikel ins Feld setzen!</li>
+            </ul>
+          `
+        }
+      ],
+      related: [
+        { id: "growth-ode", label: "Schul-Brücke: Wachstums-DGL & Richtungsfeld →" },
+        { id: "uni-surface", label: "← Zurück: 3D-Gebirge & Gradient" }
+      ]
     }
   };
 })(window);
