@@ -1,8 +1,9 @@
 /* ============================================================================
- * Fun-Modul 1: Air Strings (Luft-Saiten-Instrument mit 5 Stimmen & Funken)
- * - 2× Pinch nah zusammenbringen & auseinanderziehen -> neue Saite spannen
+ * Fun-Modul 1: Air Strings (Luft-Saiten-Instrument mit 5 Stimmen & Drumbeat)
+ * - 2× Pinch -> sofort neue Saite zwischen beiden Händen spannen (kein Klatschen nötig!)
  * - Finger über Saite wischen -> Zupfen (Karplus-Strong Audio + Funken!)
- * - 1× Pinch auf Saite -> Verschieben oder Wegwerfen · Schnipsen -> Alle löschen
+ * - Klatschen -> Live-Drum-Hit · 2× im Takt klatschen -> Drumbeat (Tap-Tempo An/Aus)
+ * - 1× Pinch auf Saite -> Verschieben/Wegwerfen · Schnipsen -> Alle löschen
  * ========================================================================== */
 (function (global) {
   "use strict";
@@ -48,6 +49,13 @@
   };
   const VOICE_ORDER = ["guitar", "harp", "synth", "bass", "metal"];
 
+  // 8-Step Drumbeat-Grooves (Achtelnoten)
+  const BEAT_STYLES = [
+    { id: "off",     label: "Beat: Aus" },
+    { id: "rock",    label: "Rock",    kick: [1,0,0,0,1,1,0,0], snare: [0,0,1,0,0,0,1,0], hat: [1,1,1,1,1,1,1,1], clap: [0,0,0,0,0,0,1,0] },
+    { id: "electro", label: "Electro", kick: [1,0,1,0,1,0,1,0], snare: [0,0,0,0,0,0,0,0], hat: [0,2,0,2,0,2,0,2], clap: [0,0,1,0,0,0,1,0] }
+  ];
+
   const st = {
     voiceId: "guitar",
     scaleIdx: 0,
@@ -57,10 +65,57 @@
     nextId: 1,
     drawing: { active: false, p1: { x: 0, y: 0 }, p2: { x: 0, y: 0 }, note: null, lastMidi: -1 },
     grabbing: { active: false, slot: -1, strId: null, lastPinch: { x: 0, y: 0 }, velHist: [] },
+    clap: { prevDist: null, armed: true, lastClapMs: -9999 },
+    beat: { styleIdx: 0, bpm: 108, step: 0, acc: 0, pulse: 0 },
     mouse: { down: false, drawing: false, start: { x: 0, y: 0 }, prev: { x: 0, y: 0 }, curr: { x: 0, y: 0 }, lastMidi: -1 },
     w: 1280,
     h: 720
   };
+
+  function triggerBeatStep(stepIdx) {
+    const style = BEAT_STYLES[st.beat.styleIdx];
+    if (!style || style.id === "off") return;
+    if (style.kick[stepIdx]) { FL.sound.playDrumKick(0.88); st.beat.pulse = 1.0; }
+    if (style.snare[stepIdx]) { FL.sound.playDrumSnare(0.72); st.beat.pulse = Math.max(st.beat.pulse, 0.72); }
+    if (style.clap[stepIdx]) { FL.sound.playDrumClap(0.68); st.beat.pulse = Math.max(st.beat.pulse, 0.78); }
+    if (style.hat[stepIdx]) { FL.sound.playDrumHiHat(0.36, style.hat[stepIdx] === 2); }
+  }
+
+  function handleHandClap(mid, nowMs) {
+    FL.sound.init();
+    FL.sound.playDrumClap(0.92);
+    FL.sound.playDrumKick(0.65);
+    st.beat.pulse = 1.0;
+
+    FL.fx.addRipple(mid.x, mid.y, Math.min(st.w, st.h) * 0.28, "#fbbf24", 0.85);
+    FL.fx.addFlash(mid.x, mid.y, 34, "#fbbf24", 0.85, 4.5);
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const sp = 120 + Math.random() * 180;
+      FL.fx.addParticle({
+        x: mid.x, y: mid.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        life: 0.36, maxLife: 0.45, kind: "needle", length: 12, width: 1.5,
+        hotColor: "#ffffff", midColor: "#fde68a", tailColor: "#f59e0b", drag: 0.91, gravity: 0
+      });
+    }
+
+    const gap = nowMs - st.clap.lastClapMs;
+    st.clap.lastClapMs = nowMs;
+    if (gap >= 280 && gap <= 1150) {
+      if (st.beat.styleIdx === 0) {
+        st.beat.bpm = FL.clamp(Math.round(60000 / gap), 76, 152);
+        st.beat.styleIdx = 1;
+        st.beat.step = 0;
+        st.beat.acc = 0;
+      } else if (gap < 460) {
+        // Schneller Doppelklatscher stoppt den Beat
+        st.beat.styleIdx = 0;
+      } else {
+        // Rhythmisches Weiterklatschen übernimmt das neue Tempo!
+        st.beat.bpm = FL.clamp(Math.round(60000 / gap), 76, 152);
+      }
+    }
+  }
 
   function endpoints(str) {
     return { a: { x: str.ax * st.w, y: str.ay * st.h }, b: { x: str.bx * st.w, y: str.by * st.h } };
@@ -169,26 +224,33 @@
     short: "Air Strings",
     tag: "Musik & Saiten",
     accent: "#fbbf24",
-    desc: "Saiten per 2× Pinch in die Luft spannen, per Finger-Wisch zupfen (Guitar, Harp, Synth, Bass, Metal) und Funken fliegen lassen.",
+    desc: "Saiten sofort per 2× Pinch in die Luft spannen, per Finger-Wisch zupfen (Guitar, Harp, Synth, Bass, Metal) & per Klatschen einen Drumbeat starten.",
 
     init(w, h) {
       st.w = w; st.h = h;
       seedStarterChord(w, h);
     },
 
+    onDeactivate() {
+      st.beat.styleIdx = 0;
+      st.drawing.active = false;
+      st.grabbing.active = false;
+    },
+
     resize(w, h) { st.w = w; st.h = h; },
 
-    reset(w, h) { st.w = w; st.h = h; seedStarterChord(w, h); },
+    reset(w, h) { st.w = w; st.h = h; st.beat.styleIdx = 0; seedStarterChord(w, h); },
 
     getGestures() {
       return [
-        { key: "2× Pinch (nah)", val: "Zusammenführen & neue Saite spannen" },
+        { key: "2× Pinch", val: "Sofort neue Saite zwischen Händen spannen" },
         { key: "Finger-Wisch", val: "Über Saiten streichen zum Zupfen" },
-        { key: "1× Pinch / Snap", val: "Saite verschieben/wegwerfen · Alle löschen" }
+        { key: "Klatschen", val: "Drum-Hit · 2× im Takt = Drumbeat (An/Aus)" }
       ];
     },
 
     getDockItems() {
+      const bStyle = BEAT_STYLES[st.beat.styleIdx];
       return [
         ...VOICE_ORDER.map((vid) => ({
           id: `str-v-${vid}`,
@@ -197,6 +259,18 @@
           action: () => { st.voiceId = vid; FL.sound.playTick(560, 0.06); }
         })),
         { sep: true },
+        {
+          id: "str-beat",
+          label: st.beat.styleIdx === 0 ? "Beat: Aus" : `Beat: ${bStyle.label} (${st.beat.bpm})`,
+          active: st.beat.styleIdx !== 0,
+          warn: st.beat.styleIdx !== 0,
+          action: () => {
+            st.beat.styleIdx = (st.beat.styleIdx + 1) % BEAT_STYLES.length;
+            st.beat.step = 0;
+            st.beat.acc = 0;
+            if (st.beat.styleIdx !== 0) triggerBeatStep(0);
+          }
+        },
         {
           id: "str-scale",
           label: `Tonleiter: ${SCALES[st.scaleIdx].label}`,
@@ -218,7 +292,7 @@
       const h0 = hands[0], h1 = hands[1];
       const bothP = h0.present && h1.present && h0.activePinch && h1.activePinch;
 
-      // A. 2-Hand-Pinch -> Saite spannen
+      // A. 2-Hand-Pinch -> sofort Saite zwischen beiden Händen spannen (kein Klatschen nötig!)
       if (st.drawing.active) {
         if (bothP) {
           st.drawing.p1 = { ...h0.pinchPos };
@@ -229,6 +303,8 @@
             st.drawing.lastMidi = st.drawing.note.midi;
             FL.sound.playTuningTick(st.drawing.note.freq);
           }
+          h0.roleTag = "Saite";
+          h1.roleTag = "Saite";
         } else {
           if (FL.dist2D(st.drawing.p1, st.drawing.p2) / w >= 0.045 && st.drawing.note) {
             createString(st.drawing.p1, st.drawing.p2, st.drawing.note, nowMs);
@@ -237,16 +313,46 @@
           st.drawing.lastMidi = -1;
         }
       } else if (bothP && !st.grabbing.active) {
-        const gapPx = FL.dist2D(h0.pinchPos, h1.pinchPos);
-        const maxGap = FL.clamp(((h0.handScale + h1.handScale) * 0.5) * 1.3, w * 0.09, w * 0.16);
-        if (gapPx <= maxGap) {
-          st.drawing.active = true;
-          st.drawing.p1 = { ...h0.pinchPos };
-          st.drawing.p2 = { ...h1.pinchPos };
-          st.drawing.note = lengthToQuantizedNote(gapPx / w, st.scaleNotes);
-          st.drawing.lastMidi = st.drawing.note.midi;
-          FL.fx.addFlash((h0.pinchPos.x + h1.pinchPos.x) * 0.5, (h0.pinchPos.y + h1.pinchPos.y) * 0.5, 22, "#ffe4b5", 0.8);
-          FL.sound.playTuningTick(st.drawing.note.freq);
+        const lenW = FL.dist2D(h0.pinchPos, h1.pinchPos) / w;
+        st.drawing.active = true;
+        st.drawing.p1 = { ...h0.pinchPos };
+        st.drawing.p2 = { ...h1.pinchPos };
+        st.drawing.note = lengthToQuantizedNote(lenW, st.scaleNotes);
+        st.drawing.lastMidi = st.drawing.note.midi;
+        FL.fx.addFlash((h0.pinchPos.x + h1.pinchPos.x) * 0.5, (h0.pinchPos.y + h1.pinchPos.y) * 0.5, 22, "#ffe4b5", 0.72);
+        FL.sound.playTuningTick(st.drawing.note.freq);
+      }
+
+      // A2. Klatschen mit 2 offenen Händen -> Live-Drum-Hit & Tap-Tempo Drumbeat!
+      if (h0.present && h1.present && !h0.pinching && !h1.pinching && !h0.hoveringUI && !h1.hoveringUI && h0.openness >= 0.4 && h1.openness >= 0.4) {
+        const palmDist = FL.dist2D(h0.palmCenter, h1.palmCenter);
+        const avgScale = (h0.handScale + h1.handScale) * 0.5;
+        if (palmDist > avgScale * 1.45) {
+          st.clap.armed = true;
+        } else if (
+          st.clap.armed &&
+          palmDist < avgScale * 1.08 &&
+          st.clap.prevDist !== null &&
+          (st.clap.prevDist - palmDist) / Math.max(dt, 0.012) > avgScale * 1.75 &&
+          nowMs - st.clap.lastClapMs > 240
+        ) {
+          st.clap.armed = false;
+          handleHandClap({ x: (h0.palmCenter.x + h1.palmCenter.x) * 0.5, y: (h0.palmCenter.y + h1.palmCenter.y) * 0.5 }, nowMs);
+        }
+        st.clap.prevDist = palmDist;
+      } else {
+        st.clap.prevDist = null;
+      }
+
+      // A3. Laufender Drumbeat-Sequencer (Achtelnoten)
+      st.beat.pulse = Math.max(0, st.beat.pulse - dt * 4.5);
+      if (st.beat.styleIdx !== 0) {
+        const stepDur = 60 / st.beat.bpm / 2;
+        st.beat.acc += dt;
+        while (st.beat.acc >= stepDur) {
+          st.beat.acc -= stepDur;
+          st.beat.step = (st.beat.step + 1) % 8;
+          triggerBeatStep(st.beat.step);
         }
       }
 
@@ -459,6 +565,26 @@
           ctx.restore();
         }
       }
+
+      // Laufender Drumbeat-Step-Indikator unten mittig (wenn Beat aktiv)
+      if (st.beat.styleIdx !== 0) {
+        const style = BEAT_STYLES[st.beat.styleIdx];
+        const cx = st.w * 0.5;
+        const by = st.h - 28;
+        ctx.save();
+        for (let i = 0; i < 8; i++) {
+          const sx = cx + (i - 3.5) * 18;
+          const active = i === st.beat.step;
+          const accent = style.kick[i] || style.clap[i] || style.snare[i];
+          const r = active ? 5.2 + st.beat.pulse * 2.0 : accent ? 3.5 : 2.3;
+          ctx.fillStyle = active ? "#fbbf24" : accent ? "rgba(251, 191, 36, 0.42)" : "rgba(255, 255, 255, 0.22)";
+          ctx.beginPath();
+          ctx.arc(sx, by, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        FL.drawPillLabel(ctx, cx, by - 22, `🥁 ${style.label} · ${st.beat.bpm} BPM`, "#fbbf24");
+        ctx.restore();
+      }
     },
 
     onPointerDown(x, y) {
@@ -527,6 +653,12 @@
       const idx = parseInt(k, 10) - 1;
       if (idx >= 0 && idx < VOICE_ORDER.length) st.voiceId = VOICE_ORDER[idx];
       else if (k.toLowerCase() === "c") clearStrings({ x: st.w * 0.5, y: st.h * 0.5 });
+      else if (k.toLowerCase() === "b") {
+        st.beat.styleIdx = (st.beat.styleIdx + 1) % BEAT_STYLES.length;
+        st.beat.step = 0;
+        st.beat.acc = 0;
+        if (st.beat.styleIdx !== 0) triggerBeatStep(0);
+      }
     }
   });
 })(window);

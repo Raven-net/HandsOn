@@ -366,6 +366,97 @@
       stage1.connect(stage2); stage2.connect(cabLp); cabLp.connect(amp); amp.connect(panner);
       srcRoot.start(now); srcFifth.start(now);
     }
+
+    // ------------------------------------------------------------------------
+    // Drumbeat-Synthesizer (Kick, Snare, Hi-Hat & Hand-Clap für Air Strings)
+    // ------------------------------------------------------------------------
+    playDrumKick(vel = 0.9) {
+      if (!this.ready()) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(148, now);
+      osc.frequency.exponentialRampToValueAtTime(44, now + 0.13);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.75 * vel, now + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.connect(gain);
+      gain.connect(this.compressor);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    }
+
+    playDrumSnare(vel = 0.72) {
+      if (!this.ready()) return;
+      const now = this.ctx.currentTime;
+      const len = Math.floor(this.ctx.sampleRate * 0.16);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.34));
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      const hp = this.ctx.createBiquadFilter();
+      hp.type = "bandpass"; hp.frequency.value = 1850; hp.Q.value = 0.9;
+      const ng = this.ctx.createGain();
+      ng.gain.setValueAtTime(0.45 * vel, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      src.connect(hp); hp.connect(ng); ng.connect(this.compressor);
+      src.start(now);
+
+      const body = this.ctx.createOscillator();
+      const bg = this.ctx.createGain();
+      body.type = "triangle";
+      body.frequency.setValueAtTime(210, now);
+      body.frequency.exponentialRampToValueAtTime(115, now + 0.07);
+      bg.gain.setValueAtTime(0.32 * vel, now);
+      bg.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      body.connect(bg); bg.connect(this.compressor);
+      body.start(now); body.stop(now + 0.1);
+    }
+
+    playDrumHiHat(vel = 0.36, open = false) {
+      if (!this.ready()) return;
+      const now = this.ctx.currentTime;
+      const dur = open ? 0.18 : 0.055;
+      const len = Math.floor(this.ctx.sampleRate * dur);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * (open ? 0.42 : 0.28)));
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      const hp = this.ctx.createBiquadFilter();
+      hp.type = "highpass"; hp.frequency.value = 6800;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.28 * vel, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(hp); hp.connect(g); g.connect(this.compressor);
+      src.start(now);
+    }
+
+    playDrumClap(vel = 0.85) {
+      if (!this.ready()) return;
+      const now = this.ctx.currentTime;
+      const offsets = [0, 0.011, 0.022];
+      offsets.forEach((off, idx) => {
+        const dur = idx === 2 ? 0.18 : 0.026;
+        const len = Math.floor(this.ctx.sampleRate * dur);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.36));
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = "bandpass"; bp.frequency.value = 1180; bp.Q.value = 1.4;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime((idx === 2 ? 0.48 : 0.34) * vel, now + off);
+        g.gain.exponentialRampToValueAtTime(0.001, now + off + dur);
+        src.connect(bp); bp.connect(g); g.connect(this.compressor);
+        const rev = this.ctx.createGain(); rev.gain.value = 0.25;
+        g.connect(rev); rev.connect(this.reverbSend);
+        src.start(now + off);
+      });
+    }
   }
 
   FL.sound = new SoundEngine();
