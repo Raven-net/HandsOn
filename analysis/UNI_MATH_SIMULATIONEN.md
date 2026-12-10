@@ -170,3 +170,22 @@ Da die Topbar in `analysis/` auf dem iPad mit den **5 Schul-Themengebieten** (`G
    - Vollständig eigenständiger Direktlink `/uni-math/` (z.B. für Begabtenförderung, letzte Stunde vor Ferien oder Hochschul-Schnuppertag) — die `analysis/`-Leiste bleibt 100 % schulisch-abiturorientiert.
 
 **Empfehlung für morgen:** **Option A** (als 6. Themengebiet `Uni-Math` direkt in `analysis/`), damit du in der laufenden Analysis-Stunde **ohne Seitenwechsel** mit einem einzigen Tipp/Pinch von der Schul-Analysis direkt „über den Tellerrand“ springen kannst — und die Schüler über denselben `/analysis/`-Link auf dem iPad direkt mitstöbern können!
+
+---
+
+## 5. Umsetzungsstand in der HandsOn-App (`Uni-Math 1` & `Uni-Math 2`)
+
+Inzwischen wurden **alle Top-6-Kandidaten sowie zwei zusätzliche visuelle Highlights** in zwei eigenen Hochschul-Kapiteln direkt in `analysis/` umgesetzt:
+
+### Themenblock 7: `Uni-Math` (4 Module)
+1. `uni-surface.js` — **3D-Gebirge, Tangentialebene & Gradient** *(Lindner II)*
+2. `uni-fourier.js` — **Fourier-Epizykel inkl. eigener Freihand-DFT** *(Wengler)*
+3. `uni-taylor.js` — **Taylor-Polynome & Konvergenzradius** *(Lindner I & II)*
+4. `uni-chaos.js` — **3D-Chaos (Lorenz, Aizawa) & Hopf-Bifurkation** *(Wengler & Lindner II)*
+
+### Themenblock 8: `Uni-Math 2` (5 Module)
+1. `uni2-complex.js` — **Komplexe Zahlen (Moivre-Spirale, Euler $e^{i\pi}+1=0$, 5. Wurzeln) & Live-Mandelbrot ↔ Julia** *(Lindner I, Wengler + Erweiterung)*
+2. `uni2-fractal.js` — **Weierstraß-Zoom-Lupe (bis 316×), Schmiegkreis & Evolute sowie Kaffeetassen-Kaustik (Einhüllende)** *(Wengler, Lindner I, Roth)*
+3. `uni2-integral3d.js` — **3D-Doppelintegral (Säulengebirge & Fubini-Schnittscheibe) + Monte-Carlo-Regen ($\pi$, Gauß $e^{-x^2}$, Herz)** *(Lindner II, Wengler)*
+4. `uni2-newton.js` — **Newton-Verfahren 1D, 3-/4-farbiges Newton-Fraktal in $\mathbb{C}$ & Banach-Fixpunkt (Spinnennetz / logistisches Chaos)** *(Lindner I & II + Erweiterung)*
+5. `uni2-metrics.js` — **Nicht-Euklidische $L_p$-Metriken (Manhattan, Euklid, Maximum, Quasinorm) & Echtzeit-$L_p$-Voronoi-Landkarte** *(Lindner II + Erweiterung)*

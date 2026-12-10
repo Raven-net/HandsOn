@@ -67,3 +67,12 @@ Jedes der 10 interaktiven Module bietet neben der direkten Kurven- und Parameter
 | **Fourier-Epizykel (Kreise zeichnen Formen)** | `js/modules/uni-fourier.js` | Rechteck (Gibbs-Phänomen), Sägezahn, Dreieck, Herz & **★ Eigene Form** (frei zeichnen → echte komplexe DFT in rotierende Kreise!). |
 | **Taylor-Polynome & Konvergenzradius** | `js/modules/uni-taylor.js` | Exakte Taylor-Polynome $T_0 \dots T_{17}$ für $\sin(x)$, $e^x$, $\ln(1+x)$ und $\frac{1}{1+x^2}$ (komplexe Polstellen $\pm i$) mit sichtbaren Konvergenzmauern & Fehlerbalken. |
 | **3D-Chaos (Attraktoren) & Hopf-Bifurkation** | `js/modules/uni-chaos.js` | Lorenz-Schmetterling & Aizawa-Torus frei drehbar mit Live-Schmetterlingseffekt ($\Delta_0 = 0{,}002$) sowie 2D-Hopf-Vektorfeld mit Grenzzyklus bei $\mu > 0$. |
+
+### 7. Über den Tellerrand II — Uni-Math 2 *(Ausblick II · Hochschule)*
+| Modul | Datei | Inhalt & Pinch-Steuerung |
+| :--- | :--- | :--- |
+| **Komplexe Zahlen, Euler & Mandelbrot/Julia** | `js/modules/uni2-complex.js` | Gaußsche Zahlenebene mit ziehbarem $z$, Potenzspirale $z^n$ (Satz von Moivre), Eulerscher Identität $e^{i\pi}+1=0$, 5. Wurzeln sowie Echtzeit-Split-Screen **Mandelbrot ↔ Julia** ($z_{k+1}=z_k^2+c$). |
+| **Weierstraß-Lupe, Schmiegkreis & Licht-Kaustik** | `js/modules/uni2-fractal.js` | 2-Hand-Zoom-Lupe bis $316\times$ (glatte Kurve vs. nirgends differenzierbare Weierstraß-Funktion), dynamischer Schmiegkreis samt Evolute am Wendepunkt sowie Kaffeetassen-Kaustik (Einhüllende / Nephroide & Kardioide). |
+| **3D-Doppelintegral (Fubini) & Monte-Carlo** | `js/modules/uni2-integral3d.js` | Drehbares 3D-Riemann-Säulengebirge ($3\times 3$ bis $14\times 14$) & gleitende Fubini-Schnittscheibe $A(x_0)$ (inkl. 2D-Gauß-Glocke) sowie Live-Monte-Carlo-Regen für $\pi$, $\int e^{-x^2}\,\mathrm{d}x$ und Herz-Fläche mit $1/\sqrt{N}$-Konvergenzgraph. |
+| **Newton-Verfahren, Newton-Fraktal & Banach-Fixpunkt** | `js/modules/uni2-newton.js` | Newton-Tangenten-Sprint (inkl. 2-Zyklus-Falle bei $x^3-2x+2$), 3-/4-farbiges komplexes Newton-Fraktal ($z^3-1=0, z^4-1=0$) mit ziehbarem Orbit an der Wada-Grenze sowie Banach-Spinnennetz (inkl. logistischem Chaos). |
+| **Nicht-Euklidische $L_p$-Metriken & Voronoi-Welten** | `js/modules/uni2-metrics.js` | Stufenloses Morphing des $L_p$-Einheitskreises (Stern $p=0{,}5$ → Manhattan-Raute $p=1$ → Kreis $p=2$ → Maximums-Quadrat $p=\infty$) mit Wegvergleich sowie Echtzeit-$L_p$-Voronoi-Landkarte mit 5 ziehbaren Zentren. |

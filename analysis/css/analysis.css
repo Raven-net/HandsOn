@@ -592,6 +592,12 @@ button {
   color: var(--text);
 }
 
+.mod-tab.active[data-topic="uni2"] {
+  background: color-mix(in srgb, #818cf8 22%, transparent);
+  border-color: color-mix(in srgb, #818cf8 58%, transparent);
+  color: var(--text);
+}
+
 /* Prominenter Pinch-Dropdown-Trigger für Erläuterungen */
 .explain-trigger-btn {
   display: inline-flex;
@@ -1995,18 +2001,19 @@ button.hand-pressed {
     display: none;
   }
   .mod-tab {
-    padding: 6px 10px;
-    font-size: 12px;
+    padding: 6px 8px;
+    font-size: 11.4px;
+    gap: 4px;
   }
 }
 
-/* iPad Querformat (1024px – 1220px): alle 7 Themen (Jg. 10 bis Uni-Math) + Erläuterungen voll sichtbar! */
+/* iPad Querformat (1024px – 1220px): alle 8 Themen (Jg. 10 bis Uni-Math 2) + Erläuterungen voll sichtbar! */
 @media (max-width: 1220px) {
   #topbar {
     top: 10px;
     left: 10px;
     right: 10px;
-    gap: 5px;
+    gap: 4px;
   }
   .topbar-left,
   .topbar-right,
@@ -2018,25 +2025,25 @@ button.hand-pressed {
     display: none;
   }
   .brand-btn {
-    padding: 5px 7px;
+    padding: 5px 6px;
   }
   .mod-tab {
-    padding: 5px 6px;
-    font-size: 10.8px;
-    gap: 3px;
+    padding: 5px 5px;
+    font-size: 10.2px;
+    gap: 2px;
   }
   .mod-num {
     display: none;
   }
   .explain-trigger-btn {
-    padding: 0 9px;
-    font-size: 11px;
+    padding: 0 8px;
+    font-size: 10.6px;
     gap: 4px;
   }
   .icon-btn {
-    min-width: 28px;
+    min-width: 26px;
     height: 29px;
-    padding: 0 5px;
+    padding: 0 4px;
   }
   #module-dock {
     top: 56px;

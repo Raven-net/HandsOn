@@ -206,6 +206,51 @@
           desc: "Lorenz-Schmetterling & Aizawa-Torus drehen, Schmetterlingseffekt (Δ₀ = 0,002) beobachten & 2D-Grenzzyklus auslösen."
         }
       ]
+    },
+    {
+      id: "uni2",
+      num: 8,
+      short: "Uni-Math 2",
+      title: "Über den Tellerrand II (Uni-Math 2)",
+      phase: "Ausblick II · Hochschule",
+      color: "#818cf8",
+      modules: [
+        {
+          id: "uni2-complex",
+          short: "Komplex & Julia",
+          title: "Komplexe Zahlen, Euler & Mandelbrot/Julia",
+          tag: "Uni-Math II · Komplex",
+          desc: "Potenzspirale zⁿ (Satz von Moivre), Eulersche Identität e^(iπ)+1=0, 5. Wurzeln sowie Echtzeit-Mandelbrot ↔ Julia-Morphing!"
+        },
+        {
+          id: "uni2-fractal",
+          short: "Lupe & Kaustik",
+          title: "Weierstraß-Lupe, Schmiegkreis & Licht-Kaustik",
+          tag: "Uni-Math II · Geometrie",
+          desc: "300× Zoom-Lupe (glatt vs. nirgends diff'bares Weierstraß-Monster), Schmiegkreis & Evolute am Wendepunkt sowie Kaffeetassen-Kaustik!"
+        },
+        {
+          id: "uni2-integral3d",
+          short: "3D-Fubini & MC",
+          title: "3D-Doppelintegral (Fubini) & Monte-Carlo",
+          tag: "Uni-Math II · 3D-Integral",
+          desc: "3D-Riemann-Säulengebirge & Fubini-Schnittscheibe frei drehen (inkl. 2D-Gauß-Glocke) plus Monte-Carlo-Regen für π, e^(−x²) & Herz!"
+        },
+        {
+          id: "uni2-newton",
+          short: "Newton & Fixpunkt",
+          title: "Newton-Verfahren, Newton-Fraktal & Banach-Fixpunkt",
+          tag: "Uni-Math II · Numerik",
+          desc: "Tangenten-Sprint (inkl. 2-Zyklus-Falle), 3-/4-farbiges komplexes Newton-Fraktal (Wada-Grenze!) & Banach-Spinnennetz bis ins Chaos."
+        },
+        {
+          id: "uni2-metrics",
+          short: "Lₚ-Metriken",
+          title: "Nicht-Euklidische Lₚ-Metriken & Voronoi-Welten",
+          tag: "Uni-Math II · Topologie",
+          desc: "Einheitskreis morpht von Stern über Manhattan-Raute & Kreis zum Quadrat — plus Echtzeit-Voronoi-Landkarte mit 5 ziehbaren Zentren!"
+        }
+      ]
     }
   ];
 
@@ -1135,7 +1180,7 @@
       return;
     }
 
-    if (k >= "1" && k <= "7") {
+    if (k >= "1" && k <= String(CURRICULUM_TOPICS.length)) {
       const topic = CURRICULUM_TOPICS[parseInt(k, 10) - 1];
       if (topic) selectTopic(topic.id);
       return;

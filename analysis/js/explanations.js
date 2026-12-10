@@ -1698,7 +1698,392 @@
       ],
       related: [
         { id: "growth-ode", label: "Schul-Brücke: Wachstums-DGL & Richtungsfeld →" },
-        { id: "uni-surface", label: "← Zurück: 3D-Gebirge & Gradient" }
+        { id: "uni2-complex", label: "Weiter Uni-Math 2: Komplexe Ebene & Julia →" }
+      ]
+    },
+
+    // ========================================================================
+    // 8.1 Uni-Math 2: Komplexe Zahlen, Euler & Mandelbrot/Julia-Fraktal
+    // ========================================================================
+    "uni2-complex": {
+      title: "Komplexe Zahlen, Euler & Mandelbrot/Julia-Fraktal",
+      phase: "Über den Tellerrand II · Komplexe Analysis (Uni)",
+      sections: [
+        {
+          title: "Die Gaußsche Zahlenebene — Zahlen können drehen!",
+          html: `
+            <p>Auf der reellen Zahlengeraden hat die Gleichung ${m("x<sup>2</sup> = −1")} keine Lösung. Erweitert man die Gerade durch die imaginäre Einheit ${m("i")} mit <strong>${m("i<sup>2</sup> = −1")}</strong> zu einer 2D-Ebene, entsteht der Körper der <strong>komplexen Zahlen ${m("ℂ")}</strong>: Jeder Punkt ${m("z = a + b·i")} hat einen Abstand ${m("r = |z|")} zum Ursprung und einen Winkel ${m("φ")}.</p>
+            ${merksatz("Multiplikation ist Drehstreckung!", `Multipliziert man zwei komplexe Zahlen, so <strong>multiplizieren sich ihre Beträge</strong> und <strong>addieren sich ihre Winkel</strong>! Darum erzeugt wiederholtes Potenzieren ${m("z, z<sup>2</sup>, z<sup>3</sup>, …")} perfekte Spiralen oder Stern-Polygone.`)}
+          `
+        },
+        {
+          title: "Formelsammlung: Eulersche Formel, Moivre & Mandelbrot/Julia",
+          html: `
+            <div class="explain-subhead">Polarform, Euler-Formel &amp; Satz von de Moivre</div>
+            ${block(
+              `<span>z = a + b·i = r · (cos φ + i·sin φ) = <strong>r · e<sup>i·φ</sup></strong> &nbsp;&nbsp;mit&nbsp; r = ${sqrtOp("a<sup>2</sup> + b<sup>2</sup>")}</span>`,
+              `<span>z<sup>n</sup> = r<sup>n</sup> · e<sup>i·n·φ</sup> = r<sup>n</sup> · (cos(nφ) + i·sin(nφ)) &nbsp;&nbsp;(Satz von Moivre)</span>`,
+              `<span><strong>Eulersche Identität (φ = π):</strong> &nbsp;&nbsp; e<sup>i·π</sup> + 1 = 0</span>`
+            )}
+            <div class="explain-subhead">Quadratische Iteration (Mandelbrot &amp; Julia)</div>
+            ${block(
+              `<span>z<sub>k+1</sub> = z<sub>k</sub><sup>2</sup> + c</span>`,
+              `<span>Mandelbrot-Menge 𝓜: alle c ∈ ℂ, für die der Orbit von z<sub>0</sub> = 0 beschränkt bleibt (|z<sub>k</sub>| ≤ 2).</span>`,
+              `<span>Julia-Menge J<sub>c</sub>: alle Startwerte z<sub>0</sub> ∈ ℂ, deren Orbit für <em>festes</em> c beschränkt bleibt.</span>`
+            )}
+          `
+        },
+        {
+          title: "Durchgerechnetes Beispiel: Potenzen & Mandelbrot-Test",
+          html: `
+            ${example(
+              "Beispiel A: Warum gilt (1 + i)⁸ = 16?",
+              `
+                <p>Statt achtmal Klammern auszumultiplizieren, schreibt man ${m("z = 1 + i")} in Polarform:</p>
+                ${block(
+                  `<span>r = ${sqrtOp("1<sup>2</sup> + 1<sup>2</sup>")} = ${sqrtOp("2")}, &nbsp;&nbsp; φ = 45° = ${frac("π", "4")}</span>`,
+                  `<span>z<sup>8</sup> = (${sqrtOp("2")})<sup>8</sup> · e<sup>i · 8 · π/4</sup> = 2<sup>4</sup> · e<sup>i·2π</sup> = 16 · 1 = <strong>16</strong></span>`
+                )}
+              `
+            )}
+            ${example(
+              "Beispiel B: Liegt c = i in der Mandelbrot-Menge?",
+              `
+                <p>Wir starten bei ${m("z<sub>0</sub> = 0")} und rechnen ${m("z<sub>k+1</sub> = z<sub>k</sub><sup>2</sup> + i")}:</p>
+                ${block(
+                  `<span>z<sub>0</sub> = 0 &nbsp;→&nbsp; z<sub>1</sub> = i &nbsp;→&nbsp; z<sub>2</sub> = −1 + i &nbsp;→&nbsp; z<sub>3</sub> = −i &nbsp;→&nbsp; z<sub>4</sub> = −1 + i &nbsp;→&nbsp; …</span>`
+                )}
+                <p>Der Orbit pendelt für immer zwischen ${m("−1 + i")} und ${m("−i")} hin und her — er flieht nie ins Unendliche! Also gilt <strong>${m("i ∈ 𝓜")}</strong> (der bekannte <em>Dendrit</em>!).</p>
+              `
+            )}
+          `
+        },
+        {
+          title: "Der Satz von Fatou & Julia — Das Inhaltsverzeichnis",
+          html: `
+            <table class="explain-table">
+              <thead><tr><th>Lage von ${m("c")}</th><th>Orbit von ${m("z<sub>0</sub> = 0")}</th><th>Gestalt der Julia-Menge ${m("J<sub>c</sub>")}</th></tr></thead>
+              <tbody>
+                <tr><td><strong>${m("c")} im Inneren von ${m("𝓜")}</strong></td><td>Strebt zu Fixpunkt / Zyklus</td><td><strong>Zusammenhängend</strong> (ein Stück, z.B. Kaninchen)</td></tr>
+                <tr><td><strong>${m("c")} exakt auf dem Rand ${m("∂𝓜")}</strong></td><td>Komplex / periodisch</td><td>Filigrane <strong>Seepferdchen, Drachen &amp; Dendriten</strong></td></tr>
+                <tr><td><strong>${m("c")} außerhalb von ${m("𝓜")}</strong></td><td>Flieht nach ${m("∞")}</td><td><strong>Cantor-Staub</strong>: zerfällt in unendlich viele isolierte Punkte!</td></tr>
+              </tbody>
+            </table>
+            ${merksatz("Eulersche Identität", `In ${m("e<sup>iπ</sup> + 1 = 0")} treffen sich die fünf berühmtesten Konstanten der gesamten Mathematik: ${m("e")} (Analysis), ${m("π")} (Geometrie), ${m("i")} (Algebra), ${m("1")} und ${m("0")} (Arithmetik).`)}
+          `
+        },
+        {
+          title: "Zum Ausprobieren im Unterricht",
+          html: `
+            <ul class="explain-list">
+              <li><strong>Einheitskreis-Grenze spüren:</strong> Ziehe im Modus <em>Potenzspirale</em> den Punkt ${m("z")} ganz knapp innerhalb (${m("|z| = 0,92")}) vs. knapp außerhalb (${m("|z| = 1,08")}) des grünen Kreises — schon wenige Prozent entscheiden zwischen Implosion und Explosion!</li>
+              <li><strong>5. komplexe Wurzeln:</strong> Aktiviere <strong>5. Wurzeln</strong> und drücke <strong>Drehen</strong>: Alle fünf Lösungen von ${m("w<sup>5</sup> = z")} bilden ein perfektes rotierendes Fünfeck!</li>
+              <li><strong>Julia-Morphing live:</strong> Schalte auf <em>Mandelbrot ↔ Julia</em> und fahre mit dem Finger langsam über den Rand der schwarzen Mandelbrot-Menge — genau beim Überschreiten der Grenze „zerstäubt“ das Fraktal rechts!</li>
+            </ul>
+          `
+        }
+      ],
+      related: [
+        { id: "uni-fourier", label: "Verwandt: Fourier-Kreise c_k·e^(ikt) →" },
+        { id: "uni2-newton", label: "Weiter: Komplexes Newton-Fraktal →" }
+      ]
+    },
+
+    // ========================================================================
+    // 8.2 Uni-Math 2: Weierstraß-Lupe, Schmiegkreis & Licht-Kaustik
+    // ========================================================================
+    "uni2-fractal": {
+      title: "Weierstraß-Lupe, Schmiegkreis & Licht-Kaustik",
+      phase: "Über den Tellerrand II · Differentialgeometrie (Uni)",
+      sections: [
+        {
+          title: "Stetig heißt nicht glatt — Das Weierstraß-Monster (1872)",
+          html: `
+            <p>Über 200 Jahre lang glaubten selbst berühmte Mathematiker: <em>„Jede stetige Kurve, die man ohne Absetzen zeichnen kann, muss fast überall eine Tangente haben.“</em> 1872 bewies <strong>Karl Weierstraß</strong> das Gegenteil: Eine unendliche Summe immer feinerer Kosinus-Wellen ist überall stetig, aber <strong>an keinem einzigen Punkt differenzierbar</strong>!</p>
+            ${merksatz("Das Lupen-Kriterium", "Eine Funktion ist genau dann in x₀ differenzierbar, wenn ihr Graph unter einer unendlich starken Lupe wie eine <strong>gerade Linie</strong> (die Tangente) aussieht. Die Weierstraß-Kurve bleibt selbst bei 300× oder 1.000.000× Zoom immer genauso zackig — sie ist ein frühes Fraktal!")}
+          `
+        },
+        {
+          title: "Formelsammlung: Weierstraß, Krümmung κ & Einhüllende",
+          html: `
+            <div class="explain-subhead">Weierstraß-Funktion (mit ${m("0 &lt; a &lt; 1")}, ${m("b")} ungerade)</div>
+            ${block(
+              `<span>W(x) = ${sumOp("n = 0", "∞")} a<sup>n</sup> · cos(b<sup>n</sup> · π · x) &nbsp;&nbsp;(nirgends diff'bar für a·b &gt; 1 + ${frac("3π", "2")} bzw. a·b ≥ 1)</span>`
+            )}
+            <div class="explain-subhead">Krümmung ${m("κ")}, Schmiegkreis-Radius ${m("R")} &amp; Evolute ${m("M")}</div>
+            ${block(
+              `<span>κ(x) = ${frac("f″(x)", "(1 + (f′(x))<sup>2</sup>)<sup>3/2</sup>")}, &nbsp;&nbsp;&nbsp; R(x) = ${frac("1", "|κ(x)|")}</span>`,
+              `<span>Krümmungsmittelpunkt: &nbsp; x<sub>M</sub> = x − ${frac("f′·(1+(f′)<sup>2</sup>)", "f″")}, &nbsp;&nbsp; y<sub>M</sub> = f(x) + ${frac("1+(f′)<sup>2</sup>", "f″")}</span>`
+            )}
+            <div class="explain-subhead">Einhüllende (Envelope) einer Geraden-Schar ${m("F(x, y, t) = 0")}</div>
+            ${block(
+              `<span>F(x, y, t) = 0 &nbsp;&nbsp;∧&nbsp;&nbsp; ${frac("∂F", "∂t")}(x, y, t) = 0 &nbsp;&nbsp;⇒&nbsp;&nbsp; Licht-Kaustik (Nephroide / Kardioide)</span>`
+            )}
+          `
+        },
+        {
+          title: "Durchgerechnetes Beispiel: Schmiegkreis der Parabel f(x) = ½x²",
+          html: `
+            ${example(
+              "Wie groß ist der Schmiegkreis im Scheitelpunkt S(0 | 0) vs. bei x = 1?",
+              `
+                <p>Für ${m("f(x) = " + frac("1", "2") + "x<sup>2</sup>")} gilt ${m("f′(x) = x")} und ${m("f″(x) = 1")}:</p>
+                <ul class="explain-list">
+                  <li><strong>Im Scheitel ${m("x = 0")}:</strong> ${m("f′(0) = 0, f″(0) = 1 ⇒ κ(0) = 1 ⇒ <strong>R = 1</strong>")}. Der Mittelpunkt liegt bei ${m("M(0 | 1)")}!</li>
+                  <li><strong>Bei ${m("x = 1")}:</strong> Obwohl ${m("f″(1) = 1")} gleich bleibt, ist die Kurve schräger (${m("f′(1) = 1")}), also: ${m("κ(1) = " + frac("1", "(1 + 1)<sup>3/2</sup>") + " = " + frac("1", "2" + sqrtOp("2")) + " ≈ 0,354 ⇒ <strong>R ≈ 2,83</strong>")}!</li>
+                </ul>
+                <p>Die Formel zeigt: Die wahre geometrische Krümmung hängt nicht nur von ${m("f″")}, sondern auch von der Steigung ${m("f′")} ab — nur an Extrempunkten (${m("f′ = 0")}) gilt einfach ${m("κ = f″")}!</p>
+              `
+            )}
+          `
+        },
+        {
+          title: "Wendepunkt, Straßenbau & Kaffeetassen-Optik",
+          html: `
+            <ul class="explain-list">
+              <li><strong>Autobahn- &amp; Achterbahnbau:</strong> Am Wendepunkt gilt ${m("f″ = 0 ⇒ κ = 0 ⇒ R = ∞")} (gerade Fahrt!). Weil die Zentrifugalkraft proportional zu ${m("κ = 1/R")} ist, darf ${m("κ")} auf Straßen nicht springen — sonst reißt man am Lenkrad (Übergangsbogen <em>Klothoide</em>, vgl. Trassierung ${m("C<sup>2</sup>")}).</li>
+              <li><strong>Evolute = Kaustik der Normalen:</strong> Alle Normalen (Radien) einer Kurve hüllen die <strong>Evolute</strong> ein — die Bahn der Schmiegkreis-Mittelpunkte.</li>
+              <li><strong>Kaffeetassen-Kaustik (Nephroide):</strong> Schaut man bei schrägem Sonnenlicht in eine glänzende Tasse oder einen goldenen Ring, sieht man ein helles leuchtendes Herz mit scharfer Spitze (<em>Cusp</em>): genau die Einhüllende der geraden reflektierten Lichtstrahlen!</li>
+            </ul>
+          `
+        },
+        {
+          title: "Zum Ausprobieren im Unterricht",
+          html: `
+            <ul class="explain-list">
+              <li><strong>2-Hand-Lupe aufziehen:</strong> Ziehe im Modus <em>Lupe: Weierstraß</em> per 2-Hand-Pinch oder Regler auf <strong>250×</strong>: Links verschmelzen Kurve und Tangente zu einer Geraden, rechts wimmelt es weiterhin von Zacken!</li>
+              <li><strong>Kreis-Sprung am Wendepunkt:</strong> Schalte auf <em>Schmiegkreis</em> und drücke <strong>Fahren</strong> — genau beim Durchgang durch ${m("x = 0")} schießt der Kreismittelpunkt nach ${m("+∞")} und taucht von ${m("−∞")} auf der anderen Seite wieder auf!</li>
+              <li><strong>Kaustik aus Geraden:</strong> Ziehe im Modus <em>Licht-Kaustik</em> die Strahlenzahl ${m("N")} langsam von 14 auf 140 hoch und drehe das Licht einmal um die Tasse.</li>
+            </ul>
+          `
+        }
+      ],
+      related: [
+        { id: "diff-basics", label: "Schul-Brücke: Differenzierbarkeit & Knick →" },
+        { id: "reconstruction", label: "Schul-Brücke: C²-Krümmung bei Trassierung →" }
+      ]
+    },
+
+    // ========================================================================
+    // 8.3 Uni-Math 2: 3D-Doppelintegral (Fubini) & Monte-Carlo-Regen
+    // ========================================================================
+    "uni2-integral3d": {
+      title: "3D-Doppelintegral (Fubini) & Monte-Carlo-Regen",
+      phase: "Über den Tellerrand II · Mehrdimensionale & Stochastische Integration",
+      sections: [
+        {
+          title: "Vom Flächenstreifen zur 3D-Säulenlandschaft",
+          html: `
+            <p>In der Schul-Analysis summieren wir schmale Rechtecke unter einer Kurve ${m("f(x)")} zu einer <strong>Fläche</strong>. Bei einer 3D-Fläche ${m("z = f(x, y)")} über einem Rechteck ${m("R = [a, b] × [c, d]")} summieren wir stattdessen schmale <strong>3D-Quadersäulen</strong> mit Grundfläche ${m("Δx · Δy")} und Höhe ${m("f(x<sub>i</sub>, y<sub>j</sub>)")} — im Grenzwert entsteht das <strong>Volumen</strong> unter dem Gebirge!</p>
+            ${merksatz("Satz von Fubini (Brotscheiben-Prinzip)", "Ein 2D-Volumenintegral lässt sich in zwei gewöhnliche 1D-Schulintegrale zerlegen: Erst schneidet man bei festem x₀ eine dünne Scheibe mit Fläche A(x₀) = ∫ f(x₀, y) dy aus — dann integriert man alle Scheiben längs x auf!")}
+          `
+        },
+        {
+          title: "Formelsammlung: Doppelintegral, Fubini & Monte-Carlo",
+          html: `
+            <div class="explain-subhead">2D-Riemann-Summe &amp; Satz von Fubini</div>
+            ${block(
+              `<span>V = ${intOp("", "")}${intOp("R", "")} f(x, y) dx dy = ${intOp("a", "b")} [ ${intOp("c", "d")} f(x, y) dy ] dx = ${intOp("c", "d")} [ ${intOp("a", "b")} f(x, y) dx ] dy</span>`
+            )}
+            <div class="explain-subhead">Das berühmte Gauß-Integral (über 2D-Trick!)</div>
+            ${block(
+              `<span>I = ${intOp("−∞", "∞")} e<sup>−x²</sup> dx &nbsp;⇒&nbsp; I<sup>2</sup> = ${intOp("", "")}${intOp("ℝ²", "")} e<sup>−(x²+y²)</sup> dx dy = π &nbsp;⇒&nbsp; <strong>I = ${sqrtOp("π")}</strong></span>`
+            )}
+            <div class="explain-subhead">Monte-Carlo-Integration (Zufallsstichprobe)</div>
+            ${block(
+              `<span>Â<sub>N</sub> = A<sub>Box</sub> · ${frac("Treffer k", "Gesamt N")}, &nbsp;&nbsp;&nbsp; typischer Fehler: &nbsp; Δ ≈ ${frac("σ", sqrtOp("N"))}</span>`
+            )}
+          `
+        },
+        {
+          title: "Durchgerechnetes Beispiel: Ein Doppelintegral in 2 Schritten",
+          html: `
+            ${example(
+              "Berechne das Volumen unter f(x, y) = 2 − ½x² über [0, 2] × [0, 3]",
+              `
+                <p>Wir wenden den Satz von Fubini an — erst das innere Integral nach ${m("y")} (dabei ist ${m("x")} wie eine Konstante!), dann nach ${m("x")}:</p>
+                ${block(
+                  `<span>1. Innen (y): &nbsp; A(x) = ${intOp("0", "3")} (2 − ${frac("1", "2")}x<sup>2</sup>) dy = ${evalBar("(2 − ½x²) · y", "0", "3")} = 6 − ${frac("3", "2")}x<sup>2</sup></span>`,
+                  `<span>2. Außen (x): &nbsp; V = ${intOp("0", "2")} (6 − ${frac("3", "2")}x<sup>2</sup>) dx = ${evalBar("6x − ½x³", "0", "2")} = 12 − 4 = <strong>8 VE</strong></span>`
+                )}
+              `
+            )}
+          `
+        },
+        {
+          title: "Warum würfeln Supercomputer Integrale? (Fluch der Dimension)",
+          html: `
+            <p>Auf den ersten Blick wirkt Monte-Carlo-Integration langsam: Wegen des Fehlers ${m("∼ 1/" + sqrtOp("N"))} braucht man für <strong>eine zusätzliche Dezimalstelle 100-mal so viele Zufallspunkte</strong>! Warum ist Monte-Carlo trotzdem eine der wichtigsten Methoden der modernen Wissenschaft?</p>
+            <table class="explain-table">
+              <thead><tr><th>Dimension ${m("d")}</th><th>Gitter-Quader (10 pro Achse)</th><th>Monte-Carlo (10.000 Punkte)</th></tr></thead>
+              <tbody>
+                <tr><td>1D (Schule)</td><td>10 Rechtecke (extrem genau!)</td><td>10.000 Punkte (langsamer)</td></tr>
+                <tr><td>2D (Fubini)</td><td>${m("10<sup>2</sup> = 100")} Quader</td><td>10.000 Punkte</td></tr>
+                <tr><td><strong>20D (KI / Physik / Finanzen)</strong></td><td><strong>${m("10<sup>20</sup>")} Quader — unmöglich!</strong></td><td><strong>Immer noch nur 10.000 Punkte!</strong></td></tr>
+              </tbody>
+            </table>
+            ${merksatz("Unabhängig von der Dimension", "Die Monte-Carlo-Genauigkeit 1/√N hängt NICHT von der Dimension d ab — deshalb steckt sie in 3D-Filmgrafik (Raytracing), Quantenphysik, Klimamodellen und modernen KI-Systemen!")}
+          `
+        },
+        {
+          title: "Zum Ausprobieren im Unterricht",
+          html: `
+            <ul class="explain-list">
+              <li><strong>Säulen verfeinern:</strong> Ziehe das Quader-Raster von ${m("3×3")} auf ${m("14×14")} hoch und beobachte, wie die relative Abweichung unter 0,5 % fällt!</li>
+              <li><strong>Fubini-Scheibe fahren lassen:</strong> Tippe im Dock auf <strong>Schnittscheibe</strong> und <strong>Scan x₀</strong> — die leuchtende gelbe Scheibe fährt quer durch die 2D-Gauß-Glocke!</li>
+              <li><strong>π &amp; Herz würfeln:</strong> Schalte auf <em>Monte-Carlo-Regen</em>, wähle <em>Herz-Fläche</em> (wo man kaum eine Stammfunktion finden kann!) und klicke mehrfach auf <strong>+500</strong> — schaue rechts, wie die Kurve in den gelben ${m("1/" + sqrtOp("N"))}-Trichter einläuft.</li>
+            </ul>
+          `
+        }
+      ],
+      related: [
+        { id: "integral-hdi", label: "Schul-Brücke: Ober-/Untersumme & HDI →" },
+        { id: "uni-surface", label: "Verwandt: 3D-Gebirge & Gradient →" }
+      ]
+    },
+
+    // ========================================================================
+    // 8.4 Uni-Math 2: Newton-Verfahren, Newton-Fraktal & Banach-Fixpunkt
+    // ========================================================================
+    "uni2-newton": {
+      title: "Newton-Verfahren, Newton-Fraktal & Banach-Fixpunkt",
+      phase: "Über den Tellerrand II · Numerik & Fraktale Iteration (Uni)",
+      sections: [
+        {
+          title: "Wie löst ein Computer Gleichungen ohne pq-Formel?",
+          html: `
+            <p>Für ${m("x<sup>3</sup> − x − 1 = 0")} oder ${m("cos(x) = x")} hilft keine Schul-Lösungsformel. <strong>Isaac Newtons Idee</strong> ist genial einfach und nutzt direkt die <strong>Tangente aus Jahrgang 11</strong>: Statt die gekrümmte Kurve ${m("f(x)")} zu schneiden, ersetzt man sie lokal durch ihre Tangente und berechnet deren Nullstelle — und wiederholt diesen Schritt!</p>
+            ${merksatz("Quadratische Konvergenz (Turbo!)", "In der Nähe einer einfachen Nullstelle <strong>verdoppelt</strong> sich mit jedem einzigen Newton-Schritt die Zahl der korrekten Nachkommastellen: 1 → 2 → 4 → 8 → 16 exakte Stellen in nur 5 Schritten!")}
+          `
+        },
+        {
+          title: "Formelsammlung: Newton-Iteration & Banachscher Fixpunktsatz",
+          html: `
+            <div class="explain-subhead">Newton-Verfahren (Nullstelle der Tangente)</div>
+            ${block(
+              `<span>t(x) = f(x<sub>k</sub>) + f′(x<sub>k</sub>)·(x − x<sub>k</sub>) = 0 &nbsp;&nbsp;⇒&nbsp;&nbsp; <strong>x<sub>k+1</sub> = x<sub>k</sub> − ${frac("f(x<sub>k</sub>)", "f′(x<sub>k</sub>)")}</strong></span>`
+            )}
+            <div class="explain-subhead">Banachscher Fixpunktsatz (Kontraktionsprinzip)</div>
+            ${block(
+              `<span>x<sub>n+1</sub> = g(x<sub>n</sub>) &nbsp;konvergiert gegen den eindeutigen Fixpunkt x* = g(x*),</span>`,
+              `<span>sobald |g(x) − g(y)| ≤ q · |x − y| &nbsp;mit&nbsp; q &lt; 1 &nbsp;&nbsp;(bzw. |g′(x)| ≤ q &lt; 1).</span>`
+            )}
+          `
+        },
+        {
+          title: "Durchgerechnetes Beispiel: √2 mit Newton in 3 Schritten",
+          html: `
+            ${example(
+              "Berechne √2 als Nullstelle von f(x) = x² − 2 (Startwert x₀ = 2)",
+              `
+                <p>Mit ${m("f′(x) = 2x")} wird die Newton-Formel genau zum antiken <strong>Heron-Verfahren</strong> ${m("x<sub>k+1</sub> = " + frac("1", "2") + "(x<sub>k</sub> + " + frac("2", "x<sub>k</sub>") + ")")}:</p>
+                <table class="explain-table">
+                  <thead><tr><th>Schritt ${m("k")}</th><th>Rechnung</th><th>Wert</th><th>Fehler zu ${m(sqrtOp("2"))}</th></tr></thead>
+                  <tbody>
+                    <tr><td>${m("x<sub>0</sub>")}</td><td>Startwert</td><td>2,000000</td><td>0,586</td></tr>
+                    <tr><td>${m("x<sub>1</sub>")}</td><td>${m("½ · (2 + 2/2)")}</td><td><strong>1,500000</strong></td><td>0,086</td></tr>
+                    <tr><td>${m("x<sub>2</sub>")}</td><td>${m("½ · (1,5 + 2/1,5)")}</td><td><strong>1,416667</strong></td><td>0,00245</td></tr>
+                    <tr><td>${m("x<sub>3</sub>")}</td><td>${m("½ · (1,4167 + …)")}</td><td><strong>1,414216</strong></td><td><strong>0,000002!</strong></td></tr>
+                  </tbody>
+                </table>
+              `
+            )}
+          `
+        },
+        {
+          title: "Das Wunder des Newton-Fraktals (Wada-Eigenschaft)",
+          html: `
+            <p>Wendet man dasselbe Newton-Verfahren in der komplexen Ebene ${m("ℂ")} auf ${m("z<sup>3</sup> − 1 = 0")} an, gibt es <strong>drei Lösungen</strong> (Einheitswurzeln ${m("w<sub>1</sub>, w<sub>2</sub>, w<sub>3</sub>")}). Färbt man jeden Startpunkt ${m("z<sub>0</sub>")} nach der Wurzel, die er am Ende erreicht, erwartet man drei saubere Kuchenstücke — doch stattdessen entsteht ein <strong>unendlich filigranes Fraktal</strong>!</p>
+            ${warn("Die unmögliche Dreier-Grenze (Wada-Seen)", "An jedem einzelnen Grenzpunkt zwischen Blau und Pink liegt unmittelbar auch Grün! Es gibt keinen einzigen Grenzpunkt, an dem nur zwei Farben aneinanderstoßen — jede Grenze gehört zu ALLEN drei (bzw. vier) Einzugsgebieten gleichzeitig.")}
+          `
+        },
+        {
+          title: "Zum Ausprobieren im Unterricht",
+          html: `
+            <ul class="explain-list">
+              <li><strong>Newton-Falle testen:</strong> Wechsle im Modus <em>Newton 1D</em> auf <em>Falle: x³−2x+2</em> und schiebe ${m("x<sub>0</sub>")} auf ${m("0")} — die Tangenten springen endlos zwischen ${m("0")} und ${m("1")} hin und her statt zur Nullstelle ${m("−1,77")}!</li>
+              <li><strong>Fraktal-Grenze kitzeln:</strong> Ziehe im Modus <em>Newton-Fraktal (ℂ)</em> den weißen Punkt ${m("z<sub>0</sub>")} mitten in eine der filigranen „Blüten“ — schon Millimeter ändern das Ziel von ${m("w<sub>1</sub>")} zu ${m("w<sub>2</sub>")} zu ${m("w<sub>3</sub>")}!</li>
+              <li><strong>Weg ins Chaos (Feigenbaum):</strong> Im Modus <em>Banach-Fixpunkt</em> auf <em>Logistisch r·x(1−x)</em> schalten und ${m("r")} langsam von 2,5 (Fixpunkt) über 3,2 (2er-Zyklus) auf 3,9 (Chaos-Spinnennetz) ziehen!</li>
+            </ul>
+          `
+        }
+      ],
+      related: [
+        { id: "diff-basics", label: "Schul-Brücke: Tangente & Ableitung →" },
+        { id: "uni2-complex", label: "Verwandt: Komplexe Ebene & Mandelbrot →" }
+      ]
+    },
+
+    // ========================================================================
+    // 8.5 Uni-Math 2: Nicht-Euklidische L_p-Metriken & Voronoi-Welten
+    // ========================================================================
+    "uni2-metrics": {
+      title: "Nicht-Euklidische Lₚ-Metriken & Voronoi-Welten",
+      phase: "Über den Tellerrand II · Metrische Räume & Topologie (Uni)",
+      sections: [
+        {
+          title: "Muss ein Kreis eigentlich rund sein?",
+          html: `
+            <p>In der Schule messen wir Abstände fast immer nach dem Satz des Pythagoras (<strong>Luftlinie</strong>). Doch ein Taxi in New York kann nicht quer durch Hochhäuser fliegen, und ein Schachkönig darf diagonal genauso weit wie geradeaus ziehen! In der Universitätsmathematik (<em>Metrische Räume</em>) wird „Abstand“ allgemein axiomatisch definiert — und plötzlich kann ein <strong>Einheitskreis</strong> (alle Punkte mit Abstand 1 zum Ursprung) eine <strong>Raute</strong> oder ein <strong>Quadrat</strong> sein!</p>
+            ${merksatz("Die 3 Axiome jeder Metrik d(A, B)", "Jede gültige Abstandsfunktion erfüllt: (1) d(A, B) = 0 ⇔ A = B (Definitheit), (2) d(A, B) = d(B, A) (Symmetrie) und (3) d(A, C) ≤ d(A, B) + d(B, C) (Dreiecksungleichung: kein Umweg ist kürzer!).")}
+          `
+        },
+        {
+          title: "Formelsammlung: Die Familie der Lₚ-Normen & Abstände",
+          html: `
+            ${block(
+              `<span>d<sub>p</sub>(A, B) = ( |x<sub>B</sub> − x<sub>A</sub>|<sup>p</sup> + |y<sub>B</sub> − y<sub>A</sub>|<sup>p</sup> )<sup>1/p</sup> &nbsp;&nbsp;(echte Metrik für alle p ≥ 1!)</span>`
+            )}
+            <table class="explain-table">
+              <thead><tr><th>Exponent ${m("p")}</th><th>Name &amp; Formel</th><th>Form des „Einheitskreises“</th><th>Alltags-Bild</th></tr></thead>
+              <tbody>
+                <tr><td><strong>${m("p = 1")}</strong></td><td><strong>Manhattan (${m("L<sub>1</sub>")}):</strong> ${m("|Δx| + |Δy|")}</td><td><strong>Raute</strong> (45° gedrehtes Quadrat)</td><td>Taxi im Schachbrett-Straßennetz</td></tr>
+                <tr><td><strong>${m("p = 2")}</strong></td><td><strong>Euklid (${m("L<sub>2</sub>")}):</strong> ${m(sqrtOp("Δx<sup>2</sup> + Δy<sup>2</sup>"))}</td><td>Klassischer <strong>Kreis</strong></td><td>Luftlinie / Vogel / GPS</td></tr>
+                <tr><td><strong>${m("p = ∞")}</strong></td><td><strong>Maximum (${m("L<sub>∞</sub>")}):</strong> ${m("max(|Δx|, |Δy|)")}</td><td>Achsenparalleles <strong>Quadrat</strong></td><td>Schachkönig / CNC-Portal-Fräse</td></tr>
+                <tr><td><strong>${m("0 &lt; p &lt; 1")}</strong></td><td>Quasinorm (z.B. ${m("p = 0,5")})</td><td><strong>Stern / Astroide</strong> (eingedellt!)</td><td>Verletzt Dreiecksungleichung!</td></tr>
+              </tbody>
+            </table>
+          `
+        },
+        {
+          title: "Durchgerechnetes Beispiel: Ein Weg, drei Abstände — und π = 4?",
+          html: `
+            ${example(
+              "Abstand zwischen A(0 | 0) und B(3 | 4) in L₁, L₂ und L∞",
+              `
+                ${block(
+                  `<span>Manhattan (L<sub>1</sub>): &nbsp; d<sub>1</sub> = |3| + |4| = <strong>7</strong></span>`,
+                  `<span>Euklid (L<sub>2</sub>): &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; d<sub>2</sub> = ${sqrtOp("3<sup>2</sup> + 4<sup>2</sup>")} = <strong>5</strong></span>`,
+                  `<span>Maximum (L<sub>∞</sub>): &nbsp;&nbsp; d<sub>∞</sub> = max(3, 4) = <strong>4</strong></span>`
+                )}
+                <p>Es gilt immer die geordnete Ungleichungskette <strong>${m("d<sub>∞</sub> ≤ d<sub>2</sub> ≤ d<sub>1</sub>")}</strong>! Kurioser Nebeneffekt: Misst man den Umfang des Manhattan-Einheitskreises in der Manhattan-Metrik, so hat jede der 4 Rauten-Seiten die Länge ${m("1 + 1 = 2")}, Gesamtumfang ${m("8")}, Durchmesser ${m("2")} ⇒ in Manhattan gilt <strong>${m("π<sub>1</sub> = U / d = 4")}</strong>!</p>
+              `
+            )}
+          `
+        },
+        {
+          title: "Voronoi-Diagramme & Bedeutung in KI & Datenanalyse",
+          html: `
+            <ul class="explain-list">
+              <li><strong>Voronoi-Einzugsgebiete:</strong> Jeder Punkt der Karte wird dem nächstgelegenen Zentrum (A–E) zugeordnet — z.B. dem nächsten Krankenhaus, Mobilfunkmast oder Feuerwehrhaus. In ${m("L<sub>2</sub>")} sind alle Grenzen gerade Mittelsenkrechten; in ${m("L<sub>1</sub>")} (Stadtverkehr!) knicken die Grenzen plötzlich ab!</li>
+              <li><strong>Warum braucht KI ${m("L<sub>1</sub>")} und ${m("L<sub>2</sub>")}?</strong> Beim Trainieren von KI-Modellen misst man den Fehler mit ${m("L<sub>2</sub>")} (bestraft große Ausreißer quadratisch) oder ${m("L<sub>1</sub>")} (<em>LASSO-Regularisierung</em>: setzt unwichtige Parameter exakt auf 0 — genau wegen der spitzen Ecken der ${m("L<sub>1</sub>")}-Raute!).</li>
+              <li><strong>Warum ist ${m("p &lt; 1")} keine Metrik?</strong> Für ${m("p = 0,5")} ist der Weg von ${m("(0|0)")} nach ${m("(1|1)")} direkt ${m("(1<sup>0,5</sup> + 1<sup>0,5</sup>)<sup>2</sup> = 4")}, über ${m("(1|0)")} jedoch nur ${m("1 + 1 = 2")} — der Umweg ist kürzer als der direkte Weg!</li>
+            </ul>
+          `
+        },
+        {
+          title: "Zum Ausprobieren im Unterricht",
+          html: `
+            <ul class="explain-list">
+              <li><strong>Kreis-Morphing live:</strong> Ziehe im Modus <em>Lₚ-Einheitskreis</em> den Exponenten ${m("p")} langsam von ${m("0,4")} über ${m("1")} und ${m("2")} bis ${m("∞")} — beobachte die lückenlose Verwandlung Stern → Raute → Kreis → Quadrat!</li>
+              <li><strong>Stadt vs. Luftlinie (Voronoi):</strong> Schalte auf <em>Voronoi-Welt (Lₚ)</em>, ziehe das Zentrum <strong>C</strong> herum und wechsele per Knopfdruck zwischen <strong>L₁ Taxi</strong>, <strong>L₂ Euklid</strong> und <strong>L∞ Max</strong> — alle Grenzen biegen und knicken sich in Echtzeit!</li>
+            </ul>
+          `
+        }
+      ],
+      related: [
+        { id: "uni-surface", label: "Verwandt: 3D-Gebirge & KI-Gradientenabstieg →" },
+        { id: "uni2-complex", label: "← Zurück: Komplexe Ebene & Julia" }
       ]
     }
   };

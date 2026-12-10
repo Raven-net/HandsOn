@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Analysis-Gestenlabor — Oberstufe Niedersachsen (eA / LK &amp; Jg. 11)</title>
-  <link rel="stylesheet" href="css/analysis.css?v=20261210-9" />
+  <link rel="stylesheet" href="css/analysis.css?v=20261210-11" />
 </head>
 <body>
   <!-- Unsichtbares Kamera-Sensor-Element: wird NIEMALS angezeigt (Datenschutz / Smartboard) -->
@@ -201,7 +201,7 @@
     <div id="help-module-content"></div>
     <div class="help-section">
       <h3>Smartboard-Tastenkürzel</h3>
-      <div class="help-row"><span class="help-key">1 – 7</span><span class="help-desc">Themengebiet wechseln (Jg. 10 bis Uni-Math)</span></div>
+      <div class="help-row"><span class="help-key">1 – 8</span><span class="help-desc">Themengebiet wechseln (Jg. 10 bis Uni-Math 2)</span></div>
       <div class="help-row"><span class="help-key">E</span><span class="help-desc">Erläuterungs-Drop-Down öffnen/schließen</span></div>
       <div class="help-row"><span class="help-key">Tab / M</span><span class="help-desc">Nächstes Modul · Themen-Übersicht</span></div>
       <div class="help-row"><span class="help-key">Leertaste</span><span class="help-desc">Tafelbild einfrieren (Zeiger-Modus)</span></div>
@@ -229,7 +229,7 @@
 
       <h1>Analysis-Gestenlabor</h1>
       <p class="start-lead">
-        18 interaktive Analysis-Visualisierungen — vom <strong>Einstieg in Jahrgang 10 (Quadratische Funktionen, Potenzfunktionen, Einheitskreis &amp; Sinus sowie Wachstum &amp; Logarithmus)</strong> über <strong>Jahrgang 11 &amp; Q-Phase (eA/LK)</strong> bis zu <strong>4 Ausblicken „Über den Tellerrand (Uni-Math)“</strong>.
+        23 interaktive Analysis-Visualisierungen — vom <strong>Einstieg in Jahrgang 10 (Parabeln, Potenzfunktionen, Sinus &amp; Wachstum/Logarithmus)</strong> über <strong>Jahrgang 11 &amp; Q-Phase (eA/LK)</strong> bis zu <strong>9 Ausblicken in Uni-Math 1 &amp; 2</strong> (3D-Gebirge, Fourier, Chaos, Mandelbrot/Julia, Weierstraß, Fubini/Monte-Carlo, Newton-Fraktal &amp; Lₚ-Metriken).
         Zu jedem Thema bietet das <strong>Finger-Pinch-Drop-Down</strong> ein ausführliches Nachschlagewerk mit Formeln und Beispielen.
       </p>
 
@@ -268,7 +268,7 @@
   <!-- Modulare Skripte -->
   <script src="js/core.js?v=20261210-2"></script>
   <script src="js/hand-tracker.js?v=20261210-4"></script>
-  <script src="js/explanations.js?v=20261210-10"></script>
+  <script src="js/explanations.js?v=20261210-11"></script>
   <!-- Themengebiet 1: Einstieg Analysis (Jahrgang 10 · Sek I) -->
   <script src="js/modules/jg10-quad.js?v=20261210-10"></script>
   <script src="js/modules/jg10-poly.js?v=20261210-10"></script>
@@ -289,12 +289,18 @@
   <!-- Themengebiet 5: Wachstumsmodelle & Trassierung (Q-Phase eA) -->
   <script src="js/modules/growth-ode.js?v=20261210-2"></script>
   <script src="js/modules/reconstruction.js?v=20261210-2"></script>
-  <!-- Themengebiet 6: Über den Tellerrand (Uni-Math) -->
+  <!-- Themengebiet 7: Über den Tellerrand (Uni-Math) -->
   <script src="js/modules/uni-surface.js?v=20261210-5"></script>
   <script src="js/modules/uni-fourier.js?v=20261210-5"></script>
   <script src="js/modules/uni-taylor.js?v=20261210-5"></script>
   <script src="js/modules/uni-chaos.js?v=20261210-5"></script>
+  <!-- Themengebiet 8: Über den Tellerrand II (Uni-Math 2) -->
+  <script src="js/modules/uni2-complex.js?v=20261210-11"></script>
+  <script src="js/modules/uni2-fractal.js?v=20261210-11"></script>
+  <script src="js/modules/uni2-integral3d.js?v=20261210-11"></script>
+  <script src="js/modules/uni2-newton.js?v=20261210-11"></script>
+  <script src="js/modules/uni2-metrics.js?v=20261210-11"></script>
   <!-- Hauptsteuerung -->
-  <script src="js/app.js?v=20261210-10"></script>
+  <script src="js/app.js?v=20261210-11"></script>
 </body>
 </html>
