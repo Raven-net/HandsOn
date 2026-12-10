@@ -1471,12 +1471,15 @@ button.hand-pressed {
   position: fixed;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 20px;
+  padding: 20px 18px 28px;
   background: var(--bg-stage-radial);
   z-index: 50;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
   transition: opacity 0.35s ease;
 }
 
@@ -1488,11 +1491,8 @@ button.hand-pressed {
 .start-card {
   width: 100%;
   max-width: 890px;
-  max-height: calc(100vh - 28px);
-  max-height: calc(100dvh - 28px);
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
+  margin: auto 0;
+  flex-shrink: 0;
   padding: 22px 24px 18px;
   border-radius: 22px;
   background: var(--surface-strong);
@@ -1605,9 +1605,6 @@ button.hand-pressed {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-height: 44vh;
-  overflow-y: auto;
-  padding-right: 4px;
   margin-bottom: 16px;
 }
 
@@ -1683,6 +1680,20 @@ button.hand-pressed {
   color: var(--text-muted);
 }
 
+.start-sticky-bottom {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 0 -24px;
+  padding: 12px 24px 14px;
+  background: var(--surface-strong);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 20px 20px;
+  box-shadow: 0 -10px 26px rgba(0, 0, 0, 0.22);
+}
+
 .start-actions {
   display: grid;
   grid-template-columns: 1.45fr 1fr;
@@ -1727,12 +1738,17 @@ button.hand-pressed {
 }
 
 #start-status {
-  margin-top: 12px;
+  margin-top: 10px;
   min-height: 18px;
   font-size: 12px;
   font-family: ui-monospace, "SF Mono", Consolas, monospace;
   color: var(--accent);
   text-align: center;
+}
+
+#start-status:empty {
+  margin-top: 0;
+  min-height: 0;
 }
 
 .start-foot {

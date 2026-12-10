@@ -617,12 +617,15 @@ button.hand-pressed {
   position: fixed;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 20px;
+  padding: 20px 18px 28px;
   background: var(--bg-stage-radial);
   z-index: 50;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
   transition: opacity 0.35s ease;
 }
 
@@ -634,9 +637,8 @@ button.hand-pressed {
 .start-card {
   width: 100%;
   max-width: 780px;
-  max-height: calc(100dvh - 28px);
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+  margin: auto 0;
+  flex-shrink: 0;
   padding: 24px 26px 20px;
   border-radius: 22px;
   background: var(--surface-strong);

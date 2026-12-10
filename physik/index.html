@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Physik-Gestenlabor — Oberstufe Niedersachsen (Smartboard)</title>
-  <link rel="stylesheet" href="css/physik.css?v=20261210-3" />
+  <link rel="stylesheet" href="css/physik.css?v=20261210-5" />
 </head>
 <body>
   <!-- Unsichtbares Kamera-Sensor-Element: wird NIEMALS angezeigt (Datenschutz / Smartboard) -->
@@ -208,16 +208,17 @@
       <!-- Dynamisch generierte, thematisch gruppierte Modulkarten -->
       <div id="start-module-catalog" class="start-module-catalog" role="radiogroup" aria-label="Startmodul auswählen"></div>
 
-      <div class="start-actions">
-        <button id="btn-start-camera" class="btn-primary" type="button">
-          Mit Hand-Tracking starten (ohne Kamerabild)
-        </button>
-        <button id="btn-start-sandbox" class="btn-secondary" type="button">
-          Touch- / Maus-Modus (ohne Kamera)
-        </button>
+      <div class="start-sticky-bottom">
+        <div class="start-actions">
+          <button id="btn-start-camera" class="btn-primary" type="button">
+            Mit Hand-Tracking starten (ohne Kamerabild)
+          </button>
+          <button id="btn-start-sandbox" class="btn-secondary" type="button">
+            Touch- / Maus-Modus (ohne Kamera)
+          </button>
+        </div>
+        <div id="start-status" role="status" aria-live="polite"></div>
       </div>
-
-      <div id="start-status" role="status" aria-live="polite"></div>
 
       <div class="start-foot">
         <strong>Leertaste</strong> friert als Tafelbild ein · <strong>M</strong> öffnet alle Themengebiete · <strong>T</strong> wechselt Hell/Dunkel · <strong>F</strong> Formeln
