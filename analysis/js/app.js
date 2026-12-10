@@ -400,8 +400,15 @@
         <span class="explain-acc-arrow">▸</span>
       `;
       btn.addEventListener("click", () => {
-        app.explainOpenSection = app.explainOpenSection === idx ? -1 : idx;
+        const opening = app.explainOpenSection !== idx;
+        app.explainOpenSection = opening ? idx : -1;
         renderExplainDropdown();
+        if (opening) {
+          requestAnimationFrame(() => {
+            const openEl = explainBodyEl.querySelector(".explain-accordion-item.open");
+            if (openEl) openEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          });
+        }
       });
 
       const content = document.createElement("div");

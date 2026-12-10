@@ -1,133 +1,238 @@
 /* ============================================================================
- * Analysis-Gestenlabor — Strukturierte Erläuterungen für das Pinch-Drop-Down
- * Kerncurriculum Mathematik Niedersachsen: E-Phase (Jg. 11) & Q-Phase (eA/LK)
+ * Analysis-Gestenlabor — Ausführliches Schüler-Nachschlagewerk (Pinch-Drop-Down)
+ * Kerncurriculum Mathematik Niedersachsen: E-Phase (Jg. 11), Q-Phase (eA/LK)
+ * sowie Über den Tellerrand (Uni-Math).
+ * Saubere HTML/CSS-Formeldarstellung (Brüche, Integrale, Summen, Wurzeln, Vektoren).
  * ========================================================================== */
 (function (global) {
   "use strict";
 
   const ML = (global.MathLab = global.MathLab || {});
 
+  // Typografische Formel-Bausteine (100 % offline, gestochen scharf auf iPad & Smartboard)
+  const m = (s) => `<span class="math-i">${s}</span>`;
   const frac = (n, d) =>
     `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
   const lim = (sub) =>
     `<span class="lim-op"><span>lim</span><span class="lim-sub">${sub}</span></span>`;
   const intOp = (lo, hi) =>
     `<span class="int-op"><span class="int-glyph">∫</span><span class="int-bounds"><span>${hi}</span><span>${lo}</span></span></span>`;
+  const sumOp = (lo, hi) =>
+    `<span class="sum-op"><span class="sum-top">${hi}</span><span class="sum-glyph">∑</span><span class="sum-bot">${lo}</span></span>`;
+  const sqrtOp = (rad) =>
+    `<span class="sqrt-op"><span class="sqrt-sym">√</span><span class="sqrt-rad">${rad}</span></span>`;
+  const evalBar = (body, lo, hi) =>
+    `<span class="eval-bar"><span class="eval-body">${body}</span><span class="eval-bounds"><span>${hi}</span><span>${lo}</span></span></span>`;
+  const vec2 = (a, b) =>
+    `<span class="col-vec"><span class="vec-paren">(</span><span class="vec-rows"><span>${a}</span><span>${b}</span></span><span class="vec-paren">)</span></span>`;
+  const block = (...rows) =>
+    `<div class="math-block">${rows.map((r) => `<div class="math-row">${r}</div>`).join("")}</div>`;
+  const merksatz = (title, body) =>
+    `<div class="explain-merksatz"><strong>${title}:</strong> ${body}</div>`;
+  const example = (title, body) =>
+    `<div class="explain-example-box"><div class="explain-example-title">${title}</div>${body}</div>`;
+  const warn = (title, body) =>
+    `<div class="explain-warn-box"><strong>${title}:</strong> ${body}</div>`;
 
   ML.EXPLANATIONS = {
-    // ------------------------------------------------------------------------
+    // ========================================================================
     // 1.1 Grundlagen Differentialrechnung (E-Phase, Jg. 11)
-    // ------------------------------------------------------------------------
+    // ========================================================================
     "diff-basics": {
       title: "Sekante, Tangente & Ableitungsbegriff",
       phase: "E-Phase (Jg. 11) · Grundlagen",
       sections: [
         {
-          title: "Anschauliche Idee & Visualisierung",
+          title: "Grundvorstellung: Mittlere vs. lokale Änderungsrate",
           html: `
-            <p>Die <strong>Differentialrechnung aus Jahrgang 11</strong> beantwortet eine zentrale Frage: <em>Wie steil ist eine gekrümmte Kurve in einem einzelnen Punkt P(x<sub>0</sub> | f(x<sub>0</sub>))?</em></p>
-            <p>Dazu verbindet man zunächst zwei Kurvenpunkte <strong>P</strong> und <strong>Q(x<sub>0</sub> + h | f(x<sub>0</sub> + h))</strong> durch eine <strong>Sekante</strong>. Ihre Steigung ist die <strong>mittlere Änderungsrate</strong> im Intervall [x<sub>0</sub>; x<sub>0</sub> + h].</p>
-            <p>Schiebt man <strong>Q</strong> per Pinch immer näher an <strong>P</strong> heran (<strong>h → 0</strong>), dreht sich die Sekante in die <strong>Tangente</strong> im Punkt P. Deren Steigung ist die <strong>lokale (momentane) Änderungsrate f′(x<sub>0</sub>)</strong>.</p>
+            <p>Die <strong>Differentialrechnung</strong> beantwortet eine der zentralen Fragen der Mathematik und Naturwissenschaften: <em>Wie stark ändert sich eine Größe in einem einzigen Augenblick?</em></p>
+            <p>Bei einer Geraden ist die Steigung überall gleich. Bei einer gekrümmten Kurve ${m("f(x)")} ändert sie sich jedoch von Punkt zu Punkt. Deshalb geht man in zwei Schritten vor:</p>
+            <ul class="explain-list">
+              <li><strong>1. Mittlere Änderungsrate (Sekante):</strong> Verbinde zwei Punkte ${m("P(x<sub>0</sub> | f(x<sub>0</sub>))")} und ${m("Q(x<sub>0</sub> + h | f(x<sub>0</sub> + h))")}. Die Steigung dieser Sekante beschreibt die <em>durchschnittliche</em> Änderung im Intervall ${m("[x<sub>0</sub>; x<sub>0</sub> + h]")}.</li>
+              <li><strong>2. Lokale Änderungsrate (Tangente):</strong> Schiebe ${m("Q")} per Pinch immer näher an ${m("P")} heran (${m("h → 0")}). Die Sekante dreht sich in eine eindeutige Grenzgerade — die <strong>Tangente</strong>. Ihre Steigung heißt <strong>Ableitung ${m("f′(x<sub>0</sub>)")}</strong>.</li>
+            </ul>
+            ${merksatz("Sachkontexte erkennen", `Weg ${m("s(t)")} → Durchschnittsgeschwindigkeit (Sekante) vs. Momentangeschwindigkeit ${m("v(t) = s′(t)")} (Tangente). Füllmenge ${m("V(t)")} → mittlere Zuflussrate vs. momentane Zuflussrate ${m("V′(t)")}.`)}
           `
         },
         {
-          title: "Definitionen, Sätze & Ableitungsregeln",
+          title: "Definitionen & Kompakte Ableitungstabelle",
           html: `
-            <div class="math-block">
-              <span>m<sub>Sek</sub> = ${frac("f(x<sub>0</sub> + h) − f(x<sub>0</sub>)", "h")}</span>
-              <span>&nbsp;→&nbsp;</span>
-              <span>f′(x<sub>0</sub>) = ${lim("h → 0")} ${frac("f(x<sub>0</sub> + h) − f(x<sub>0</sub>)", "h")}</span>
-            </div>
+            ${block(
+              `<span>m<sub>Sek</sub> = ${frac("f(x<sub>0</sub> + h) − f(x<sub>0</sub>)", "h")} = ${frac("f(x) − f(x<sub>0</sub>)", "x − x<sub>0</sub>")}</span>`,
+              `<span>f′(x<sub>0</sub>) = ${lim("h → 0")} ${frac("f(x<sub>0</sub> + h) − f(x<sub>0</sub>)", "h")} = ${lim("x → x<sub>0</sub>")} ${frac("f(x) − f(x<sub>0</sub>)", "x − x<sub>0</sub>")}</span>`
+            )}
+            <div class="explain-subhead">Tangente, Normale &amp; Steigungswinkel</div>
+            ${block(
+              `<span>t(x) = f′(x<sub>0</sub>) · (x − x<sub>0</sub>) + f(x<sub>0</sub>)</span>`,
+              `<span>n(x) = −${frac("1", "f′(x<sub>0</sub>)")} · (x − x<sub>0</sub>) + f(x<sub>0</sub>) &nbsp;(f′(x<sub>0</sub>) ≠ 0)</span>`,
+              `<span>tan(α) = f′(x<sub>0</sub>) &nbsp;⇒&nbsp; α = arctan(f′(x<sub>0</sub>))</span>`
+            )}
+            <div class="explain-subhead">Wichtige Ableitungsregeln auf einen Blick</div>
+            <table class="explain-table">
+              <thead><tr><th>Funktion ${m("f(x)")}</th><th>Ableitung ${m("f′(x)")}</th><th>Regel / Hinweis</th></tr></thead>
+              <tbody>
+                <tr><td>${m("c")} (Konstante)</td><td>${m("0")}</td><td>Konstantenregel</td></tr>
+                <tr><td>${m("x<sup>n</sup>")}</td><td>${m("n · x<sup>n−1</sup>")}</td><td>Potenzregel (${m("n ∈ ℝ")})</td></tr>
+                <tr><td>${m("c · g(x)")}</td><td>${m("c · g′(x)")}</td><td>Faktorregel</td></tr>
+                <tr><td>${m("g(x) ± h(x)")}</td><td>${m("g′(x) ± h′(x)")}</td><td>Summenregel</td></tr>
+                <tr><td>${m(sqrtOp("x") + " = x<sup>1/2</sup>")}</td><td>${m(frac("1", "2" + sqrtOp("x")))}</td><td>für ${m("x &gt; 0")}</td></tr>
+                <tr><td>${m(frac("1", "x") + " = x<sup>−1</sup>")}</td><td>${m("−" + frac("1", "x<sup>2</sup>"))}</td><td>für ${m("x ≠ 0")}</td></tr>
+                <tr><td>${m("sin(x)")} / ${m("cos(x)")}</td><td>${m("cos(x)")} / ${m("−sin(x)")}</td><td>Bogenmaß!</td></tr>
+                <tr><td>${m("e<sup>x</sup>")} / ${m("ln(x)")}</td><td>${m("e<sup>x</sup>")} / ${m(frac("1", "x"))}</td><td>Q-Phase (eA)</td></tr>
+              </tbody>
+            </table>
+          `
+        },
+        {
+          title: "Durchgerechnetes Beispiel (h-Methode & Tangente)",
+          html: `
+            ${example(
+              "Beispiel: f(x) = x² an der Stelle x₀ = 2",
+              `
+                <p><strong>Aufgabe:</strong> Bestimme ${m("f′(2)")} mithilfe der ${m("h")}-Methode sowie die Gleichung der Tangente und Normale im Punkt ${m("P(2 | 4)")}.</p>
+                <p><strong>1. Differenzenquotient aufstellen &amp; vereinfachen:</strong></p>
+                ${block(
+                  `<span>${frac("f(2 + h) − f(2)", "h")} = ${frac("(2 + h)<sup>2</sup> − 2<sup>2</sup>", "h")} = ${frac("4 + 4h + h<sup>2</sup> − 4", "h")}</span>`,
+                  `<span>= ${frac("h · (4 + h)", "h")} = 4 + h &nbsp;&nbsp;(für h ≠ 0)</span>`
+                )}
+                <p><strong>2. Grenzwert ${m("h → 0")} bilden:</strong></p>
+                ${block(`<span>f′(2) = ${lim("h → 0")} (4 + h) = <strong>4</strong></span>`)}
+                <p><strong>3. Tangentengleichung in ${m("P(2 | 4)")}:</strong></p>
+                ${block(`<span>t(x) = 4 · (x − 2) + 4 = <strong>4x − 4</strong></span>`)}
+                <p><strong>4. Normalengleichung (senkrecht zur Tangente, ${m("m<sub>n</sub> = −1/4")}):</strong></p>
+                ${block(`<span>n(x) = −${frac("1", "4")} · (x − 2) + 4 = <strong>−${frac("1", "4")}x + 4,5</strong></span>`)}
+              `
+            )}
+          `
+        },
+        {
+          title: "Rechenschema & Grafisches Ableiten",
+          html: `
+            <ol class="explain-list">
+              <li><strong>Punkt bestimmen:</strong> Falls nur ${m("x<sub>0</sub>")} gegeben ist, zuerst ${m("y<sub>0</sub> = f(x<sub>0</sub>)")} berechnen.</li>
+              <li><strong>Steigung bestimmen:</strong> ${m("f′(x)")} bilden und ${m("x<sub>0</sub>")} einsetzen ⇒ ${m("m = f′(x<sub>0</sub>)")}.</li>
+              <li><strong>Geradengleichung aufstellen:</strong> Punkt-Steigungsform ${m("t(x) = m(x − x<sub>0</sub>) + y<sub>0</sub>")} ausmultiplizieren.</li>
+              <li><strong>Tangente von außen (Punkt liegt <em>nicht</em> auf ${m("f")}):</strong> Berührstelle ${m("u")} als Unbekannte ansetzen, Punkt in ${m("t(x) = f′(u)(x − u) + f(u)")} einsetzen und nach ${m("u")} lösen!</li>
+            </ol>
+            <div class="explain-subhead">Regeln für das grafische Ableiten</div>
             <ul class="explain-list">
-              <li><strong>Tangente in P:</strong> t(x) = f′(x<sub>0</sub>) · (x − x<sub>0</sub>) + f(x<sub>0</sub>)</li>
-              <li><strong>Normale in P:</strong> n(x) = −${frac("1", "f′(x<sub>0</sub>)")} · (x − x<sub>0</sub>) + f(x<sub>0</sub>) &nbsp;(für f′(x<sub>0</sub>) ≠ 0)</li>
-              <li><strong>Grundregeln (Jg. 11):</strong> Potenzregel (x<sup>n</sup>)′ = n·x<sup>n−1</sup>, Faktorregel (c·f)′ = c·f′, Summenregel (f + g)′ = f′ + g′.</li>
-              <li><strong>Differenzierbarkeit:</strong> Existiert der Grenzwert von links und rechts und stimmt überein, heißt f in x<sub>0</sub> differenzierbar (Gegenbeispiel: Knick bei f(x) = |x| in x<sub>0</sub> = 0!).</li>
+              <li>Wo ${m("f")} <strong>steigt</strong> ⇒ ${m("f′")} verläuft <strong>oberhalb</strong> der x-Achse (${m("f′ &gt; 0")}).</li>
+              <li>Wo ${m("f")} <strong>fällt</strong> ⇒ ${m("f′")} verläuft <strong>unterhalb</strong> der x-Achse (${m("f′ &lt; 0")}).</li>
+              <li>An <strong>Hoch- oder Tiefpunkten</strong> von ${m("f")} hat ${m("f′")} eine <strong>Nullstelle</strong> mit Vorzeichenwechsel.</li>
+              <li>An <strong>Wendepunkten</strong> von ${m("f")} (steilste Stelle!) hat ${m("f′")} einen <strong>Hoch- oder Tiefpunkt</strong>.</li>
             </ul>
           `
         },
         {
-          title: "Rechenschema (h-Methode & Tangente)",
+          title: "Differenzierbarkeit, Knickstelle & Klausur-Fallen",
           html: `
-            <ol class="explain-list">
-              <li><strong>Differenzenquotient aufstellen:</strong> ${frac("f(x<sub>0</sub> + h) − f(x<sub>0</sub>)", "h")} für konkretes x<sub>0</sub> (oder allgemein für x) einsetzen.</li>
-              <li><strong>Zähler ausmultiplizieren &amp; h kürzen:</strong> Alle Terme ohne h heben sich weg; danach ein h ausklammern und mit dem Nenner kürzen.</li>
-              <li><strong>Grenzwert h → 0 bilden:</strong> Verbleibende Summanden mit h fallen weg → exakte Steigung m = f′(x<sub>0</sub>).</li>
-              <li><strong>Tangentengleichung:</strong> m = f′(x<sub>0</sub>) und P(x<sub>0</sub> | f(x<sub>0</sub>)) in y = m·x + n einsetzen, um n zu bestimmen.</li>
-            </ol>
-          `
-        },
-        {
-          title: "Typische Fehler & Prüfungs-Tipps",
-          html: `
-            <div class="explain-warn-box">
-              <strong>Achtung „Knickstelle“:</strong> Schalte oben auf <strong>f(x) = |x|</strong> und schiebe P auf x<sub>0</sub> = 0! Für h &gt; 0 gilt m<sub>Sek</sub> = +1, für h &lt; 0 gilt m<sub>Sek</sub> = −1. Links- und rechtsseitiger Grenzwert stimmen nicht überein → in x<sub>0</sub> = 0 ist |x| stetig, aber <em>nicht differenzierbar</em>.
-            </div>
+            ${warn(
+              "Stetig heißt nicht automatisch differenzierbar!",
+              `Schalte oben auf <strong>f(x) = |x|</strong> und ziehe P auf ${m("x<sub>0</sub> = 0")}: Der Graph ist dort zwar zusammenhängend (stetig), hat aber einen <strong>Knick</strong>. Der rechtsseitige Grenzwert des Differenzenquotienten ist ${m("+1")}, der linksseitige ${m("−1")}. Weil beide Grenzwerte nicht übereinstimmen, existiert ${m("f′(0)")} <em>nicht</em>!`
+            )}
             <ul class="explain-list">
-              <li><strong>Mittlere vs. lokale Rate:</strong> „Im Zeitraum von t<sub>1</sub> bis t<sub>2</sub>“ → Differenzenquotient; „Zum Zeitpunkt t<sub>0</sub>“ → Ableitung f′(t<sub>0</sub>).</li>
-              <li><strong>Grafisches Differenzieren:</strong> Wo f steigt, verläuft f′ oberhalb der x-Achse; an Extrempunkten von f hat f′ eine Nullstelle!</li>
+              <li><strong>Differenzierbar ⇒ stetig:</strong> Jede in ${m("x<sub>0</sub>")} differenzierbare Funktion ist dort zwingend stetig — die Umkehrung gilt aber nicht!</li>
+              <li><strong>Operatoren im Abitur:</strong> „Im Zeitraum ${m("[t<sub>1</sub>; t<sub>2</sub>]")}" / „durchschnittlich“ ⇒ <strong>Differenzenquotient</strong>. „Zum Zeitpunkt ${m("t<sub>0</sub>")}" / „momentan“ ⇒ <strong>Ableitung ${m("f′(t<sub>0</sub>)")}</strong>.</li>
+              <li><strong>Bogenmaß (RAD) beim GTR:</strong> Bei ${m("sin(x)")} und ${m("cos(x)")} gelten die Ableitungsregeln ausschließlich im Bogenmaß!</li>
             </ul>
           `
         }
       ],
       related: [
         { id: "curve-sketch", label: "Weiter: Kurvendiskussion (f, f′, f″) →" },
-        { id: "integral-hdi", label: "Verbindung: Hauptsatz (HDI) →" }
+        { id: "uni-taylor", label: "Ausblick: Von der Tangente zu Taylor →" }
       ]
     },
 
-    // ------------------------------------------------------------------------
+    // ========================================================================
     // 1.2 Kurvendiskussion & f, f', f'' (E-Phase / Q-Phase)
-    // ------------------------------------------------------------------------
+    // ========================================================================
     "curve-sketch": {
       title: "Kurvendiskussion & Zusammenhang f, f′, f″",
-      phase: "E-Phase (Jg. 11) & Q-Phase · Grundlagen",
+      phase: "E-Phase (Jg. 11) & Q-Phase · Kernthema",
       sections: [
         {
-          title: "Anschauliche Idee & NEW-Regel",
+          title: "Grundidee: Bestand, Steigung, Krümmung & NEW-Regel",
           html: `
-            <p>Die drei Graphen <strong>f(x)</strong>, <strong>f′(x)</strong> und <strong>f″(x)</strong> beschreiben verschiedene Eigenschaften derselben Kurve: Bestand (Höhe), Steigung (Monotonie) und Krümmung.</p>
-            <p>Mit der <strong>NEW-Regel</strong> liest man Zusammenhänge senkrecht untereinander ab (ziehe den Scanner x<sub>0</sub> per Pinch!):</p>
-            <div class="math-block">
-              <span><strong>f:</strong> &nbsp;Extremstelle (E) → Wendestelle (W)</span><br>
-              <span><strong>f′:</strong> &nbsp;Nullstelle (N) → Extremstelle (E)</span><br>
-              <span><strong>f″:</strong> &nbsp;Vorzeichen → Nullstelle (N)</span>
-            </div>
-          `
-        },
-        {
-          title: "Notwendige & hinreichende Kriterien",
-          html: `
+            <p>Bei einer <strong>Funktionsuntersuchung (Kurvendiskussion)</strong> übersetzt man sichtbare geometrische Eigenschaften eines Graphen in exakte algebraische Bedingungen für ${m("f")}, ${m("f′")} und ${m("f″")}:</p>
             <ul class="explain-list">
-              <li><strong>Monotonie:</strong> f′(x) &gt; 0 ⇒ f streng monoton steigend; f′(x) &lt; 0 ⇒ streng monoton fallend.</li>
-              <li><strong>Lokale Extremstelle x<sub>E</sub>:</strong><br>
-                Notwendig: <strong>f′(x<sub>E</sub>) = 0</strong>.<br>
-                Hinreichend: <strong>VZW</strong> von f′ bei x<sub>E</sub> (+ nach − ⇒ Hochpunkt H; − nach + ⇒ Tiefpunkt T) <em>oder</em> f″(x<sub>E</sub>) &lt; 0 (H) / f″(x<sub>E</sub>) &gt; 0 (T).</li>
-              <li><strong>Krümmung:</strong> f″(x) &gt; 0 ⇒ linksgekrümmt (konvex); f″(x) &lt; 0 ⇒ rechtsgekrümmt (konkav).</li>
-              <li><strong>Wendestelle x<sub>W</sub>:</strong> Notwendig <strong>f″(x<sub>W</sub>) = 0</strong>; hinreichend VZW von f″ oder f‴(x<sub>W</sub>) ≠ 0. Gilt zusätzlich f′(x<sub>W</sub>) = 0, liegt ein <strong>Sattelpunkt</strong> vor!</li>
+              <li><strong>${m("f(x)")}</strong> beschreibt die <strong>Höhe / den Bestand</strong> (Nullstellen, y-Achsenabschnitt, Randverhalten).</li>
+              <li><strong>${m("f′(x)")}</strong> beschreibt die <strong>Steigung / Monotonie</strong> (steigen, fallen, waagerechte Tangenten).</li>
+              <li><strong>${m("f″(x)")}</strong> beschreibt die <strong>Krümmung</strong> (Linkskurve vs. Rechtskurve aus der Vogelperspektive entlang der Kurve nach rechts).</li>
             </ul>
+            ${merksatz(
+              "Die NEW-Regel (senkrecht untereinander lesen!)",
+              `<strong>f</strong>: <u>E</u>xtremstelle → <u>W</u>endestelle &nbsp;|&nbsp; <strong>f′</strong>: <u>N</u>ullstelle → <u>E</u>xtremstelle &nbsp;|&nbsp; <strong>f″</strong>: Vorzeichen → <u>N</u>ullstelle. Ziehe den Scanner ${m("x<sub>0</sub>")} per Pinch über alle drei Graphen!`
+            )}
           `
         },
         {
-          title: "Rechenschema (Vollständige Untersuchung)",
+          title: "Nachschlage-Tabelle aller Kriterien",
+          html: `
+            <table class="explain-table">
+              <thead><tr><th>Eigenschaft von ${m("f")}</th><th>Notwendig</th><th>Hinreichend</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Achsensymmetrie</strong> (y-Achse)</td><td colspan="2">${m("f(−x) = f(x)")} (Polynom: nur gerade Exponenten)</td></tr>
+                <tr><td><strong>Punktsymmetrie</strong> (0 | 0)</td><td colspan="2">${m("f(−x) = −f(x)")} (Polynom: nur ungerade Exponenten)</td></tr>
+                <tr><td><strong>Streng mon. steigend / fallend</strong></td><td colspan="2">${m("f′(x) &gt; 0")} (steigend) &nbsp;/&nbsp; ${m("f′(x) &lt; 0")} (fallend)</td></tr>
+                <tr><td><strong>Hochpunkt H</strong></td><td>${m("f′(x<sub>E</sub>) = 0")}</td><td>VZW von ${m("f′")}: <strong>+ → −</strong> oder ${m("f″(x<sub>E</sub>) &lt; 0")}</td></tr>
+                <tr><td><strong>Tiefpunkt T</strong></td><td>${m("f′(x<sub>E</sub>) = 0")}</td><td>VZW von ${m("f′")}: <strong>− → +</strong> oder ${m("f″(x<sub>E</sub>) &gt; 0")}</td></tr>
+                <tr><td><strong>Links- / Rechtskrümmung</strong></td><td colspan="2">${m("f″(x) &gt; 0")} (konvex/links) &nbsp;/&nbsp; ${m("f″(x) &lt; 0")} (konkav/rechts)</td></tr>
+                <tr><td><strong>Wendepunkt W</strong></td><td>${m("f″(x<sub>W</sub>) = 0")}</td><td>VZW von ${m("f″")} oder ${m("f‴(x<sub>W</sub>) ≠ 0")}</td></tr>
+                <tr><td><strong>Sattelpunkt S</strong></td><td>${m("f′ = 0")} &amp; ${m("f″ = 0")}</td><td>Wendepunkt mit waagerechter Tangente (<strong>kein</strong> VZW bei ${m("f′")}!)</td></tr>
+              </tbody>
+            </table>
+            ${block(
+              `<span><strong>Wendetangente in W:</strong> &nbsp; t<sub>W</sub>(x) = f′(x<sub>W</sub>) · (x − x<sub>W</sub>) + f(x<sub>W</sub>)</span>`
+            )}
+          `
+        },
+        {
+          title: "Durchgerechnetes Beispiel (Extrema & Wendepunkt)",
+          html: `
+            ${example(
+              "Beispiel: f(x) = (1/3)x³ − x",
+              `
+                <p><strong>1. Ableitungen:</strong> ${m("f′(x) = x<sup>2</sup> − 1")}, &nbsp; ${m("f″(x) = 2x")}, &nbsp; ${m("f‴(x) = 2")}.</p>
+                <p><strong>2. Extrempunkte:</strong></p>
+                ${block(
+                  `<span>Notwendig: f′(x) = x<sup>2</sup> − 1 = 0 &nbsp;⇒&nbsp; x<sub>1</sub> = −1, &nbsp; x<sub>2</sub> = 1</span>`,
+                  `<span>Hinreichend: f″(−1) = −2 &lt; 0 ⇒ <strong>HP</strong> &nbsp;|&nbsp; f″(1) = +2 &gt; 0 ⇒ <strong>TP</strong></span>`
+                )}
+                <p><strong>y-Werte in ${m("f")} einsetzen:</strong> ${m("f(−1) = " + frac("2", "3"))} ⇒ <strong>${m("H(−1 | " + frac("2", "3") + ")")}</strong>; &nbsp; ${m("f(1) = −" + frac("2", "3"))} ⇒ <strong>${m("T(1 | −" + frac("2", "3") + ")")}</strong>.</p>
+                <p><strong>3. Wendepunkt &amp; Wendetangente:</strong></p>
+                ${block(
+                  `<span>f″(x) = 2x = 0 ⇒ x<sub>W</sub> = 0; &nbsp; f‴(0) = 2 ≠ 0 ⇒ <strong>W(0 | 0)</strong></span>`,
+                  `<span>Steigung in W: f′(0) = −1 &nbsp;⇒&nbsp; Wendetangente <strong>t<sub>W</sub>(x) = −x</strong></span>`
+                )}
+              `
+            )}
+          `
+        },
+        {
+          title: "7-Schritte-Prüfschema für Klausur & Abitur",
           html: `
             <ol class="explain-list">
-              <li><strong>Symmetrie &amp; Globalverhalten:</strong> Gerade Exponenten ⇒ achsensymmetrisch zur y-Achse; ungerade ⇒ punktsymmetrisch zu (0 | 0). Höchste Potenz bestimmt lim<sub>x → ±∞</sub> f(x).</li>
-              <li><strong>Ableitungen bilden:</strong> f′(x), f″(x), f‴(x) sauber notieren.</li>
-              <li><strong>Nullstellen:</strong> f(x) = 0 (Ausklammern, pq-Formel, Substitution oder GTR/CAS).</li>
-              <li><strong>Extrem- &amp; Wendepunkte:</strong> Erst notwendige Bedingung lösen, dann hinreichende prüfen, zuletzt <strong>y-Koordinate in f(x)</strong> berechnen!</li>
+              <li><strong>Definitionsbereich &amp; Symmetrie:</strong> Prüfe ${m("f(−x)")} auf Achsen- oder Punktsymmetrie (halbiert oft die Rechenarbeit!).</li>
+              <li><strong>Globalverhalten:</strong> Bestimme ${m(lim("x → +∞") + " f(x)")} und ${m(lim("x → −∞") + " f(x)")} (bei Polynomen entscheidet der Summand mit höchstem Exponenten!).</li>
+              <li><strong>Achsenschnittpunkte:</strong> y-Achse ${m("f(0)")}; Nullstellen ${m("f(x) = 0")} (Ausklammern, pq-Formel, Substitution oder GTR).</li>
+              <li><strong>Ableitungen:</strong> ${m("f′(x)")}, ${m("f″(x)")}, ${m("f‴(x)")} sauber und vereinfacht aufschreiben.</li>
+              <li><strong>Extrempunkte:</strong> Notwendig (${m("f′=0")}) → Hinreichend (${m("f″ ≠ 0")} oder VZW) → y-Wert in ${m("f(x)")}!</li>
+              <li><strong>Wendepunkte:</strong> Notwendig (${m("f″=0")}) → Hinreichend (${m("f‴ ≠ 0")} oder VZW) → y-Wert in ${m("f(x)")}!</li>
+              <li><strong>Globale Extrema auf ${m("[a; b]")}:</strong> Vergleiche alle lokalen Extremwerte <strong>mit den Randwerten ${m("f(a)")} und ${m("f(b)")}</strong>!</li>
             </ol>
           `
         },
         {
-          title: "Typische Fehler & Prüfungs-Tipps",
+          title: "Sonderfälle & Typische Prüfungsfehler",
           html: `
-            <div class="explain-warn-box">
-              <strong>Klassiker Sattelpunkt!</strong> Wähle oben das Preset <strong>„Sattelpunkt“</strong> (f(x) = 0,25x<sup>3</sup>): Bei x = 0 ist f′(0) = 0 <em>und</em> f″(0) = 0, aber f′ wechselt das Vorzeichen nicht (+ → 0 → +). Es liegt <strong>kein Extrempunkt</strong>, sondern ein Sattelpunkt vor!
-            </div>
+            ${warn(
+              "Falle f″(x₀) = 0 — NICHT automatisch ein Sattelpunkt!",
+              `Vergleiche ${m("f(x) = x<sup>3</sup>")} (Sattelpunkt bei ${m("x=0")}, kein VZW von ${m("f′")}) mit ${m("g(x) = x<sup>4</sup>")} (<strong>Tiefpunkt</strong> bei ${m("x=0")}, obwohl ${m("g″(0) = 0")}!). Wenn die zweite Ableitung 0 ergibt, hilft das <strong>Vorzeichenwechsel-Kriterium (VZW)</strong> von ${m("f′")} immer zuverlässig weiter!`
+            )}
             <ul class="explain-list">
-              <li><strong>Stelle vs. Punkt:</strong> „Extremstelle“ ist nur x<sub>E</sub>; „Extrempunkt“ erfordert beide Koordinaten H(x<sub>E</sub> | f(x<sub>E</sub>))!</li>
-              <li><strong>Globale Extrema:</strong> Auf einem abgeschlossenen Intervall [a; b] immer auch die <strong>Randwerte f(a) und f(b)</strong> vergleichen!</li>
+              <li><strong>Stelle vs. Punkt:</strong> „Extrem<em>stelle</em>“ verlangt nur ${m("x<sub>E</sub>")}; „Extrem<em>punkt</em>“ verlangt beide Koordinaten ${m("(x<sub>E</sub> | y<sub>E</sub>)")}.</li>
+              <li><strong>Stärkste Zu-/Abnahme im Sachkontext:</strong> Das Stichwort „Wann wächst/sinkt der Bestand am schnellsten?“ fragt nach dem <strong>Wendepunkt von ${m("f")}</strong> (= Extremstelle von ${m("f′")}) — und auch hier Randwerte von ${m("f′")} prüfen!</li>
             </ul>
           `
         }
@@ -138,58 +243,100 @@
       ]
     },
 
-    // ------------------------------------------------------------------------
+    // ========================================================================
     // 2.1 e-, ln- & Verknüpfte Funktionen (Q-Phase eA / LK)
-    // ------------------------------------------------------------------------
+    // ========================================================================
     "exp-log": {
       title: "e-, ln- & verknüpfte Funktionen",
       phase: "Q-Phase (eA / LK) · Niedersachsen",
       sections: [
         {
-          title: "Warum die Eulersche Zahl e so besonders ist",
+          title: "Das Wesen der Eulerschen Zahl e & von ln(x)",
           html: `
-            <p>Betrachte im Modus <strong>Basis b<sup>x</sup></strong> die Funktion f(x) = b<sup>x</sup> und ihre Ableitung f′(x) = ln(b) · b<sup>x</sup>: Die Ableitung ist stets ein konstantes Vielfaches von f(x) selbst.</p>
-            <p>Schiebe den Regler für <strong>b</strong> per Pinch genau auf <strong>e ≈ 2,71828</strong>: Dort ist ln(e) = 1 und die Graphen von <strong>f(x)</strong> und <strong>f′(x)</strong> fallen <strong>exakt aufeinander</strong> — e<sup>x</sup> ist seine eigene Ableitung!</p>
-            <p>Der <strong>natürliche Logarithmus ln(x)</strong> ist die Umkehrfunktion (Spiegelung an y = x) mit (ln x)′ = 1/x für x &gt; 0.</p>
+            <p>Betrachtet man Exponentialfunktionen ${m("f(x) = b<sup>x</sup>")}, ist ihre Ableitung immer proportional zur Funktion selbst: ${m("f′(x) = f′(0) · b<sup>x</sup> = ln(b) · b<sup>x</sup>")}.</p>
+            <p>Die <strong>Eulersche Zahl ${m("e ≈ 2,7182818")}</strong> ist genau jene eindeutige Basis, bei der die Tangente im Punkt ${m("(0 | 1)")} die Steigung <strong>${m("1")}</strong> hat — sodass ${m("f(x) = e<sup>x</sup>")} exakt <strong>seine eigene Ableitung</strong> ist!</p>
+            ${block(
+              `<span>e = ${lim("n → ∞")} (1 + ${frac("1", "n")})<sup>n</sup> ≈ 2,71828</span>`,
+              `<span>(e<sup>x</sup>)′ = e<sup>x</sup> &nbsp;&nbsp;⇔&nbsp;&nbsp; ln(e<sup>x</sup>) = x &nbsp;&nbsp;und&nbsp;&nbsp; e<sup>ln(x)</sup> = x &nbsp;(x &gt; 0)</span>`
+            )}
+            <p>Der <strong>natürliche Logarithmus ${m("ln(x)")}</strong> entsteht durch Spiegelung von ${m("e<sup>x</sup>")} an der Winkelhalbierenden ${m("y = x")}. Er existiert nur für ${m("x &gt; 0")} und besitzt bei ${m("x = 0")} eine senkrechte Asymptote.</p>
           `
         },
         {
-          title: "Produkt-, Kettenregel & Grenzwertverhalten",
+          title: "Rechengesetze, Ableitungsregeln & Dominanz",
           html: `
-            <div class="math-block">
-              <span>(u · v)′ = u′ · v + u · v′</span>
-              <span>&nbsp;·&nbsp;</span>
-              <span>(u(v(x)))′ = u′(v(x)) · v′(x)</span>
-            </div>
-            <ul class="explain-list">
-              <li><strong>e-Kettenregel:</strong> (e<sup>g(x)</sup>)′ = g′(x) · e<sup>g(x)</sup>, insbesondere (e<sup>−kx</sup>)′ = −k · e<sup>−kx</sup>.</li>
-              <li><strong>Nullstellen-Vorteil:</strong> Da stets <strong>e<sup>z</sup> &gt; 0</strong> für alle z ∈ ℝ gilt, bestimmt beim Ausklammern von e<sup>−kx</sup> allein der Polynomfaktor die Nullstellen!</li>
-              <li><strong>Dominanz der e-Funktion (eA):</strong> Für jedes k &gt; 0 und n ∈ ℕ gilt:<br>
-                <strong>${lim("x → +∞")} x<sup>n</sup> · e<sup>−kx</sup> = 0</strong> &nbsp;und&nbsp; <strong>${lim("x → +∞")} ${frac("ln(x)", "x<sup>n</sup>")} = 0</strong>.</li>
-            </ul>
+            <div class="explain-subhead">Produkt-, Ketten- &amp; Quotientenregel</div>
+            ${block(
+              `<span>(u · v)′ = u′ · v + u · v′</span>`,
+              `<span>(u(v(x)))′ = u′(v(x)) · v′(x)</span>`,
+              `<span>(${frac("u", "v")})′ = ${frac("u′ · v − u · v′", "v<sup>2</sup>")}</span>`
+            )}
+            <table class="explain-table">
+              <thead><tr><th>Funktion ${m("f(x)")}</th><th>Ableitung ${m("f′(x)")}</th><th>Stammfunktion ${m("F(x)")}</th></tr></thead>
+              <tbody>
+                <tr><td>${m("e<sup>k·x</sup>")}</td><td>${m("k · e<sup>k·x</sup>")}</td><td>${m(frac("1", "k") + " · e<sup>k·x</sup>")}</td></tr>
+                <tr><td>${m("e<sup>g(x)</sup>")}</td><td>${m("g′(x) · e<sup>g(x)</sup>")}</td><td>— (allg. nicht elementar)</td></tr>
+                <tr><td>${m("b<sup>x</sup> = e<sup>ln(b)·x</sup>")}</td><td>${m("ln(b) · b<sup>x</sup>")}</td><td>${m(frac("1", "ln(b)") + " · b<sup>x</sup>")}</td></tr>
+                <tr><td>${m("ln(x)")}</td><td>${m(frac("1", "x"))}</td><td>${m("x · ln(x) − x")}</td></tr>
+                <tr><td>${m("ln(g(x))")}</td><td>${m(frac("g′(x)", "g(x)"))}</td><td>—</td></tr>
+              </tbody>
+            </table>
+            <div class="explain-subhead">Dominanz der e-Funktion (Abitur-Standard!)</div>
+            ${block(
+              `<span>${lim("x → +∞")} x<sup>n</sup> · e<sup>−k·x</sup> = 0 &nbsp;&nbsp;(k &gt; 0, n ∈ ℝ)</span>`,
+              `<span>${lim("x → +∞")} ${frac("ln(x)", "x<sup>n</sup>")} = 0 &nbsp;&nbsp;und&nbsp;&nbsp; ${lim("x → 0⁺")} x · ln(x) = 0</span>`
+            )}
+            <p><strong>Merkfolge des Wachstums:</strong> ${m("ln(x) ≪ x<sup>n</sup> ≪ e<sup>k·x</sup>")} — die Exponentialfunktion „gewinnt“ für ${m("x → +∞")} immer gegen jedes Polynom, und jedes Polynom gewinnt gegen ${m("ln(x)")}!</p>
           `
         },
         {
-          title: "Abitur-Rechenschema (Verknüpfte e-Funktion)",
+          title: "Durchgerechnetes Beispiel: f(x) = (x − 1) · e⁻ˣ",
+          html: `
+            ${example(
+              "LK-Klassiker: f(x) = (x − 1) · e⁻ˣ",
+              `
+                <p><strong>1. Ableiten (Produkt- &amp; Kettenregel + Ausklammern!):</strong></p>
+                ${block(
+                  `<span>f′(x) = 1 · e<sup>−x</sup> + (x − 1) · (−e<sup>−x</sup>) = (2 − x) · e<sup>−x</sup></span>`,
+                  `<span>f″(x) = −1 · e<sup>−x</sup> + (2 − x) · (−e<sup>−x</sup>) = (x − 3) · e<sup>−x</sup></span>`
+                )}
+                <p><strong>2. Null-, Extrem- &amp; Wendepunkt (da ${m("e<sup>−x</sup> &gt; 0")} immer!):</strong></p>
+                <ul class="explain-list">
+                  <li>Nullstelle: ${m("x − 1 = 0 ⇒ N(1 | 0)")}</li>
+                  <li>Extrempunkt: ${m("2 − x = 0 ⇒ x = 2")}; ${m("f″(2) = −e<sup>−2</sup> &lt; 0 ⇒ H(2 | e<sup>−2</sup>)")}</li>
+                  <li>Wendepunkt: ${m("x − 3 = 0 ⇒ x = 3")}; VZW ${m("− → + ⇒ W(3 | 2e<sup>−3</sup>)")}</li>
+                </ul>
+                <p><strong>3. Stammfunktion per Produktansatz ${m("F(x) = (Ax + B)·e<sup>−x</sup>")}:</strong></p>
+                ${block(
+                  `<span>F′(x) = (−Ax + A − B) · e<sup>−x</sup> = (x − 1) · e<sup>−x</sup></span>`,
+                  `<span>Koeffizientenvergleich: −A = 1 ⇒ A = −1; &nbsp; A − B = −1 ⇒ B = 0</span>`,
+                  `<span>⇒ &nbsp;<strong>F(x) = −x · e<sup>−x</sup></strong></span>`
+                )}
+              `
+            )}
+          `
+        },
+        {
+          title: "Abitur-Rechenschema & Logarithmusgesetze",
           html: `
             <ol class="explain-list">
-              <li><strong>Ableiten mit Produkt- &amp; Kettenregel:</strong> Bei f(x) = (a·x + b) · e<sup>−kx</sup> sofort <strong>e<sup>−kx</sup> ausklammern</strong>:<br>
-                f′(x) = [a − k(a·x + b)] · e<sup>−kx</sup>.</li>
-              <li><strong>Satz vom Nullprodukt:</strong> f′(x) = 0 ⇔ Polynomklammer = 0 (da e<sup>−kx</sup> ≠ 0).</li>
-              <li><strong>Asymptoten prüfen:</strong> Verhalten für x → +∞ und x → −∞ getrennt untersuchen (waagerechte Asymptote y = 0 für x → +∞ bei k &gt; 0).</li>
-              <li><strong>Stammfunktion (eA):</strong> Bei Bedarf Produktansatz F(x) = (A·x + B)·e<sup>−kx</sup> ableiten und Koeffizienten vergleichen!</li>
+              <li><strong>Sofort ausklammern:</strong> Nach jeder Produktregel-Anwendung den gemeinsamen Faktor ${m("e<sup>g(x)</sup>")} ausklammern und den Polynomteil zusammenfassen!</li>
+              <li><strong>Gleichungen mit ${m("e")} lösen:</strong> Nach ${m("e<sup>…</sup>")} umstellen und auf beiden Seiten ${m("ln(…)")} anwenden. Bei ${m("p(x)·e<sup>g(x)</sup> = 0")} den <strong>Satz vom Nullprodukt</strong> nutzen (${m("e<sup>g(x)</sup> &gt; 0")}).</li>
+              <li><strong>Asymptoten getrennt prüfen:</strong> Verhalten für ${m("x → +∞")} und ${m("x → −∞")} immer getrennt untersuchen!</li>
+              <li><strong>Logarithmusgesetze:</strong> ${m("ln(a·b) = ln a + ln b")}, &nbsp; ${m("ln(" + frac("a", "b") + ") = ln a − ln b")}, &nbsp; ${m("ln(a<sup>r</sup>) = r · ln a")}.</li>
             </ol>
           `
         },
         {
           title: "Typische Fehler & Prüfungs-Tipps",
           html: `
-            <div class="explain-warn-box">
-              <strong>Vergessene innere Ableitung!</strong> Häufigster Fehler im LK-Abitur: (e<sup>−kx</sup>)′ = <strong>−k</strong> · e<sup>−kx</sup> — das Minuszeichen und der Faktor k aus der Kettenregel werden beim schnellen Ableiten oft vergessen.
-            </div>
+            ${warn(
+              "Häufigster LK-Fehler: Innere Ableitung vergessen!",
+              `Bei ${m("(e<sup>−kx</sup>)′ = <strong>−k</strong> · e<sup>−kx</sup>")} und ${m("(e<sup>−x²</sup>)′ = <strong>−2x</strong> · e<sup>−x²</sup>")} fehlt im Stress oft das Minuszeichen oder der Vorfaktor aus der Kettenregel!`
+            )}
             <ul class="explain-list">
-              <li><strong>Immer ausklammern:</strong> Wer e<sup>−kx</sup> vor der zweiten Ableitung nicht ausklammert, verdoppelt den Rechenaufwand und Fehleranfälligkeit.</li>
-              <li><strong>Definitionsbereich von ln(x):</strong> Nur für Argumente &gt; 0 definiert; senkrechte Asymptote bei Argument = 0.</li>
+              <li><strong>Achtung ${m("ln(a + b)")}:</strong> Es gilt <em>nicht</em> ${m("ln(a + b) = ln a + ln b")}! Summen im Logarithmus lassen sich nicht aufteilen.</li>
+              <li><strong>„Zeigen Sie, dass F Stammfunktion ist“:</strong> Im Abitur niemals umständlich integrieren — einfach ${m("F′(x)")} ableiten und zeigen, dass ${m("F′(x) = f(x)")} herauskommt!</li>
             </ul>
           `
         }
@@ -200,55 +347,87 @@
       ]
     },
 
-    // ------------------------------------------------------------------------
+    // ========================================================================
     // 2.2 Funktionsscharen & Ortskurven (Q-Phase eA / LK)
-    // ------------------------------------------------------------------------
+    // ========================================================================
     "param-family": {
       title: "Funktionsscharen & Ortskurven",
       phase: "Q-Phase (eA / LK) · Kernthema Abitur",
       sections: [
         {
-          title: "Anschauliche Idee & Schar-Fächer",
+          title: "Anschauliche Idee: Scharfächer, Ortskurve & Fixpunkte",
           html: `
-            <p>Eine <strong>Funktionsschar f<sub>a</sub>(x)</strong> enthält neben der Variablen x einen freien <strong>Parameter a</strong>. Für jeden Wert von a entsteht ein eigener Funktionsgraph — zusammen bilden sie den sichtbaren <strong>Schar-Fächer</strong>.</p>
-            <p>Verändere <strong>a</strong> per Pinch: Beobachte, wie die charakteristischen Punkte (z.B. Hochpunkt H<sub>a</sub>, Tiefpunkt T<sub>a</sub>, Wendepunkt W<sub>a</sub>) wandern. Die Kurve, auf der <strong>alle</strong> diese Punkte für sämtliche Parameterwerte liegen, heißt <strong>Ortskurve</strong>!</p>
-            <p>Punkte, durch die <em>alle</em> Graphen der Schar unabhängig von a verlaufen, heißen <strong>gemeinsame Punkte (Fixpunkte)</strong>.</p>
-          `
-        },
-        {
-          title: "Ortskurve & Gemeinsame Punkte",
-          html: `
-            <div class="math-block">
-              <span>H<sub>a</sub>(x(a) | y(a)) &nbsp;⇒&nbsp; x = x(a) nach a auflösen &nbsp;⇒&nbsp; y<sub>Ort</sub>(x) = y(a(x))</span>
-            </div>
+            <p>Eine <strong>Funktionsschar ${m("f<sub>a</sub>(x)")}</strong> beschreibt eine ganze Familie von Funktionen, die sich durch einen reellen Parameter ${m("a")} (oft ${m("a &gt; 0")} oder ${m("a ≠ 0")}) unterscheiden. Jeder feste Wert von ${m("a")} liefert eine konkrete Kurve im <strong>Scharfächer</strong>.</p>
             <ul class="explain-list">
-              <li><strong>Beispiel e-Schar f<sub>a</sub>(x) = x · e<sup>−ax</sup> (a &gt; 0):</strong><br>
-                Hochpunkt H<sub>a</sub>(${frac("1", "a")} | ${frac("1", "a·e")}) ⇒ a = ${frac("1", "x")} ⇒ Ortskurve <strong>y = ${frac("1", "e")} · x</strong>!<br>
-                Wendepunkt W<sub>a</sub>(${frac("2", "a")} | ${frac("2", "a·e²")}) ⇒ Ortskurve <strong>y = ${frac("1", "e²")} · x</strong>!</li>
-              <li><strong>Gemeinsame Punkte bestimmen:</strong> Ansatz <strong>f<sub>a</sub>(x) = f<sub>b</sub>(x)</strong> für a ≠ b führt auf eine Gleichung, aus der sich (a − b) ausklammern lässt.</li>
+              <li><strong>Charakteristische Punkte in Abhängigkeit von ${m("a")}:</strong> Null-, Extrem- und Wendepunkte verschieben sich mit ${m("a")} — ihre Koordinaten sind Terme in ${m("a")}, z.B. ${m("H<sub>a</sub>(x(a) | y(a))")}.</li>
+              <li><strong>Ortskurve:</strong> Die geometrische Bahn, auf der <em>alle</em> Hoch-, Tief- oder Wendepunkte der gesamten Schar liegen.</li>
+              <li><strong>Gemeinsame Punkte (Fixpunkte):</strong> Punkte ${m("P(x<sub>0</sub> | y<sub>0</sub>)")}, durch die sämtliche Graphen der Schar unabhängig vom Wert ${m("a")} verlaufen.</li>
             </ul>
+            ${merksatz("Pinch-Tipp", "Ziehe den Punkt Hₐ direkt entlang der gestrichelten Ortskurve — der Parameter a passt sich automatisch live an!")}
           `
         },
         {
-          title: "Abitur-Rechenschema (eA-Pflicht)",
+          title: "Die 4 Standard-Aufgabentypen bei Scharen",
+          html: `
+            <table class="explain-table">
+              <thead><tr><th>Aufgabentyp</th><th>Mathematischer Ansatz</th></tr></thead>
+              <tbody>
+                <tr><td><strong>1. Extrem-/Wendepunkt in Abh. von ${m("a")}</strong></td><td>${m("f<sub>a</sub>′(x) = 0")} nach ${m("x")} lösen (${m("a")} wie feste Zahl behandeln!), ${m("f<sub>a</sub>″")} mit Fallunterscheidung prüfen</td></tr>
+                <tr><td><strong>2. Ortskurve bestimmen</strong></td><td>${m("x = x(a)")} nach ${m("a")} umstellen → in ${m("y = y(a)")} einsetzen ⇒ ${m("y<sub>Ort</sub>(x)")}</td></tr>
+                <tr><td><strong>3. Gemeinsame Punkte (Fixpunkte)</strong></td><td>${m("f<sub>a</sub>(x) = f<sub>b</sub>(x)")} mit ${m("a ≠ b")} lösen (Faktor ${m("(a − b)")} ausklammern &amp; teilen!)</td></tr>
+                <tr><td><strong>4. Schar-Graph zu gegebener Eigenschaft</strong></td><td>z.B. „Wann hat ${m("f<sub>a</sub>")} bei ${m("x=2")} Steigung ${m("0")}?“ ⇒ ${m("f<sub>a</sub>′(2) = 0")} nach ${m("a")} lösen</td></tr>
+              </tbody>
+            </table>
+            ${block(
+              `<span>H<sub>a</sub>(x(a) | y(a)) &nbsp;⇒&nbsp; a = a(x) &nbsp;⇒&nbsp; y<sub>Ort</sub>(x) = y(a(x))</span>`
+            )}
+          `
+        },
+        {
+          title: "Durchgerechnetes Beispiel: fₐ(x) = x · e⁻ᵃˣ (a > 0)",
+          html: `
+            ${example(
+              "Abitur-Klassiker: fₐ(x) = x · e⁻ᵃˣ  (a > 0)",
+              `
+                <p><strong>1. Ableitungen nach ${m("x")} (${m("a")} bleibt konstant!):</strong></p>
+                ${block(
+                  `<span>f<sub>a</sub>′(x) = (1 − ax) · e<sup>−ax</sup> &nbsp;&nbsp;|&nbsp;&nbsp; f<sub>a</sub>″(x) = (a<sup>2</sup>x − 2a) · e<sup>−ax</sup></span>`
+                )}
+                <p><strong>2. Hochpunkt ${m("H<sub>a</sub>")}:</strong></p>
+                ${block(
+                  `<span>1 − ax = 0 ⇒ x<sub>H</sub> = ${frac("1", "a")}; &nbsp; f<sub>a</sub>″(${frac("1", "a")}) = −a · e<sup>−1</sup> &lt; 0 (da a &gt; 0) ⇒ HP!</span>`,
+                  `<span>y<sub>H</sub> = f<sub>a</sub>(${frac("1", "a")}) = ${frac("1", "a·e")} &nbsp;⇒&nbsp; <strong>H<sub>a</sub>(${frac("1", "a")} | ${frac("1", "a·e")})</strong></span>`
+                )}
+                <p><strong>3. Ortskurve aller Hochpunkte:</strong></p>
+                ${block(
+                  `<span>Aus x = ${frac("1", "a")} folgt a = ${frac("1", "x")} &nbsp;(mit x &gt; 0, da a &gt; 0)</span>`,
+                  `<span>Einsetzen in y: &nbsp; y<sub>Ort</sub>(x) = ${frac("1", frac("1", "x") + " · e")} = <strong>${frac("1", "e")} · x</strong> &nbsp;(Ursprungsgerade!)</span>`
+                )}
+                <p><strong>4. Gemeinsamer Punkt:</strong> ${m("x · e<sup>−ax</sup> = x · e<sup>−bx</sup> ⇒ x = 0 ⇒ P(0 | 0)")}.</p>
+              `
+            )}
+          `
+        },
+        {
+          title: "Abitur-Rechenschema & Fallunterscheidung",
           html: `
             <ol class="explain-list">
-              <li><strong>Parameter wie eine feste Zahl behandeln:</strong> Beim Ableiten nach x bleibt a konstant! (z.B. (a·x<sup>2</sup>)′ = 2a·x).</li>
-              <li><strong>Fallunterscheidung prüfen:</strong> Ändert das Vorzeichen von a (a &gt; 0, a = 0, a &lt; 0) die Art der Extrema oder die Anzahl der Nullstellen?</li>
-              <li><strong>Ortskurve herleiten:</strong> x-Koordinate des Extrem-/Wendepunkts nach a umstellen und in die y-Koordinate einsetzen.</li>
-              <li><strong>Definitionsbereich der Ortskurve:</strong> Aus den Einschränkungen für a (z.B. a &gt; 0) folgt der gültige x-Bereich der Ortskurve (z.B. x &gt; 0)!</li>
+              <li><strong>Vorzeichen von ${m("a")} beachten:</strong> Prüfe bei jedem Wurzelziehen (z.B. ${m("x<sup>2</sup> = a")}) und jeder Ungleichung (${m("f<sub>a</sub>″ &lt; 0")}), ob eine <strong>Fallunterscheidung</strong> (${m("a &gt; 0, a = 0, a &lt; 0")}) nötig ist!</li>
+              <li><strong>Ortskurve mit Definitionsbereich:</strong> Notiere immer, welche ${m("x")}-Werte überhaupt angenommen werden (z.B. ${m("a &gt; 0 ⇒ x = 1/a &gt; 0")}).</li>
+              <li><strong>Probe für gemeinsame Punkte:</strong> Setze das gefundene ${m("x<sub>0</sub>")} in ${m("f<sub>a</sub>(x<sub>0</sub>)")} ein — der Parameter ${m("a")} muss sich vollständig wegkürzen!</li>
             </ol>
           `
         },
         {
           title: "Typische Fehler & Prüfungs-Tipps",
           html: `
-            <div class="explain-warn-box">
-              <strong>Parameter-Falle beim Ableiten:</strong> Leite niemals nach a ab, wenn f<sub>a</sub>′(x) gesucht ist! Ein reiner Parameterterm wie +a<sup>2</sup> fällt beim Ableiten nach x komplett weg.
-            </div>
+            ${warn(
+              "Niemals nach dem Parameter a ableiten!",
+              `Gesucht ist fast immer ${m("f<sub>a</sub>′(x)")} — also die Ableitung nach <strong>x</strong>! Reine Parameter-Summanden wie ${m("+a<sup>2</sup>")} fallen beim Ableiten weg (${m("0")}), und bei ${m("(a·x<sup>3</sup>)′ = 3a·x<sup>2</sup>")} bleibt ${m("a")} einfach als Faktor stehen.`
+            )}
             <ul class="explain-list">
-              <li><strong>Probe für Fixpunkte:</strong> Prüfe immer, ob im Ergebnis von f<sub>a</sub>(x<sub>0</sub>) der Parameter a tatsächlich herausfällt.</li>
-              <li><strong>Geometrische Deutung:</strong> Schalte zwischen kubischer Schar x<sup>3</sup> − ax (Verzweigung bei a = 0!) und e-Schar x·e<sup>−ax</sup> um, um den Unterschied zwischen gekrümmter und gerader Ortskurve zu sehen.</li>
+              <li><strong>Achtung Division durch ${m("a")}:</strong> Nur erlaubt, wenn ${m("a ≠ 0")} vorausgesetzt oder der Fall ${m("a = 0")} separat untersucht wurde (vgl. kubische Schar ${m("x<sup>3</sup> − ax")}!).</li>
+              <li><strong>Schnittwinkel im gemeinsamen Punkt:</strong> Die Steigung in ${m("(0 | 0)")} hängt oft von ${m("a")} ab — zwei Graphen schneiden sich orthogonal, wenn ${m("f<sub>a</sub>′(0) · f<sub>b</sub>′(0) = −1")} gilt.</li>
             </ul>
           `
         }
@@ -259,53 +438,93 @@
       ]
     },
 
-    // ------------------------------------------------------------------------
+    // ========================================================================
     // 3.1 Riemann-Summen & Hauptsatz (HDI) (Q-Phase eA / LK)
-    // ------------------------------------------------------------------------
+    // ========================================================================
     "integral-hdi": {
       title: "Ober-/Untersumme & Hauptsatz (HDI)",
       phase: "Q-Phase (eA / LK) · Integralrechnung",
       sections: [
         {
-          title: "Anschauliche Idee & Bestandsrekonstruktion",
+          title: "Grundvorstellungen: Bestand rekonstruieren & Fläche messen",
           html: `
-            <p>Die Integralrechnung löst zwei eng verwandte Probleme: die <strong>Flächenberechnung</strong> unter gekrümmten Graphen und die <strong>Rekonstruktion eines Bestands</strong> aus einer gegebenen Änderungsrate f(x).</p>
-            <p>Man zerlegt das Intervall [a; b] in <strong>n</strong> gleich breite Teilintervalle Δx = (b − a)/n und nähert die Fläche durch Rechtecke an: <strong>Untersumme U<sub>n</sub></strong> (kleinster Wert je Streifen) und <strong>Obersumme O<sub>n</sub></strong> (größter Wert).</p>
-            <p>Erhöhe <strong>n</strong> per Pinch-Regler: U<sub>n</sub> und O<sub>n</sub> rücken immer enger zusammen und schließen den exakten Integralwert ein!</p>
+            <p>Die Integralrechnung dreht das Ableiten um: Kennt man die <strong>Änderungsrate ${m("f(x)")}</strong> (z.B. Geschwindigkeit oder Zuflussrate in L/min), liefert das Integral die <strong>Gesamtänderung des Bestands</strong> im Intervall ${m("[a; b]")}.</p>
+            <p>Geometrisch zerlegt man ${m("[a; b]")} in ${m("n")} gleich breite Streifen der Breite ${m("Δx = " + frac("b − a", "n"))}:</p>
+            <ul class="explain-list">
+              <li><strong>Untersumme ${m("U<sub>n</sub>")}:</strong> Jeder Streifen nutzt den <em>kleinsten</em> Funktionswert in seinem Teilintervall (liegt bei ${m("f ≥ 0")} komplett unter der Kurve).</li>
+              <li><strong>Obersumme ${m("O<sub>n</sub>")}:</strong> Jeder Streifen nutzt den <em>größten</em> Funktionswert (überdeckt die Kurve von oben).</li>
+            </ul>
+            ${merksatz("Einschließungsprinzip", `Stets gilt ${m("U<sub>n</sub> ≤ " + intOp("a", "b") + " f(x) dx ≤ O<sub>n</sub>")}. Für stetige Funktionen streben beide Summen für ${m("n → ∞")} gegen denselben exakten Grenzwert!`)}
           `
         },
         {
-          title: "Riemann-Grenzwert & Hauptsatz (HDI)",
+          title: "Hauptsatz (HDI), Rechenregeln & Stammfunktions-Tabelle",
           html: `
-            <div class="math-block">
-              <span>${intOp("a", "b")} f(x) dx = ${lim("n → ∞")} U<sub>n</sub> = ${lim("n → ∞")} O<sub>n</sub> = F(b) − F(a)</span>
-            </div>
+            ${block(
+              `<span>${intOp("a", "b")} f(x) dx = ${lim("n → ∞")} U<sub>n</sub> = ${lim("n → ∞")} O<sub>n</sub> = ${evalBar("F(x)", "a", "b")} = F(b) − F(a)</span>`,
+              `<span>I<sub>a</sub>(x) = ${intOp("a", "x")} f(t) dt &nbsp;⇒&nbsp; <strong>I<sub>a</sub>′(x) = f(x)</strong> &nbsp;und&nbsp; I<sub>a</sub>(a) = 0</span>`
+            )}
+            <div class="explain-subhead">Wichtige Stammfunktionen (auf einen Blick)</div>
+            <table class="explain-table">
+              <thead><tr><th>Funktion ${m("f(x)")}</th><th>Stammfunktion ${m("F(x)")}</th><th>Hinweis</th></tr></thead>
+              <tbody>
+                <tr><td>${m("x<sup>n</sup>")}</td><td>${m(frac("1", "n + 1") + " · x<sup>n+1</sup>")}</td><td>für ${m("n ≠ −1")}</td></tr>
+                <tr><td>${m(frac("1", "x"))}</td><td>${m("ln|x|")}</td><td>für ${m("x ≠ 0")}</td></tr>
+                <tr><td>${m("e<sup>x</sup>")} / ${m("e<sup>kx+c</sup>")}</td><td>${m("e<sup>x</sup>")} / ${m(frac("1", "k") + " · e<sup>kx+c</sup>")}</td><td>lin. Substitution</td></tr>
+                <tr><td>${m("sin(x)")} / ${m("cos(x)")}</td><td>${m("−cos(x)")} / ${m("sin(x)")}</td><td>Vorzeichen beachten!</td></tr>
+                <tr><td>${m("g(m·x + c)")}</td><td>${m(frac("1", "m") + " · G(m·x + c)")}</td><td>lineare Substitution</td></tr>
+                <tr><td>${m(frac("g′(x)", "g(x)"))}</td><td>${m("ln|g(x)|")}</td><td>logarithmische Integration</td></tr>
+              </tbody>
+            </table>
+            <div class="explain-subhead">Integral-Rechenregeln</div>
             <ul class="explain-list">
-              <li><strong>Integralfunktion:</strong> I<sub>a</sub>(x) = ${intOp("a", "x")} f(t) dt ordnet jeder oberen Grenze x den orientierten Flächeninhalt ab a zu.</li>
-              <li><strong>Hauptsatz (Teil 1):</strong> Die Ableitung der Integralfunktion ist wieder der Integrand: <strong>I<sub>a</sub>′(x) = f(x)</strong>! (Differenzieren und Integrieren sind Umkehroperationen.)</li>
-              <li><strong>Stammfunktion F(x) + C:</strong> Jede Funktion F mit F′(x) = f(x) unterscheidet sich von I<sub>a</sub>(x) nur durch eine additive Konstante C — verschiebe C per Pinch!</li>
+              <li><strong>Linearität:</strong> ${m(intOp("a", "b") + " (c·f + g) dx = c·" + intOp("a", "b") + " f dx + " + intOp("a", "b") + " g dx")}.</li>
+              <li><strong>Intervalladditivität:</strong> ${m(intOp("a", "c") + " f dx + " + intOp("c", "b") + " f dx = " + intOp("a", "b") + " f dx")}.</li>
+              <li><strong>Grenzen tauschen:</strong> ${m(intOp("b", "a") + " f dx = −" + intOp("a", "b") + " f dx")}.</li>
             </ul>
           `
         },
         {
-          title: "Abitur-Rechenschema (Integral vs. Fläche)",
+          title: "Durchgerechnetes Beispiel: Integral vs. Fläche",
+          html: `
+            ${example(
+              "Beispiel: f(x) = x² − 1 auf [0; 2]",
+              `
+                <p><strong>1. Stammfunktion:</strong> ${m("F(x) = " + frac("1", "3") + "x<sup>3</sup> − x")} &nbsp;(Probe: ${m("F′(x) = x<sup>2</sup> − 1 ✓")}).</p>
+                <p><strong>2. Orientiertes Integral (Netto-Bilanz):</strong></p>
+                ${block(
+                  `<span>${intOp("0", "2")} (x<sup>2</sup> − 1) dx = ${evalBar(frac("1", "3") + "x<sup>3</sup> − x", "0", "2")} = (${frac("8", "3")} − 2) − 0 = <strong>${frac("2", "3")}</strong></span>`
+                )}
+                <p><strong>3. Geometrischer Flächeninhalt (Nullstelle bei ${m("x<sub>0</sub> = 1")} trennen!):</strong></p>
+                ${block(
+                  `<span>A<sub>1</sub> = |${intOp("0", "1")} (x<sup>2</sup> − 1) dx| = |${frac("1", "3")} − 1| = ${frac("2", "3")}</span>`,
+                  `<span>A<sub>2</sub> = |${intOp("1", "2")} (x<sup>2</sup> − 1) dx| = |(${frac("8", "3")} − 2) − (−${frac("2", "3")})| = ${frac("4", "3")}</span>`,
+                  `<span>Gesamtfläche: &nbsp; A = ${frac("2", "3")} + ${frac("4", "3")} = <strong>2 FE</strong> &nbsp;(≠ ${frac("2", "3")}!)</span>`
+                )}
+              `
+            )}
+          `
+        },
+        {
+          title: "Abitur-Rechenschema: Integral, Fläche & Bestand",
           html: `
             <ol class="explain-list">
-              <li><strong>Stammfunktion F(x) finden:</strong> Potenzregel rückwärts: x<sup>n</sup> → ${frac("1", "n+1")} x<sup>n+1</sup>; lineare Substitution: f(mx+b) → ${frac("1", "m")} F(mx+b).</li>
-              <li><strong>Bestimmtes Integral (orientiert):</strong> [F(x)]<sub>a</sub><sup>b</sup> = F(b) − F(a) direkt auswerten (z.B. Netto-Bestandsänderung!).</li>
-              <li><strong>Flächeninhalt (geometrisch):</strong> Zuerst <strong>Nullstellen</strong> von f in [a; b] bestimmen, dann abschnittsweise integrieren und Beträge addieren: A = |∫<sub>a</sub><sup>x₁</sup>| + |∫<sub>x₁</sub><sup>b</sup>|.</li>
+              <li><strong>Fragestellung klären:</strong> Ist nach der <em>Nettoänderung / dem Integral</em> gefragt (direkt integrieren) oder nach dem <em>Flächeninhalt / der Gesamtstrecke</em> (Nullstellen trennen &amp; Beträge addieren)?</li>
+              <li><strong>Bestand zum Zeitpunkt ${m("t")}:</strong> Anfangsbestand ${m("B(a)")} nicht vergessen: ${m("B(b) = B(a) + " + intOp("a", "b") + " f(t) dt")}!</li>
+              <li><strong>Stammfunktion prüfen:</strong> Immer im Kopf ${m("F′(x)")} ableiten — dauert 5 Sekunden und verhindert Folgefehler.</li>
             </ol>
           `
         },
         {
           title: "Typische Fehler & Prüfungs-Tipps",
           html: `
-            <div class="explain-warn-box">
-              <strong>Integral ≠ Flächeninhalt!</strong> Flächen unterhalb der x-Achse (rot) zählen im Integral <strong>negativ</strong>. Wähle f(x) = sin(x) und setze a = −π, b = +π: Das Integral ist 0, die eingeschlossene Fläche aber 4!
-            </div>
+            ${warn(
+              "Stammfunktion vs. Integralfunktion!",
+              `Jede Integralfunktion ${m("I<sub>a</sub>(x) = " + intOp("a", "x") + " f(t) dt")} hat <strong>zwingend mindestens eine Nullstelle</strong> (nämlich bei ${m("x = a")}: ${m("I<sub>a</sub>(a) = 0")}). Eine allgemeine Stammfunktion wie ${m("F(x) = x<sup>2</sup> + 5")} hat gar keine Nullstelle und ist daher <em>keine</em> Integralfunktion!`
+            )}
             <ul class="explain-list">
-              <li><strong>Integralfunktion hat immer Nullstelle bei a:</strong> I<sub>a</sub>(a) = 0 gilt stets — damit lassen sich Stammfunktionen und Integralfunktionen im Abitur schnell unterscheiden!</li>
-              <li><strong>Kontrolle durch Ableiten:</strong> Immer kurz F′(x) bilden, um die Stammfunktion zu überprüfen.</li>
+              <li><strong>Vorzeichen für ${m("x &lt; a")}:</strong> Läuft man von ${m("a")} nach <em>links</em>, dreht sich das Vorzeichen von ${m("I<sub>a</sub>(x)")} um!</li>
+              <li><strong>Symmetrie spart Rechenzeit:</strong> Bei punktsymmetrischem ${m("f")} gilt ${m(intOp("−a", "a") + " f(x) dx = 0")}; bei achsensymmetrischem ${m("f")} gilt ${m(intOp("−a", "a") + " f(x) dx = 2 · " + intOp("0", "a") + " f(x) dx")}.</li>
             </ul>
           `
         }
@@ -316,292 +535,457 @@
       ]
     },
 
-    // ------------------------------------------------------------------------
+    // ========================================================================
     // 3.2 Flächen zwischen Graphen & Uneigentliche Integrale (eA)
-    // ------------------------------------------------------------------------
+    // ========================================================================
     "integral-apps": {
-      title: "Flächen & Uneigentliche Integrale",
+      title: "Flächen, Mittelwert & Uneigentliche Integrale",
       phase: "Q-Phase (eA / LK) · Niedersachsen",
       sections: [
         {
-          title: "Anschauliche Idee der beiden Anwendungen",
+          title: "Grundidee: Differenzfunktion, Mittelwert & Unendliche Flächen",
           html: `
-            <p><strong>1. Fläche zwischen zwei Graphen:</strong> Die Höhe jedes Streifens ist die Differenz |f(x) − g(x)|. Ob die Fläche ober- oder unterhalb der x-Achse liegt, spielt dabei keine Rolle — nur <strong>Schnittstellen</strong> müssen getrennt werden.</p>
-            <p><strong>2. Uneigentliche Integrale (eA):</strong> Kann eine <em>unendlich lange</em> (oder an einer Polstelle unendlich hohe) Fläche trotzdem einen <strong>endlichen Flächeninhalt</strong> besitzen? Ziehe z → ∞ (bzw. ε → 0) per Pinch!</p>
+            <p><strong>1. Fläche zwischen zwei Graphen ${m("f")} und ${m("g")}:</strong> Die vertikale Höhe jedes schmalen Streifens beträgt ${m("|f(x) − g(x)|")}. Verschiebt man beide Kurven gemeinsam nach oben oder unten, ändert sich ihr Abstand nicht — daher spielt die Lage zur x-Achse keine Rolle, <strong>nur Schnittstellen von ${m("f")} und ${m("g")}</strong> müssen getrennt werden!</p>
+            <p><strong>2. Integraler Mittelwert:</strong> Welche konstante Höhe ${m("m̄")} hat ein Rechteck über ${m("[a; b]")}, das genau denselben orientierten Flächeninhalt einschließt wie ${m("f")}?</p>
+            <p><strong>3. Uneigentliche Integrale (eA):</strong> Streckt sich eine Fläche ins Unendliche (${m("z → ∞")}) oder schießt an einer Polstelle nach oben (${m("ε → 0⁺")}), entscheidet der Grenzwert von ${m("A(z)")}, ob die Fläche trotzdem <strong>endlich (konvergent)</strong> bleibt!</p>
           `
         },
         {
-          title: "Formeln & Konvergenzkriterium (eA)",
+          title: "Formelsammlung & Konvergenz-Tabelle (eA)",
           html: `
-            <div class="math-block">
-              <span>A = ${intOp("a", "b")} |f(x) − g(x)| dx</span>
-            </div>
-            <div class="math-block">
-              <span>${intOp("1", "∞")} ${frac("1", "x<sup>p</sup>")} dx = ${lim("z → ∞")} ${intOp("1", "z")} x<sup>−p</sup> dx = ${frac("1", "p − 1")} &nbsp;(konvergent genau für <strong>p &gt; 1</strong>!)</span>
-            </div>
-            <ul class="explain-list">
-              <li><strong>Typ 1 (unbeschränktes Intervall):</strong> Obere Grenze durch Parameter z ersetzen, integrieren, dann lim<sub>z → ∞</sub> untersuchen (z.B. ∫<sub>0</sub><sup>∞</sup> e<sup>−kx</sup> dx = 1/k).</li>
-              <li><strong>Typ 2 (Polstelle bei x = 0):</strong> ∫<sub>0</sub><sup>1</sup> 1/√x dx = lim<sub>ε → 0⁺</sub> [2√x]<sub>ε</sub><sup>1</sup> = 2 (konvergiert!). Dagegen divergiert ∫<sub>0</sub><sup>1</sup> 1/x dx!</li>
-            </ul>
+            ${block(
+              `<span>A = ${intOp("a", "b")} |f(x) − g(x)| dx &nbsp;&nbsp;|&nbsp;&nbsp; ȳ = ${frac("1", "b − a")} · ${intOp("a", "b")} f(x) dx</span>`,
+              `<span>${intOp("1", "∞")} ${frac("1", "x<sup>p</sup>")} dx = ${lim("z → ∞")} ${intOp("1", "z")} x<sup>−p</sup> dx = ${frac("1", "p − 1")} &nbsp;(für p &gt; 1)</span>`
+            )}
+            <table class="explain-table">
+              <thead><tr><th>Uneigentliches Integral</th><th>Parameter</th><th>Verhalten &amp; Wert</th></tr></thead>
+              <tbody>
+                <tr><td>${m(intOp("1", "∞") + " " + frac("1", "x<sup>p</sup>") + " dx")}</td><td>${m("p &gt; 1")}</td><td><strong>konvergent</strong> → ${m(frac("1", "p − 1"))}</td></tr>
+                <tr><td>${m(intOp("1", "∞") + " " + frac("1", "x") + " dx")}</td><td>${m("p = 1")}</td><td><strong>divergent</strong> (${m("ln(z) → +∞")})</td></tr>
+                <tr><td>${m(intOp("1", "∞") + " " + frac("1", "x<sup>p</sup>") + " dx")}</td><td>${m("p &lt; 1")}</td><td><strong>divergent</strong> (${m("z<sup>1−p</sup> → +∞")})</td></tr>
+                <tr><td>${m(intOp("0", "1") + " " + frac("1", "x<sup>p</sup>") + " dx")}</td><td>${m("p &lt; 1")}</td><td><strong>konvergent</strong> → ${m(frac("1", "1 − p"))} (z.B. ${m(frac("1", sqrtOp("x")) + " → 2")})</td></tr>
+                <tr><td>${m(intOp("0", "∞") + " e<sup>−kx</sup> dx")}</td><td>${m("k &gt; 0")}</td><td><strong>konvergent</strong> → ${m(frac("1", "k"))}</td></tr>
+              </tbody>
+            </table>
           `
         },
         {
-          title: "Abitur-Rechenschema (Uneigentliches Integral)",
+          title: "Durchgerechnete Beispiele (Graphenfläche & Konvergenz)",
           html: `
+            ${example(
+              "Beispiel A: Fläche zwischen f(x) = 2x und g(x) = x²",
+              `
+                <p><strong>1. Schnittstellen:</strong> ${m("2x = x<sup>2</sup> ⇒ x(2 − x) = 0 ⇒ x<sub>1</sub> = 0, x<sub>2</sub> = 2")}.</p>
+                <p><strong>2. Differenzfunktion integrieren:</strong></p>
+                ${block(
+                  `<span>A = |${intOp("0", "2")} (2x − x<sup>2</sup>) dx| = |${evalBar("x<sup>2</sup> − " + frac("1", "3") + "x<sup>3</sup>", "0", "2")}| = |4 − ${frac("8", "3")}| = <strong>${frac("4", "3")} FE</strong></span>`
+                )}
+              `
+            )}
+            ${example(
+              "Beispiel B: Uneigentliches Integral für 1/x² vs. 1/x",
+              `
+                ${block(
+                  `<span>A(z) = ${intOp("1", "z")} x<sup>−2</sup> dx = ${evalBar("−" + frac("1", "x"), "1", "z")} = −${frac("1", "z")} + 1 &nbsp;${lim("z → ∞")}→&nbsp; <strong>1</strong> (konvergent!)</span>`,
+                  `<span>B(z) = ${intOp("1", "z")} ${frac("1", "x")} dx = ${evalBar("ln(x)", "1", "z")} = ln(z) − 0 &nbsp;${lim("z → ∞")}→&nbsp; <strong>+∞</strong> (divergent!)</span>`
+                )}
+              `
+            )}
+          `
+        },
+        {
+          title: "Abitur-Rechenschema (Beide Typen)",
+          html: `
+            <div class="explain-subhead">Fläche zwischen ${m("f")} und ${m("g")} auf ${m("[a; b]")}</div>
             <ol class="explain-list">
-              <li><strong>Variable Grenze einführen:</strong> Niemals „∞“ direkt in F(x) einsetzen! Stattdessen A(z) = ∫<sub>a</sub><sup>z</sup> f(x) dx schreiben.</li>
-              <li><strong>Stammfunktion auswerten:</strong> A(z) = F(z) − F(a) exakt als Term in Abhängigkeit von z notieren.</li>
-              <li><strong>Grenzwert bilden:</strong> lim<sub>z → ∞</sub> A(z) (bzw. lim<sub>ε → 0⁺</sub> A(ε)) sauber begründen.</li>
-              <li><strong>Antwortsatz:</strong> Existiert ein endlicher Grenzwert, heißt das Integral <em>konvergent</em>; wächst es über alle Grenzen, heißt es <em>divergent</em>.</li>
+              <li><strong>Schnittstellen bestimmen:</strong> ${m("f(x) = g(x)")} lösen und nur jene Lösungen behalten, die <em>innerhalb</em> von ${m("(a; b)")} liegen.</li>
+              <li><strong>Abschnittsweise integrieren:</strong> Für jedes Teilintervall ${m("|" + intOp("x<sub>i</sub>", "x<sub>i+1</sub>") + " (f(x) − g(x)) dx|")} berechnen und addieren.</li>
+            </ol>
+            <div class="explain-subhead">Uneigentliches Integral (Typ 1 &amp; Typ 2)</div>
+            <ol class="explain-list">
+              <li><strong>Variable Grenze einführen:</strong> ${m("A(z) = " + intOp("a", "z") + " f(x) dx")} bzw. ${m("A(ε) = " + intOp("ε", "b") + " f(x) dx")}.</li>
+              <li><strong>Exakt auswerten:</strong> ${m("A(z) = F(z) − F(a)")} als Term in ${m("z")} (bzw. ${m("ε")}) notieren.</li>
+              <li><strong>Grenzwert bilden &amp; benennen:</strong> Endlich ⇒ <em>konvergent</em>; unbeschränkt ⇒ <em>divergent</em>.</li>
             </ol>
           `
         },
         {
           title: "Typische Fehler & Prüfungs-Tipps",
           html: `
-            <div class="explain-warn-box">
-              <strong>Vergleich 1/x vs. 1/x<sup>2</sup>:</strong> Beide Funktionen fallen gegen 0 für x → ∞! Trotzdem divergiert ∫<sub>1</sub><sup>∞</sup> 1/x dx = lim ln(z) = ∞, während ∫<sub>1</sub><sup>∞</sup> 1/x<sup>2</sup> dx = 1 endlich bleibt. Teste den Regler <strong>p</strong> rund um p = 1!
-            </div>
+            ${warn(
+              "Niemals „∞“ direkt einsetzen!",
+              `Ausdrücke wie „${m("F(∞) − F(1)")}“ sind formal falsch und kosten im Abitur Punkte. Immer sauber über eine Ersatzvariable ${m("z")} (oder ${m("t, u")}) integrieren und dann explizit ${m(lim("z → ∞") + " A(z)")} schreiben!`
+            )}
             <ul class="explain-list">
-              <li><strong>Zwischen zwei Graphen:</strong> Schneiden sich f und g innerhalb von [a; b], führt Integrieren ohne Betragstriche zur falschen gegenseitigen Aufhebung!</li>
+              <li><strong>Nullstellen von ${m("f")} sind egal — Schnittstellen zählen!</strong> Beim Integral zwischen ${m("f")} und ${m("g")} nur an den Stellen aufteilen, an denen ${m("f(x) = g(x)")} gilt.</li>
+              <li><strong>Gegenläufiges Verhalten an ${m("0")} und ${m("∞")}:</strong> Bei ${m("x → ∞")} braucht ${m("1/x<sup>p</sup>")} ein <strong>großes</strong> ${m("p &gt; 1")} (fällt schnell genug ab); an der Polstelle ${m("x → 0⁺")} ein <strong>kleines</strong> ${m("p &lt; 1")} (wächst langsam genug)! Bei ${m("p = 1")} divergieren <em>beide</em>!</li>
             </ul>
           `
         }
       ],
       related: [
-        { id: "integral-hdi", label: "← Zurück: Riemann & Hauptsatz (HDI)" },
-        { id: "rotation3d", label: "Weiter: 3D-Rotationskörper (eA) →" }
+        { id: "integral-hdi", label: "← Zurück: Riemann-Summen & HDI" },
+        { id: "rotation3d", label: "Weiter: 3D-Rotationskörper & Gabriels Horn →" }
       ]
     },
 
-    // ------------------------------------------------------------------------
-    // 4.1 3D-Rotationskörper (Q-Phase eA / LK)
-    // ------------------------------------------------------------------------
+    // ========================================================================
+    // 4.1 3D-Rotationskörper um die x-Achse (Q-Phase eA / LK)
+    // ========================================================================
     "rotation3d": {
-      title: "Rotationskörper um die x-Achse",
-      phase: "Q-Phase (eA / LK) · Volumenintegral",
+      title: "3D-Rotationskörper um die x-Achse",
+      phase: "Q-Phase (eA / LK) · Niedersachsen",
       sections: [
         {
-          title: "Anschauliche Idee & Zylinderscheiben",
+          title: "Grundidee: Zylinderscheiben-Zerlegung im Raum",
           html: `
-            <p>Lässt man das Flächenstück unter dem Graphen von f über [a; b] um <strong>360° um die x-Achse</strong> rotieren, entsteht ein dreidimensionaler <strong>Rotationskörper</strong> (z.B. Kegel, Paraboloid, Kugel, Vase).</p>
-            <p>Drehe den Körper per <strong>1× Pinch</strong> im Raum und schalte die <strong>Zylinderscheiben</strong> ein: Jeder schmale Streifen der Breite Δx erzeugt eine dünne kreisförmige Scheibe mit dem Radius <strong>r = f(x<sub>i</sub>)</strong> und dem Volumen ΔV<sub>i</sub> = π · (f(x<sub>i</sub>))<sup>2</sup> · Δx.</p>
-            <p>Im Grenzwert n → ∞ entsteht aus der Summe dieser Scheiben das exakte <strong>Rotationsvolumen</strong>!</p>
+            <p>Dreht man die Fläche zwischen dem Graphen von ${m("f")} und der x-Achse im Intervall ${m("[a; b]")} um 360° um die x-Achse, entsteht ein drehsymmetrischer <strong>Rotationskörper</strong> (z.B. Vase, Kegel, Kugel oder Paraboloid).</p>
+            <p>Um sein Volumen zu berechnen, zerschneidet man den Körper senkrecht zur x-Achse in ${m("n")} dünne <strong>Zylinderscheiben</strong> der Dicke ${m("Δx")}. Jede Scheibe an der Stelle ${m("x<sub>i</sub>")} besitzt den Radius ${m("r = f(x<sub>i</sub>)")} und damit das Scheibenvolumen:</p>
+            ${block(
+              `<span>ΔV<sub>i</sub> = π · r<sup>2</sup> · Δx = π · (f(x<sub>i</sub>))<sup>2</sup> · Δx</span>`,
+              `<span>V = ${lim("n → ∞")} ${sumOp("i = 1", "n")} π · (f(x<sub>i</sub>))<sup>2</sup> · Δx = <strong>π · ${intOp("a", "b")} (f(x))<sup>2</sup> dx</strong></span>`
+            )}
+            ${merksatz("Pinch-Tipp", "Ziehe den Schieberegler φ von 0° auf 360° und erhöhe n — man sieht unmittelbar, wie die Zylinderscheiben die glatte 3D-Oberfläche formen!")}
           `
         },
         {
-          title: "Volumenformel & klassische Herleitungen",
+          title: "Formelsammlung: Vollkörper, Hohlkörper & Klassiker",
           html: `
-            <div class="math-block">
-              <span>V = π · ${intOp("a", "b")} (f(x))<sup>2</sup> dx</span>
-            </div>
-            <ul class="explain-list">
-              <li><strong>Kegel:</strong> f(x) = ${frac("r", "h")}·x auf [0; h] ⇒ V = π·${frac("r²", "h²")}·[${frac("1", "3")}x<sup>3</sup>]<sub>0</sub><sup>h</sup> = <strong>${frac("1", "3")} π r<sup>2</sup> h</strong>.</li>
-              <li><strong>Kugel:</strong> f(x) = √(R<sup>2</sup> − x<sup>2</sup>) auf [−R; R] ⇒ V = π·[R<sup>2</sup>x − ${frac("1", "3")}x<sup>3</sup>]<sub>−R</sub><sup>R</sup> = <strong>${frac("4", "3")} π R<sup>3</sup></strong>.</li>
-              <li><strong>Gabriels Horn (eA-Highlight!):</strong> f(x) = 1/x auf [1; ∞) hat <em>unendliche</em> Querschnittsfläche, aber <strong>endliches Volumen V = π</strong>!</li>
-            </ul>
+            ${block(
+              `<span><strong>Vollkörper:</strong> &nbsp; V = π · ${intOp("a", "b")} (f(x))<sup>2</sup> dx</span>`,
+              `<span><strong>Hohlkörper (f ≥ g ≥ 0):</strong> &nbsp; V = π · ${intOp("a", "b")} [ (f(x))<sup>2</sup> − (g(x))<sup>2</sup> ] dx</span>`
+            )}
+            <table class="explain-table">
+              <thead><tr><th>Körper</th><th>Profilfunktion ${m("f(x)")}</th><th>Intervall</th><th>Exaktes Volumen</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Kegel</strong></td><td>${m(frac("R", "h") + " · x")}</td><td>${m("[0; h]")}</td><td>${m(frac("1", "3") + " π R<sup>2</sup> h")}</td></tr>
+                <tr><td><strong>Kugel</strong></td><td>${m(sqrtOp("R<sup>2</sup> − x<sup>2</sup>"))}</td><td>${m("[−R; R]")}</td><td>${m(frac("4", "3") + " π R<sup>3</sup>")}</td></tr>
+                <tr><td><strong>Paraboloid</strong></td><td>${m(sqrtOp("x"))}</td><td>${m("[0; b]")}</td><td>${m(frac("1", "2") + " π b<sup>2</sup>")}</td></tr>
+                <tr><td><strong>Gabriels Horn</strong></td><td>${m(frac("1", "x"))}</td><td>${m("[1; ∞)")}</td><td>${m("V = π")} (endlich!)</td></tr>
+              </tbody>
+            </table>
           `
         },
         {
-          title: "Abitur-Rechenschema (eA)",
+          title: "Durchgerechnete Beispiele (Kegel & Gabriels Horn)",
+          html: `
+            ${example(
+              "Beispiel A: Herleitung der Kegelformel",
+              `
+                <p>Die Ursprungsgerade ${m("f(x) = " + frac("R", "h") + " · x")} rotiert auf ${m("[0; h]")} um die x-Achse:</p>
+                ${block(
+                  `<span>V = π · ${intOp("0", "h")} (${frac("R", "h")} x)<sup>2</sup> dx = π · ${frac("R<sup>2</sup>", "h<sup>2</sup>")} · ${evalBar(frac("1", "3") + "x<sup>3</sup>", "0", "h")}</span>`,
+                  `<span>= π · ${frac("R<sup>2</sup>", "h<sup>2</sup>")} · ${frac("h<sup>3</sup>", "3")} = <strong>${frac("1", "3")} π R<sup>2</sup> h</strong> ✓</span>`
+                )}
+              `
+            )}
+            ${example(
+              "Beispiel B: Gabriels Horn — endliches Volumen, unendliche Farbe!",
+              `
+                <p>Für ${m("f(x) = " + frac("1", "x"))} auf ${m("[1; b]")} gilt:</p>
+                ${block(
+                  `<span>V(b) = π · ${intOp("1", "b")} ${frac("1", "x<sup>2</sup>")} dx = π · ${evalBar("−" + frac("1", "x"), "1", "b")} = π · (1 − ${frac("1", "b")}) &nbsp;${lim("b → ∞")}→&nbsp; <strong>π ≈ 3,14 VE</strong></span>`
+                )}
+                <p>Obwohl der Querschnitt ${m(intOp("1", "∞") + " " + frac("1", "x") + " dx = ∞")} und auch die Mantelfläche <strong>unendlich groß</strong> sind, fasst die unendlich lange Trompete nur genau ${m("π")} Liter Farbe!</p>
+              `
+            )}
+          `
+        },
+        {
+          title: "Abitur-Rechenschema (Schritt für Schritt)",
           html: `
             <ol class="explain-list">
-              <li><strong>Funktion zuerst quadrieren:</strong> (f(x))<sup>2</sup> vollständig ausmultiplizieren (binomische Formel nicht vergessen!), <em>bevor</em> die Stammfunktion gebildet wird!</li>
-              <li><strong>Stammfunktion G(x) zu (f(x))<sup>2</sup> finden:</strong> G′(x) = (f(x))<sup>2</sup>.</li>
-              <li><strong>Grenzen einsetzen &amp; mit π multiplizieren:</strong> V = π · (G(b) − G(a)).</li>
-              <li><strong>Hohlkörper / Kelch mit Wandstärke:</strong> V = π · ∫<sub>a</sub><sup>b</sup> ((f<sub>außen</sub>(x))<sup>2</sup> − (f<sub>innen</sub>(x))<sup>2</sup>) dx (Differenz der Quadrate, <em>nicht</em> Quadrat der Differenz!).</li>
+              <li><strong>Integrationsgrenzen ${m("a, b")} klären:</strong> Oft durch Nullstellen oder vorgegebene Länge/Höhe im Sachkontext festgelegt.</li>
+              <li><strong>Erst quadrieren, dann integrieren!</strong> Berechne zuerst ${m("(f(x))<sup>2</sup>")} (bei Summen <em>binomische Formel</em> anwenden, z.B. ${m("(a + b)<sup>2</sup> = a<sup>2</sup> + 2ab + b<sup>2</sup>")}).</li>
+              <li><strong>Stammfunktion bilden &amp; Grenzen einsetzen:</strong> Faktor ${m("π")} am besten vor das Integral ziehen und erst ganz am Ende multiplizieren!</li>
+              <li><strong>Einheiten beachten:</strong> Im Sachkontext (z.B. ${m("1 LE = 1 cm")}) Ergebnis in ${m("cm<sup>3</sup> = mL")} oder Liter (${m("1 L = 1000 cm<sup>3</sup>")}) umrechnen.</li>
             </ol>
           `
         },
         {
           title: "Typische Fehler & Prüfungs-Tipps",
           html: `
-            <div class="explain-warn-box">
-              <strong>Die häufigsten 2 Abiturfehler:</strong><br>
-              1) Das <strong>Quadrat (f(x))<sup>2</sup></strong> oder der Faktor <strong>π</strong> wird vergessen.<br>
-              2) Bei Hohlkörpern wird fälschlich (f − g)<sup>2</sup> statt <strong>f<sup>2</sup> − g<sup>2</sup></strong> integriert!
-            </div>
+            ${warn(
+              "Hohlkörper-Falle: (f − g)² ≠ f² − g²!",
+              `Beim Volumen zwischen äußerer Kurve ${m("f")} und innerer Kurve ${m("g")} subtrahiert man die beiden <strong>Volumina</strong>: ${m("V = π · " + intOp("a", "b") + " (f(x)<sup>2</sup> − g(x)<sup>2</sup>) dx")} — niemals die Differenz zuerst quadrieren!`
+            )}
             <ul class="explain-list">
-              <li><strong>Vorzeichen egal:</strong> Da f(x) quadriert wird, tragen auch Bereiche mit f(x) &lt; 0 positiv zum Volumen bei — es gibt keine „negativen Volumina“.</li>
-              <li><strong>Einheiten prüfen:</strong> Sind x und f(x) in cm gegeben, erhält man V in cm<sup>3</sup> (1000 cm<sup>3</sup> = 1 Liter).</li>
+              <li><strong>Nicht „Integral quadrieren“:</strong> ${m(intOp("a", "b") + " (f(x))<sup>2</sup> dx")} ist etwas völlig anderes als ${m("(" + intOp("a", "b") + " f(x) dx)<sup>2</sup>")}!</li>
+              <li><strong>Faktor ${m("π")} vergessen:</strong> Vor allem beim Ablesen aus dem GTR-Integral-Befehl wird das abschließende „${m("· π")}“ häufig vergessen.</li>
             </ul>
           `
         }
       ],
       related: [
         { id: "integral-apps", label: "← Zurück: Uneigentliche Integrale" },
-        { id: "optimization", label: "Weiter: Extremwertprobleme (eA) →" }
+        { id: "optimization", label: "Weiter: Extremwertprobleme →" }
       ]
     },
 
-    // ------------------------------------------------------------------------
+    // ========================================================================
     // 4.2 Extremwertprobleme mit Nebenbedingungen (Q-Phase eA / LK)
-    // ------------------------------------------------------------------------
+    // ========================================================================
     "optimization": {
       title: "Extremwertprobleme mit Nebenbedingungen",
       phase: "Q-Phase (eA / LK) · Optimierung",
       sections: [
         {
-          title: "Anschauliche Idee & Split-Screen-Kopplung",
+          title: "Grundidee: Hauptbedingung, Nebenbedingung & Zielfunktion",
           html: `
-            <p>Bei einem <strong>Extremwertproblem</strong> soll eine geometrische oder wirtschaftliche Größe (Fläche, Volumen, Oberfläche, Materialverbrauch) <strong>maximal oder minimal</strong> werden — unter Einhaltung einer geometrischen <strong>Nebenbedingung</strong>.</p>
-            <p>Ziehe links per Pinch den freien Parameter (z.B. Eckpunkt u, Radius r oder Ausschnitt x) und beobachte gleichzeitig rechts die <strong>Zielfunktion Z(u)</strong>: Genau dort, wo die optimale Figur entsteht, erreicht Z(u) ein lokales Extremum mit <strong>Z′(u) = 0</strong>!</p>
+            <p>Bei einer <strong>Optimierungsaufgabe</strong> soll eine geometrische oder wirtschaftliche Größe (Fläche, Volumen, Materialverbrauch, Kosten oder Abstand) möglichst <strong>groß (Maximum)</strong> oder möglichst <strong>klein (Minimum)</strong> werden.</p>
+            <p>Meist hängt die gesuchte Größe zunächst von <em>zwei</em> Variablen ab (z.B. Breite und Höhe oder Radius ${m("r")} und Höhe ${m("h")}). Durch eine <strong>Nebenbedingung</strong> (z.B. festes Volumen ${m("V = 1 L")} oder Punkt liegt auf dem Graphen ${m("y = f(u)")}) ersetzt man eine Variable — übrig bleibt die <strong>Zielfunktion ${m("Z(u)")}</strong> mit nur noch einer Variablen!</p>
+            ${merksatz("Split-Screen-Prinzip", "Ziehe die Figur links per Pinch und beobachte rechts gleichzeitig, wie der rote Punkt auf der Zielfunktion Z(u) exakt ins Maximum/Minimum wandert, wo Z′(u) = 0 wird!")}
           `
         },
         {
-          title: "Die 3 klassischen Abitur-Modelle",
+          title: "Die 3 klassischen Abitur-Typen auf einen Blick",
           html: `
-            <ul class="explain-list">
-              <li><strong>Rechteck unter Parabel f(x) = 4 − x<sup>2</sup>:</strong><br>
-                HB: A(u, v) = 2u · v; NB: v = 4 − u<sup>2</sup> ⇒ <strong>Z(u) = 8u − 2u<sup>3</sup></strong> auf (0; 2) ⇒ Max bei u = √(4/3) ≈ 1,155.</li>
-              <li><strong>Materialsparende Dose (V = 1000 cm<sup>3</sup>):</strong><br>
-                HB: O(r, h) = 2πr<sup>2</sup> + 2πrh; NB: h = ${frac("V", "πr²")} ⇒ <strong>O(r) = 2πr<sup>2</sup> + ${frac("2V", "r")}</strong> ⇒ Min bei <strong>h = 2r</strong> (quadratischer Querschnitt!).</li>
-              <li><strong>Schachtel aus Blech (s = 24 cm):</strong><br>
-                NB: Grundfläche (s − 2x)<sup>2</sup>, Höhe x ⇒ <strong>V(x) = x·(s − 2x)<sup>2</sup></strong> auf (0; s/2) ⇒ Max bei <strong>x = s/6 = 4 cm</strong>.</li>
-            </ul>
+            <table class="explain-table">
+              <thead><tr><th>Problemtyp</th><th>Hauptbedingung</th><th>Typische Nebenbedingung</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Figur unter Graph</strong> (Rechteck / Dreieck)</td><td>${m("A(u, v) = 2u · v")} bzw. ${m("u · v")}</td><td>Eckpunkt liegt auf Graph: ${m("v = f(u)")}</td></tr>
+                <tr><td><strong>Verpackung / 3D-Körper</strong> (Dose, Schachtel)</td><td>Oberfläche ${m("O(r, h) = 2πr<sup>2</sup> + 2πrh")} minimieren</td><td>Festes Volumen: ${m("V = πr<sup>2</sup>h ⇒ h = " + frac("V", "πr<sup>2</sup>"))}</td></tr>
+                <tr><td><strong>Minimaler Abstand</strong> Punkt ${m("P")} zu Graph ${m("f")}</td><td>${m("d(u) = " + sqrtOp("(u − x<sub>P</sub>)<sup>2</sup> + (f(u) − y<sub>P</sub>)<sup>2</sup>"))}</td><td><strong>Trick:</strong> Optimiere ${m("Z(u) = d<sup>2</sup>(u)")} ohne Wurzel!</td></tr>
+              </tbody>
+            </table>
           `
         },
         {
-          title: "Abitur-Rechenschema (6-Schritte-Methode)",
+          title: "Durchgerechnetes Beispiel: Optimale 1-Liter-Konservendose",
+          html: `
+            ${example(
+              "Klassiker: Minimaler Blechverbrauch bei festem Volumen V",
+              `
+                <p><strong>1. Hauptbedingung (Oberfläche minimieren):</strong> ${m("O(r, h) = 2πr<sup>2</sup> + 2πrh")}.</p>
+                <p><strong>2. Nebenbedingung (Volumen fest):</strong> ${m("V = πr<sup>2</sup>h ⇒ h = " + frac("V", "πr<sup>2</sup>"))}.</p>
+                <p><strong>3. Zielfunktion ${m("O(r)")} (für ${m("r &gt; 0")}):</strong></p>
+                ${block(
+                  `<span>O(r) = 2πr<sup>2</sup> + 2πr · ${frac("V", "πr<sup>2</sup>")} = <strong>2πr<sup>2</sup> + ${frac("2V", "r")}</strong></span>`
+                )}
+                <p><strong>4. Ableiten &amp; Minimum finden:</strong></p>
+                ${block(
+                  `<span>O′(r) = 4πr − ${frac("2V", "r<sup>2</sup>")} = 0 &nbsp;⇒&nbsp; 4πr<sup>3</sup> = 2V &nbsp;⇒&nbsp; r<sup>3</sup> = ${frac("V", "2π")}</span>`,
+                  `<span>O″(r) = 4π + ${frac("4V", "r<sup>3</sup>")} &gt; 0 &nbsp;(für alle r &gt; 0 ⇒ <strong>globales Minimum!</strong>)</span>`
+                )}
+                <p><strong>5. Überraschendes Ergebnis für ${m("h")}:</strong></p>
+                ${block(
+                  `<span>h = ${frac("V", "πr<sup>2</sup>")} = ${frac("2πr<sup>3</sup>", "πr<sup>2</sup>")} = <strong>2r = d</strong> &nbsp;(Höhe = Durchmesser!)</span>`
+                )}
+                <p>Für ${m("V = 1000 cm<sup>3</sup>")} ergibt sich ${m("r ≈ 5,42 cm")} und ${m("h ≈ 10,84 cm")}.</p>
+              `
+            )}
+          `
+        },
+        {
+          title: "6-Schritte-Abitur-Rechenschema",
           html: `
             <ol class="explain-list">
-              <li><strong>Hauptbedingung (HB):</strong> Formel für die zu optimierende Größe aufstellen (meist mit 2 Variablen).</li>
-              <li><strong>Nebenbedingung (NB):</strong> Beziehung zwischen den Variablen aus Skizze / Text formulieren und nach einer Variable umstellen.</li>
-              <li><strong>Zielfunktion Z(x) &amp; Definitionsbereich:</strong> NB in HB einsetzen; sinnvolles Intervall I festlegen!</li>
-              <li><strong>Lokale Extrema:</strong> Z′(x) = 0 lösen und mit Z″(x) bzw. VZW überprüfen.</li>
-              <li><strong>Randwertbetrachtung!</strong> Funktionswerte an den Intervallrändern prüfen — globales Extremum kann am Rand liegen!</li>
-              <li><strong>Antwort im Sachkontext:</strong> Alle gesuchten Maße (auch die eliminierte Variable) mit Einheiten angeben.</li>
+              <li><strong>Skizze &amp; Variablen benennen:</strong> Skizziere die Situation und lege sprechende Variablen (z.B. ${m("u, r, h")}) fest.</li>
+              <li><strong>Hauptbedingung (HB):</strong> Formel für die zu optimierende Größe notieren.</li>
+              <li><strong>Nebenbedingung (NB):</strong> Zusammenhang zwischen den Variablen formulieren und nach einer Variablen umstellen.</li>
+              <li><strong>Zielfunktion ${m("Z(u)")} + Definitionsbereich ${m("D<sub>Z</sub>")}:</strong> NB in HB einsetzen; sinnvolle Grenzen (z.B. ${m("0 &lt; u &lt; 3")}) angeben!</li>
+              <li><strong>Lokale Extrema von ${m("Z")} bestimmen:</strong> ${m("Z′(u) = 0")} lösen und mit ${m("Z″")} oder VZW prüfen.</li>
+              <li><strong>Randwerte vergleichen &amp; Antwortsatz:</strong> Prüfe ${m("Z")} an den Rändern von ${m("D<sub>Z</sub>")}, berechne alle gefragten Größen (z.B. auch ${m("h")} und ${m("O<sub>min</sub>")}) und formuliere einen Antwortsatz mit Einheiten!</li>
             </ol>
           `
         },
         {
           title: "Typische Fehler & Prüfungs-Tipps",
           html: `
-            <div class="explain-warn-box">
-              <strong>Vergessene Randwertprüfung!</strong> Im Niedersachsen-Abitur gibt die Prüfung des Definitionsbereichs und der Randwerte fast immer eigene Bewertungseinheiten — auch wenn das globale Optimum im Inneren liegt.
-            </div>
+            ${warn(
+              "Randwertprüfung nicht vergessen!",
+              `Ein lokales Extremum im Inneren ist nicht automatisch das <strong>globale</strong> Optimum auf ${m("[a; b]")}. Im Abitur gibt die explizite Kontrolle von ${m("Z(a)")} und ${m("Z(b)")} (bzw. Grenzwertverhalten für ${m("r → 0⁺")} und ${m("r → ∞")}) fast immer eigene Bewertungseinheiten!`
+            )}
             <ul class="explain-list">
-              <li><strong>Symmetrie nutzen:</strong> Beim Rechteck unter einer geraden Funktion f(x) = f(−x) ist die Breite <strong>2u</strong> (nicht nur u!).</li>
-              <li><strong>Probe durch Plausibilität:</strong> Bei der Konservendose ist das ideale Verhältnis immer Höhe = Durchmesser (h = 2r).</li>
+              <li><strong>Abstands-Trick:</strong> Da die Wurzelfunktion streng monoton wächst, hat ${m("d(u) = " + sqrtOp("g(u)"))} exakt dieselbe Minimalstelle wie ${m("Z(u) = d<sup>2</sup>(u) = g(u)")} — das spart aufwendige Kettenregeln!</li>
+              <li><strong>Antwort vollständig?</strong> Lies am Ende nochmals die Frage: War nur nach ${m("u")} gefragt, oder nach den kompletten Abmessungen und dem maximalen Flächeninhalt?</li>
             </ul>
           `
         }
       ],
       related: [
-        { id: "curve-sketch", label: "Grundlagen: Extrema & f′, f″ (Jg. 11) →" },
-        { id: "rotation3d", label: "← Zurück: 3D-Rotationskörper" }
+        { id: "curve-sketch", label: "Grundlagen: Extremwertkriterien →" },
+        { id: "uni-surface", label: "Ausblick: Optimierung in 3D (Gradient) →" }
       ]
     },
 
-    // ------------------------------------------------------------------------
+    // ========================================================================
     // 5.1 Wachstumsmodelle & Differentialgleichungen (Q-Phase eA / LK)
-    // ------------------------------------------------------------------------
+    // ========================================================================
     "growth-ode": {
       title: "Wachstumsmodelle & Differentialgleichungen",
-      phase: "Q-Phase (eA / LK) · Modellierung & DGL",
+      phase: "Q-Phase (eA / LK) · Niedersachsen",
       sections: [
         {
-          title: "Anschauliche Idee & Richtungsfeld",
+          title: "Grundidee: Was ist eine Differentialgleichung (DGL)?",
           html: `
-            <p>Eine <strong>Differentialgleichung (DGL)</strong> verknüpft einen Bestand f(t) direkt mit seiner momentanen Wachstumsrate f′(t).</p>
-            <p>Die feinen schrägen Striche im Hintergrund bilden das <strong>Richtungsfeld</strong>: Jeder Strich zeigt in Punkt (t | y) genau die durch die DGL vorgeschriebene Steigung f′(t) an. Jede Lösungskurve schmiegt sich überall tangential an dieses Feld an!</p>
-            <p>Ziehe den <strong>Anfangswert f<sub>0</sub></strong> auf der y-Achse oder die <strong>Sättigungsgrenze S</strong> direkt per Pinch und vergleiche exponentielles, beschränktes und <strong>logistisches Wachstum</strong>.</p>
+            <p>Bei einer normalen Gleichung ist eine <em>Zahl</em> ${m("x")} gesucht. Bei einer <strong>Differentialgleichung (DGL)</strong> ist eine gesamte <strong>Funktion ${m("f(t)")}</strong> gesucht, für die ein Zusammenhang zwischen Bestand ${m("f(t)")} und seiner momentanen Änderungsrate ${m("f′(t)")} gilt.</p>
+            <p>Das eingeblendete <strong>Richtungsfeld</strong> zeichnet an jedem Punkt ${m("(t | y)")} die dort vorgeschriebene Steigung ${m("f′(t)")} als kleinen Strich ein — jede Lösungskurve „schwimmt“ exakt tangential durch dieses Strömungsfeld. Der Anfangswert ${m("f(0) = f<sub>0</sub>")} legt eindeutig fest, welche Kurve durchlaufen wird!</p>
+            ${merksatz("Warum es drei Modelle gibt", "Ungebremste Vermehrung → exponentiell; feste Obergrenze mit maximalem Starttempo (z.B. Erwärmung eines Kaffees) → beschränkt; begrenzte Ressourcen & Ansteckung (z.B. Epidemie, Population) → logistisch (S-Kurve)!")}
           `
         },
         {
-          title: "Die drei eA-Wachstumsmodelle im Vergleich",
+          title: "Große Vergleichstabelle der 3 Wachstumsmodelle (eA)",
           html: `
-            <ul class="explain-list">
-              <li><strong>Exponentiell:</strong> DGL <strong>f′(t) = k · f(t)</strong><br>
-                Lösung: f(t) = f<sub>0</sub> · e<sup>kt</sup> &nbsp;(unbegrenzt; konstante Verdopplungszeit T<sub>2</sub> = ln(2)/k).</li>
-              <li><strong>Beschränkt (Sättigung S):</strong> DGL <strong>f′(t) = k · (S − f(t))</strong><br>
-                Lösung: f(t) = S − (S − f<sub>0</sub>) · e<sup>−kt</sup> &nbsp;(stärkstes Wachstum direkt am Anfang t = 0!).</li>
-              <li><strong>Logistisch (eA-Schwerpunkt!):</strong> DGL <strong>f′(t) = k · f(t) · (S − f(t))</strong><br>
-                Lösung: f(t) = ${frac("S · f<sub>0</sub>", "f<sub>0</sub> + (S − f<sub>0</sub>)·e<sup>−k·S·t</sup>")}<br>
-                <strong>Wendepunkt exakt bei f(t<sub>W</sub>) = S / 2</strong> (maximale Wachstumsrate)!</li>
-            </ul>
+            <table class="explain-table">
+              <thead><tr><th>Modell</th><th>DGL (Wachstumsgesetz)</th><th>Explizite Lösung ${m("f(t)")}</th><th>Besonderheit</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>Exponentiell</strong></td>
+                  <td>${m("f′(t) = k · f(t)")}</td>
+                  <td>${m("f<sub>0</sub> · e<sup>k·t</sup>")}</td>
+                  <td>Konstante Verdopplungs-/Halbwertszeit ${m("T = " + frac("ln(2)", "|k|"))}</td>
+                </tr>
+                <tr>
+                  <td><strong>Beschränkt</strong></td>
+                  <td>${m("f′(t) = k · (S − f(t))")}</td>
+                  <td>${m("S − (S − f<sub>0</sub>) · e<sup>−k·t</sup>")}</td>
+                  <td>Grenze ${m("S")}; steilst am Anfang (${m("t = 0")}); kein WP!</td>
+                </tr>
+                <tr>
+                  <td><strong>Logistisch</strong></td>
+                  <td>${m("f′(t) = k · f(t) · (S − f(t))")}</td>
+                  <td>${m(frac("S", "1 + (" + frac("S", "f<sub>0</sub>") + " − 1) · e<sup>−k·S·t</sup>"))}</td>
+                  <td>S-Kurve; <strong>Wendepunkt</strong> bei ${m("f(t<sub>W</sub>) = " + frac("S", "2"))}!</td>
+                </tr>
+              </tbody>
+            </table>
+            ${block(
+              `<span>Für alle k &gt; 0 bei beschränktem &amp; logistischem Wachstum: &nbsp; ${lim("t → ∞")} f(t) = <strong>S</strong></span>`
+            )}
           `
         },
         {
-          title: "Abitur-Rechenschema (DGL nachweisen & anwenden)",
+          title: "Durchgerechnetes Beispiel: Wendepunkt bei logistischem Wachstum",
+          html: `
+            ${example(
+              "eA-Beweis: Warum liegt die maximale Rate exakt bei f = S/2?",
+              `
+                <p>Die Änderungsrate beim logistischen Wachstum hängt als Parabel von ${m("f")} ab:</p>
+                ${block(`<span>f′(t) = k · f(t) · (S − f(t)) = k·S·f(t) − k·(f(t))<sup>2</sup></span>`)}
+                <p>Leite beide Seiten nach ${m("t")} ab (Kettenregel beachten!):</p>
+                ${block(
+                  `<span>f″(t) = k · f′(t) · (S − 2·f(t))</span>`,
+                  `<span>f″(t<sub>W</sub>) = 0 &nbsp;⇔&nbsp; S − 2·f(t<sub>W</sub>) = 0 &nbsp;(da k &gt; 0, f′ &gt; 0)</span>`,
+                  `<span>⇒ &nbsp; <strong>f(t<sub>W</sub>) = ${frac("S", "2")}</strong> &nbsp;&nbsp;(exakt halbe Sättigungsgrenze!)</span>`
+                )}
+                <p>Die maximale Wachstumsgeschwindigkeit beträgt dann genau ${m("f′<sub>max</sub> = k · " + frac("S", "2") + " · " + frac("S", "2") + " = " + frac("k·S<sup>2</sup>", "4"))}.</p>
+              `
+            )}
+          `
+        },
+        {
+          title: "Abitur-Rechenschema (Modellwahl, Probe & Parameter)",
           html: `
             <ol class="explain-list">
-              <li><strong>Nachweis einer DGL-Lösung (eA-Standard!):</strong> Gegebene Funktion f(t) ableiten → linke Seite f′(t); f(t) in rechte Seite einsetzen → beide Terme algebraisch als identisch zeigen!</li>
-              <li><strong>Parameter bestimmen:</strong> f(0) = f<sub>0</sub>, Asymptote lim<sub>t → ∞</sub> f(t) = S, und einen weiteren Messpunkt (t<sub>1</sub> | y<sub>1</sub>) einsetzen, um k mittels ln zu berechnen.</li>
-              <li><strong>Maximale Wachstumsgeschwindigkeit:</strong> Beim logistischen Wachstum liegt diese stets auf halber Sättigungshöhe y = S/2 mit f′<sub>max</sub> = ${frac("1", "4")} k S<sup>2</sup>!</li>
+              <li><strong>DGL-Probe („Weisen Sie nach, dass f Lösung der DGL ist“):</strong> Berechne getrennt die <strong>linke Seite</strong> ${m("f′(t)")} (ableiten!) und die <strong>rechte Seite</strong> (z.B. ${m("k·(S − f(t))")}) und zeige algebraisch, dass beide Terme identisch sind!</li>
+              <li><strong>Wachstumskonstante ${m("k")} bestimmen:</strong> Gegebenen zweiten Messpunkt ${m("(t<sub>1</sub> | y<sub>1</sub>)")} in ${m("f(t)")} einsetzen, nach ${m("e<sup>…</sup>")} isolieren und logarithmieren (${m("ln")}).</li>
+              <li><strong>Prognose &amp; Zeitpunkt:</strong> Bestand nach Zeit ${m("t")} ⇒ ${m("f(t)")} berechnen; „Wann erreicht Bestand Wert ${m("y")}?“ ⇒ ${m("f(t) = y")} lösen.</li>
             </ol>
           `
         },
         {
-          title: "Typische Fehler & Prüfungs-Tipps",
+          title: "Typische Fehler & Sonderfall f₀ > S",
           html: `
-            <div class="explain-warn-box">
-              <strong>Start oberhalb der Grenze (f<sub>0</sub> &gt; S):</strong> Ziehe f<sub>0</sub> einmal <em>über</em> die Sättigungsgrenze S! Sowohl beim beschränkten als auch beim logistischen Modell wird f′(t) negativ — der Bestand fällt monoton von oben gegen S (z.B. Abkühlung oder Überpopulation).
-            </div>
+            ${warn(
+              "Was passiert, wenn der Startwert f₀ größer als die Grenze S ist?",
+              `Ziehe im Modul den grünen Punkt ${m("f<sub>0</sub>")} per Pinch über die gestrichelte Linie ${m("S")}! Dann wird ${m("(S − f(t)) &lt; 0")} ⇒ ${m("f′(t) &lt; 0")} — der Bestand <strong>sinkt</strong> von oben gegen die Sättigungsgrenze ${m("S")} (z.B. heißer Tee kühlt auf Raumtemperatur ${m("S")} ab oder überfüllte Population schrumpft auf Tragfähigkeit ${m("S")})!`
+            )}
             <ul class="explain-list">
-              <li><strong>Bestand vs. Änderungsrate:</strong> Schalte oben <strong>„Rate f′(t)“</strong> ein: Bei logistischem Wachstum ist f′(t) eine symmetrische Glockenkurve mit Maximum bei t<sub>W</sub>!</li>
+              <li><strong>Exponentieller Zerfall vs. beschränkte Abnahme:</strong> Exponentieller Zerfall ${m("f<sub>0</sub>·e<sup>−kt</sup>")} strebt gegen ${m("0")}; beschränkte Abnahme gegen ${m("S &gt; 0")}!</li>
+              <li><strong>Schreibweise im logistischen Exponenten:</strong> Manche Bücher schreiben ${m("e<sup>−k·S·t</sup>")} (DGL ${m("f′ = k·f·(S−f)")}), andere ${m("e<sup>−r·t</sup>")} (mit ${m("r = k·S")}) — lies immer genau die vorgegebene DGL in der Aufgabenstellung!</li>
             </ul>
           `
         }
       ],
       related: [
         { id: "exp-log", label: "← Zurück: e- & ln-Funktionen" },
-        { id: "reconstruction", label: "Weiter: Trassierung & Steckbrief →" }
+        { id: "uni-chaos", label: "Ausblick: Von 1D-DGL zu 3D-Chaos →" }
       ]
     },
 
-    // ------------------------------------------------------------------------
-    // 5.2 Trassierung & Steckbriefaufgaben (Q-Phase eA / LK)
-    // ------------------------------------------------------------------------
+    // ========================================================================
+    // 5.2 Trassierung & Steckbriefaufgaben / LGS (Q-Phase eA / LK)
+    // ========================================================================
     "reconstruction": {
-      title: "Trassierung & Steckbriefaufgaben",
+      title: "Trassierung (C⁰/C¹/C²) & Steckbriefaufgaben",
       phase: "Q-Phase (eA / LK) · Funktionsanpassung",
       sections: [
         {
-          title: "Anschauliche Idee: C⁰, C¹ und C²-Übergänge",
+          title: "Grundidee: Übergangsqualitäten C⁰, C¹ und C²",
           html: `
-            <p>Bei einer <strong>Trassierung</strong> sollen zwei vorhandene Straßen, Gleise oder Achterbahnschienen möglichst sanft durch ein Übergangspolynom f(x) verbunden werden:</p>
+            <p>Bei einer <strong>Trassierung</strong> sollen zwei bestehende Wege, Bahngleise oder Achterbahnschienen möglichst sanft durch ein Übergangspolynom ${m("f(x)")} verbunden werden. Je nach Komfort- und Sicherheitsanforderung unterscheidet man drei Stufen:</p>
             <ul class="explain-list">
-              <li><strong>C⁰ (stetig / Grad 1):</strong> Die Kurven treffen sich in A und B — aber es entsteht ein <strong>Knick</strong> (Sprung in f′)!</li>
-              <li><strong>C¹ (knickfrei / Grad 3):</strong> Auch die Steigungen f′ stimmen in A und B überein — aber die <strong>Krümmung f″ springt</strong> (abrupter Lenkradruck beim Fahren!).</li>
-              <li><strong>C² (krümmungsruckfrei / Grad 5):</strong> Zusätzlich stimmen die Krümmungen f″ = 0 an den Geradenanschlüssen überein — absolut ruckfreier Übergang!</li>
+              <li><strong>${m("C<sup>0</sup>")} (stetig / Sprungfrei):</strong> Nur die Funktionswerte stimmen an den Anschlusspunkten überein — es bleibt ein harter <strong>Knick</strong> (Sprung in ${m("f′")}).</li>
+              <li><strong>${m("C<sup>1</sup>")} (knickfrei / differenzierbar):</strong> Auch die Steigungen ${m("f′")} passen nahtlos zusammen — allerdings springt die <strong>Krümmung ${m("f″")}</strong> (beim Autofahren ein abrupter Ruck am Lenkrad!).</li>
+              <li><strong>${m("C<sup>2</sup>")} (krümmungsruckfrei):</strong> Zusätzlich stimmen die Krümmungen ${m("f″")} an den Übergängen überein — absolut sanftes Fahren (bei 2 geraden Anschlüssen: 6 Bedingungen ⇒ Polynom Grad 5!).</li>
             </ul>
+            ${merksatz("Grundregel für den Polynomgrad", `Ein allgemeines Polynom vom Grad ${m("n")} hat genau <strong>${m("n + 1")}</strong> unbekannte Koeffizienten — man benötigt daher stets <strong>${m("n + 1")} unabhängige Gleichungen</strong>!`)}
           `
         },
         {
-          title: "Bedingungs-Wörterbuch für Steckbriefaufgaben",
+          title: "Vollständiges Steckbrief-Wörterbuch (Nachschlage-Tabelle)",
           html: `
-            <div class="math-block">
-              <span>Polynom Grad n hat <strong>n + 1</strong> Unbekannte ⇒ braucht <strong>n + 1</strong> Bedingungen!</span>
-            </div>
-            <ul class="explain-list">
-              <li>„Graph geht durch P(x<sub>0</sub> | y<sub>0</sub>)“ ⇒ <strong>f(x<sub>0</sub>) = y<sub>0</sub></strong></li>
-              <li>„knickfrei / Steigung m in x<sub>0</sub>“ ⇒ <strong>f′(x<sub>0</sub>) = m</strong></li>
-              <li>„Hoch-/Tiefpunkt in E(x<sub>0</sub> | y<sub>0</sub>)“ ⇒ <strong>f(x<sub>0</sub>) = y<sub>0</sub></strong> und <strong>f′(x<sub>0</sub>) = 0</strong></li>
-              <li>„krümmungsruckfrei an Gerade / Wendepunkt in x<sub>0</sub>“ ⇒ <strong>f″(x<sub>0</sub>) = 0</strong></li>
-              <li>„achsensymmetrisch zur y-Achse“ ⇒ nur gerade Exponenten (a·x<sup>4</sup> + b·x<sup>2</sup> + c)!</li>
-            </ul>
+            <table class="explain-table">
+              <thead><tr><th>Textformulierung in der Aufgabe</th><th>Gleichung(en)</th></tr></thead>
+              <tbody>
+                <tr><td>„Graph verläuft durch ${m("P(x<sub>0</sub> | y<sub>0</sub>)")}“</td><td>${m("f(x<sub>0</sub>) = y<sub>0</sub>")}</td></tr>
+                <tr><td>„schneidet die y-Achse bei ${m("c")}“</td><td>${m("f(0) = c")}</td></tr>
+                <tr><td>„Nullstelle bei ${m("x<sub>0</sub>")}“</td><td>${m("f(x<sub>0</sub>) = 0")}</td></tr>
+                <tr><td>„berührt die x-Achse bei ${m("x<sub>0</sub>")}“</td><td>${m("f(x<sub>0</sub>) = 0")} <strong>und</strong> ${m("f′(x<sub>0</sub>) = 0")}</td></tr>
+                <tr><td>„knickfrei an Gerade mit Steigung ${m("m")}“</td><td>${m("f′(x<sub>0</sub>) = m")}</td></tr>
+                <tr><td>„Extrempunkt ${m("E(x<sub>0</sub> | y<sub>0</sub>)")}“</td><td>${m("f(x<sub>0</sub>) = y<sub>0</sub>")} <strong>und</strong> ${m("f′(x<sub>0</sub>) = 0")}</td></tr>
+                <tr><td>„Wendepunkt ${m("W(x<sub>0</sub> | y<sub>0</sub>)")}“</td><td>${m("f(x<sub>0</sub>) = y<sub>0</sub>")} <strong>und</strong> ${m("f″(x<sub>0</sub>) = 0")}</td></tr>
+                <tr><td>„Sattelpunkt ${m("S(x<sub>0</sub> | y<sub>0</sub>)")}“</td><td>${m("f(x<sub>0</sub>) = y<sub>0</sub>")}, ${m("f′(x<sub>0</sub>) = 0")} <strong>und</strong> ${m("f″(x<sub>0</sub>) = 0")}</td></tr>
+                <tr><td>„krümmungsruckfrei an Gerade bei ${m("x<sub>0</sub>")}“</td><td>${m("f″(x<sub>0</sub>) = 0")}</td></tr>
+                <tr><td>„achsensymmetrisch zur y-Achse“</td><td>nur gerade Exponenten (${m("ax<sup>4</sup> + bx<sup>2</sup> + c")})</td></tr>
+                <tr><td>„punktsymmetrisch zu ${m("(0 | 0)")}“</td><td>nur ungerade Exponenten (${m("ax<sup>5</sup> + bx<sup>3</sup> + cx")})</td></tr>
+              </tbody>
+            </table>
           `
         },
         {
-          title: "Abitur-Rechenschema (LGS aufstellen & lösen)",
+          title: "Durchgerechnetes Beispiel: Knickfreie C¹-Trassierung (Grad 3)",
+          html: `
+            ${example(
+              "Beispiel: Waagerechter Anschluss in A(0|0) und B(2|2)",
+              `
+                <p><strong>Ansatz (4 Bedingungen ⇒ Grad 3):</strong> ${m("f(x) = ax<sup>3</sup> + bx<sup>2</sup> + cx + d")}, &nbsp; ${m("f′(x) = 3ax<sup>2</sup> + 2bx + c")}.</p>
+                <p><strong>Bedingungen übersetzen:</strong></p>
+                <ul class="explain-list">
+                  <li>(I) ${m("f(0) = 0 ⇒ <strong>d = 0</strong>")}</li>
+                  <li>(II) ${m("f′(0) = 0 ⇒ <strong>c = 0</strong>")}</li>
+                  <li>(III) ${m("f(2) = 2 ⇒ 8a + 4b = 2")}</li>
+                  <li>(IV) ${m("f′(2) = 0 ⇒ 12a + 4b = 0")}</li>
+                </ul>
+                <p><strong>LGS lösen:</strong> (IV) − (III) ergibt ${m("4a = −2 ⇒ <strong>a = −0,5</strong>")}. Einsetzen in (IV): ${m("−6 + 4b = 0 ⇒ <strong>b = 1,5</strong>")}.</p>
+                ${block(`<span>Ergebnis: &nbsp; <strong>f(x) = −${frac("1", "2")}x<sup>3</sup> + ${frac("3", "2")}x<sup>2</sup></strong></span>`)}
+              `
+            )}
+          `
+        },
+        {
+          title: "Abitur-Rechenschema (LGS & Plausibilität)",
           html: `
             <ol class="explain-list">
-              <li><strong>Grad bestimmen &amp; Ansatz notieren:</strong> Zähle alle unabhängigen Bedingungen (bei C²-Trassierung: 2 Punkte + 2 Steigungen + 2 Krümmungen = 6 Bedingungen ⇒ Grad 5!).</li>
-              <li><strong>Ableitungen allgemein bilden:</strong> f(x), f′(x), f″(x) mit Koeffizienten a, b, c, … aufschreiben.</li>
-              <li><strong>Gleichungen einsetzen:</strong> Jede Bedingung liefert eine lineare Gleichung des LGS.</li>
-              <li><strong>LGS lösen &amp; Kontrolle:</strong> Mit Gauß-Verfahren (oder GTR/CAS) lösen, Funktionsterm angeben und im Sachkontext prüfen (z.B. keine unerwünschten Schlenker!).</li>
+              <li><strong>Symmetrie zuerst prüfen!</strong> Punktsymmetrie bei einer ${m("C<sup>2</sup>")}-Trassierung reduziert ein 6×6-LGS sofort auf ein leichtes 3×3-LGS (${m("ax<sup>5</sup> + bx<sup>3</sup> + cx")})!</li>
+              <li><strong>Allgemeines Polynom &amp; Ableitungen notieren:</strong> ${m("f(x)")}, ${m("f′(x)")}, ${m("f″(x)")} sauber aufschreiben.</li>
+              <li><strong>Bedingungen sammeln &amp; einsetzen:</strong> Jede Eigenschaft als Gleichung formulieren, Matrix/LGS mit Gauß oder GTR/CAS lösen.</li>
+              <li><strong>Sachkontext-Kontrolle:</strong> Prüfe am Ende, ob zwischen A und B ungewollte „Schlenker“ oder Extrempunkte außerhalb des Zielbereichs entstehen!</li>
             </ol>
           `
         },
         {
-          title: "Typische Fehler & Prüfungs-Tipps",
+          title: "Typische Fehler & eA-Feinheit zur Krümmung κ(x)",
           html: `
-            <div class="explain-warn-box">
-              <strong>Krümmung ≠ nur f″(x) (eA-Feinheit!):</strong> Die exakte geometrische Krümmung ist κ(x) = f″(x) / (1 + (f′(x))<sup>2</sup>)<sup>3/2</sup>. Schließt man jedoch an eine <em>Gerade</em> (f″ = 0) an oder sind f′ bereits gleich, ist <strong>f″<sub>links</sub> = f″<sub>rechts</sub></strong> exakt äquivalent zu κ<sub>links</sub> = κ<sub>rechts</sub>!
-            </div>
+            ${warn(
+              "Exakte geometrische Krümmung κ(x) vs. f″(x)!",
+              `Die echte geometrische Krümmung (Kehrwert des Krümmungskreis-Radius ${m("1/R")}) lautet:`
+            )}
+            ${block(`<span>κ(x) = ${frac("f″(x)", "(1 + (f′(x))<sup>2</sup>)<sup>3/2</sup>")}</span>`)}
+            <p>Wenn eine Trassierung bereits <strong>knickfrei</strong> ist (${m("f′<sub>links</sub> = f′<sub>rechts</sub>")}), ist der Nenner auf beiden Seiten identisch — daher genügt im Abitur tatsächlich die einfachere Bedingung <strong>${m("f″<sub>links</sub> = f″<sub>rechts</sub>")}</strong> (bzw. ${m("f″ = 0")} beim Anschluss an eine Gerade)!</p>
             <ul class="explain-list">
-              <li><strong>Symmetrie spart Arbeit:</strong> Liegt ein Übergang punktsymmetrisch zum Ursprung, entfallen alle geraden Potenzen — statt 6 sind nur noch 3 Unbekannte zu lösen!</li>
+              <li><strong>Wendetangente hat 3 Infos:</strong> „Wendetangente in ${m("x<sub>0</sub>")} ist ${m("y = mx + n")}“ liefert ${m("f(x<sub>0</sub>) = mx<sub>0</sub> + n")}, ${m("f′(x<sub>0</sub>) = m")} <em>und</em> ${m("f″(x<sub>0</sub>) = 0")}!</li>
             </ul>
           `
         }
@@ -612,47 +996,74 @@
       ]
     },
 
-    // ------------------------------------------------------------------------
+    // ========================================================================
     // 6.1 Uni-Math: 3D-Gebirge, Tangentialebene & Gradient
-    // ------------------------------------------------------------------------
+    // ========================================================================
     "uni-surface": {
       title: "3D-Gebirge, Tangentialebene & Gradient",
       phase: "Über den Tellerrand · Analysis II (Uni)",
       sections: [
         {
-          title: "Was sieht man hier? (Von 2D zu 3D)",
+          title: "Von 2D-Kurven zu 3D-Gebirgen & Höhenlinien",
           html: `
-            <p>In der Schule hängen Funktionen meist nur von <em>einer</em> Variable x ab (Kurve in 2D). An der Universität und in Naturwissenschaft/KI hängen Größen wie Temperatur, Luftdruck oder Kosten von <strong>zwei oder mehr Variablen</strong> ab: <strong>z = f(x, y)</strong> formt ein <strong>3D-Gebirge</strong>!</p>
-            <p>Links oben siehst du dasselbe Gebirge von oben als <strong>Höhenlinien-Landkarte</strong> (wie beim Wandern). Schiebe den grünen Punkt P per Pinch über die Karte und drehe das 3D-Gebirge frei im Raum!</p>
+            <p>In der Schul-Analysis hängt eine Funktion von <em>einer</em> Variablen ab (${m("y = f(x)")}). In Physik, Meteorologie, Wirtschaft und Künstlicher Intelligenz hängen Größen jedoch von <strong>mehreren Variablen</strong> ab: ${m("z = f(x, y)")} ordnet jedem Punkt ${m("(x | y)")} der Ebene eine Höhe ${m("z")} zu — grafisch entsteht ein <strong>3D-Funktionsgebirge</strong>.</p>
+            <p>Links oben siehst du dieselbe Fläche als <strong>Höhenlinien-Landkarte (Niveaulinien)</strong>: Alle Punkte entlang derselben Linie haben exakt die gleiche Höhe ${m("f(x, y) = c")}. Liegen die Linien dicht beieinander, ist der Hang besonders steil!</p>
+            ${merksatz("Pinch-Tipp", "Drehe das 3D-Gebirge mit 1× Pinch, zoome mit 2× Pinch und schiebe den grünen Punkt P auf der Höhenlinien-Karte — Tangentialebene und Gradientenpfeil wandern in Echtzeit mit!")}
           `
         },
         {
-          title: "Brücke zum LK: Tangentialebene & Gradient ∇f",
+          title: "Formelsammlung: Partielle Ableitung, Gradient & Tangentialebene",
           html: `
-            <div class="math-block">
-              <span>∇f(x<sub>0</sub>, y<sub>0</sub>) = ( ${frac("∂f", "∂x")} , ${frac("∂f", "∂y")} )</span>
-            </div>
+            <p>Um in 3D abzuleiten, hält man jeweils eine Variable fest und leitet wie gewohnt nach der anderen ab (<strong>partielle Ableitungen</strong> ${m(frac("∂f", "∂x"))} und ${m(frac("∂f", "∂y"))}). Zusammen bilden sie den <strong>Gradienten ${m("∇f")}</strong>:</p>
+            ${block(
+              `<span>∇f(x<sub>0</sub>, y<sub>0</sub>) = ${vec2(frac("∂f", "∂x") + "(x<sub>0</sub>, y<sub>0</sub>)", frac("∂f", "∂y") + "(x<sub>0</sub>, y<sub>0</sub>)")} = ${vec2("f<sub>x</sub>", "f<sub>y</sub>")}</span>`,
+              `<span><strong>Tangentialebene:</strong> &nbsp; T(x, y) = f(x<sub>0</sub>, y<sub>0</sub>) + f<sub>x</sub>·(x − x<sub>0</sub>) + f<sub>y</sub>·(y − y<sub>0</sub>)</span>`,
+              `<span><strong>Richtungsableitung</strong> in Richtung u⃗ (|u⃗| = 1): &nbsp; D<sub>u⃗</sub> f = ∇f · u⃗</span>`
+            )}
             <ul class="explain-list">
-              <li><strong>Partielle Ableitungen f<sub>x</sub> und f<sub>y</sub>:</strong> Halte y fest und leite wie gewohnt nach x ab (blauer Pfeil) — und umgekehrt (violetter Pfeil).</li>
-              <li><strong>Tangentialebene statt Tangente:</strong> Die beiden Tangenten spannen die grüne Ebene auf, die das Gebirge in P perfekt berührt.</li>
-              <li><strong>Gradient ∇f (goldener Pfeil):</strong> Zeigt immer exakt <strong>senkrecht zu den Höhenlinien</strong> in Richtung des <strong>steilsten Anstiegs</strong>!</li>
-              <li><strong>Sattelpunkt:</strong> Im Modus <em>Sattelpunkt</em> gilt im Ursprung f<sub>x</sub> = 0 und f<sub>y</sub> = 0 (waagerechte Ebene) — trotzdem geht es in x-Richtung bergauf und in y-Richtung bergab!</li>
+              <li><strong>Geometrie des Gradienten:</strong> ${m("∇f")} zeigt stets in Richtung des <strong>steilsten Anstiegs</strong> und steht überall <strong>senkrecht auf den Höhenlinien</strong>!</li>
+              <li><strong>Stationäre Punkte:</strong> Notwendig für ein Extremum ist ${m("∇f = " + vec2("0", "0"))} (waagerechte Tangentialebene) — das kann aber ein <strong>Gipfel (Max)</strong>, ein <strong>Tal (Min)</strong> oder ein <strong>Sattelpunkt</strong> sein!</li>
             </ul>
           `
         },
         {
-          title: "Wozu braucht man das? (KI & Maschinelles Lernen)",
+          title: "Durchgerechnetes Beispiel: Sattelfläche f(x, y) = x² − y²",
           html: `
-            <p>Wenn eine moderne <strong>Künstliche Intelligenz (Neuronales Netz)</strong> trainiert wird, sucht sie das tiefste Tal einer gigantischen „Fehler-Gebirgslandschaft“ mit Millionen von Variablen.</p>
-            <p>Dabei nutzt sie exakt den <strong>Gradientenabstieg (Gradient Descent)</strong>: Sie geht Schritt für Schritt in Richtung <strong>−∇f</strong> (steilster Abstieg) bergab — genau wie die <strong>Murmel (KI −∇f)</strong> im Dock oben!</p>
+            ${example(
+              "Beispiel: f(x, y) = x² − y² im Punkt P(1 | 2) und in (0 | 0)",
+              `
+                <p><strong>1. Partielle Ableitungen bilden:</strong></p>
+                <ul class="explain-list">
+                  <li>Nach ${m("x")} ableiten (${m("y")} wie eine feste Zahl!): ${m("f<sub>x</sub>(x, y) = 2x")}</li>
+                  <li>Nach ${m("y")} ableiten (${m("x")} wie eine feste Zahl!): ${m("f<sub>y</sub>(x, y) = −2y")}</li>
+                </ul>
+                <p><strong>2. Gradient &amp; Tangentialebene in ${m("P(1 | 2)")} mit ${m("f(1, 2) = 1 − 4 = −3")}:</strong></p>
+                ${block(
+                  `<span>∇f(1, 2) = ${vec2("2", "−4")} &nbsp;&nbsp;(Steilheit |∇f| = ${sqrtOp("2<sup>2</sup> + (−4)<sup>2</sup>")} = ${sqrtOp("20")} ≈ 4,47)</span>`,
+                  `<span>T(x, y) = −3 + 2(x − 1) − 4(y − 2) = <strong>2x − 4y + 3</strong></span>`
+                )}
+                <p><strong>3. Im Ursprung ${m("(0 | 0)")}:</strong> ${m("∇f(0, 0) = " + vec2("0", "0"))} ⇒ waagerechte Tangentialebene! In x-Richtung geht es bergauf (${m("+x<sup>2</sup>")}), in y-Richtung bergab (${m("−y<sup>2</sup>")}) ⇒ <strong>Sattelpunkt!</strong></p>
+              `
+            )}
           `
         },
         {
-          title: "Zum Ausprobieren im Unterricht",
+          title: "Praxisbrücke: Wie Künstliche Intelligenz mit −∇f lernt",
+          html: `
+            <p>Moderne <strong>Neuronale Netze (KI / Deep Learning)</strong> besitzen Millionen bis Milliarden einstellbarer Gewichte ${m("w<sub>1</sub>, w<sub>2</sub>, …")}. Eine <em>Fehlerfunktion (Loss)</em> misst, wie schlecht die KI gerade vorhersagt — sie bildet ein gigantisches hochdimensionales Gebirge.</p>
+            ${block(
+              `<span><strong>Gradient Descent (Lernregel):</strong> &nbsp; w<sub>neu</sub> = w<sub>alt</sub> − η · ∇L(w<sub>alt</sub>)</span>`
+            )}
+            <p>Die KI berechnet den Gradienten und geht Schritt für Schritt in Gegenrichtung <strong>${m("−∇L")}</strong> (steilster Abstieg) ins Tal — exakt das, was die <strong>Murmel (KI −∇f)</strong> im Modul auf unserem 3D-Gebirge vorführt!</p>
+          `
+        },
+        {
+          title: "Zum Ausprobieren & Weiterdenken",
           html: `
             <ul class="explain-list">
-              <li><strong>Sattelpunkt-Falle:</strong> Wähle <em>Sattelpunkt</em>, stelle P nahe an (0 | 0) und starte die Murmel — sie rutscht seitlich vom Pass herunter!</li>
-              <li><strong>Lokale vs. globale Täler:</strong> Starte die Murmel auf <em>Gipfel &amp; Täler</em> an zwei verschiedenen Stellen — je nach Startpunkt landet sie in unterschiedlichen Tälern.</li>
+              <li><strong>Lokale Täler als KI-Problem:</strong> Starte die Murmel auf <em>Gipfel &amp; Täler</em> an zwei verschiedenen Stellen — je nach Startpunkt landet sie in unterschiedlichen Tälern!</li>
+              <li><strong>Vulkan / Krater:</strong> Startest du die Murmel innerhalb des Kraterrands, rollt sie ins innere Minimum; außerhalb rollt sie nach außen weg — der Kraterrand ist eine „Wasserscheide“!</li>
+              <li><strong>Ausblick Optimierung mit Nebenbedingung:</strong> Im <em>Lagrange-Formalismus</em> berührt eine Höhenlinie exakt die Nebenbedingungskurve — dort zeigen beide Gradienten in dieselbe Richtung (${m("∇f = λ·∇g")})!</li>
             </ul>
           `
         }
@@ -663,49 +1074,83 @@
       ]
     },
 
-    // ------------------------------------------------------------------------
+    // ========================================================================
     // 6.2 Uni-Math: Fourier-Epizykel
-    // ------------------------------------------------------------------------
+    // ========================================================================
     "uni-fourier": {
       title: "Fourier-Epizykel: Kreise zeichnen jede Figur",
       phase: "Über den Tellerrand · Fourier-Analysis (Uni)",
       sections: [
         {
-          title: "Die faszinierende Idee von Joseph Fourier",
+          title: "Fouriers revolutionäre Idee (1822)",
           html: `
-            <p>Joseph Fourier entdeckte 1822 etwas scheinbar Unmögliches: <strong>Jede periodische Welle — ja sogar jede beliebige geschlossene Zeichnung — lässt sich als Summe perfekt runder Kreisbewegungen (Sinus &amp; Cosinus) darstellen!</strong></p>
-            <p>Jeder Kreis dreht sich mit einem ganzzahligen Vielfachen der Grundfrequenz (1ω, 2ω, 3ω, …) und hängt an der Spitze des vorherigen Kreises (<strong>Epizykel</strong>). Gemeinsam zeichnet die letzte Spitze wie durch Magie Rechtecke, Herzen oder deine eigene Skizze!</p>
+            <p>Als Joseph Fourier 1822 die Ausbreitung von Wärme untersuchte, formulierte er eine Idee, die selbst berühmte Mathematiker zunächst für unmöglich hielten:</p>
+            ${merksatz("Hauptsatz der Fourier-Analysis", "Jede periodische Welle — selbst eine mit harten Ecken und Sprüngen wie eine Rechteckwelle — und sogar jede beliebige geschlossene 2D-Zeichnung lässt sich als Summe perfekt runder Kreisbewegungen (Sinus- & Cosinus-Schwingungen) darstellen!")}
+            <p>Hängt man rotierende Zeiger (Kreise / <strong>Epizykel</strong>) mit ganzzahligen Vielfachen der Grundfrequenz (${m("1ω, 2ω, 3ω, …")}) aneinander, zeichnet die letzte Spitze wie durch Magie Rechtecke, Herzen oder deine eigene Skizze!</p>
           `
         },
         {
-          title: "Formel & Gibbs-Phänomen",
+          title: "Formelsammlung: Reelle, Komplexe & Diskrete Fourier-Transformation",
           html: `
-            <div class="math-block">
-              <span>f(t) = a<sub>0</sub> + Σ (a<sub>k</sub>·cos(kt) + b<sub>k</sub>·sin(kt)) &nbsp;≈&nbsp; Σ c<sub>k</sub>·e<sup>i·k·t</sup></span>
-            </div>
-            <ul class="explain-list">
-              <li><strong>Rechteckwelle:</strong> Braucht nur ungerade Frequenzen (1, 3, 5, …) mit abnehmenden Radien 1/1, 1/3, 1/5, …</li>
-              <li><strong>Gibbs-Phänomen:</strong> An harten Sprungstellen (Rechteck, Sägezahn) verschwinden kleine „Überschwinger-Ohren“ (~9 %) selbst bei vielen Kreisen nie vollständig!</li>
-              <li><strong>Dreieckswelle:</strong> Da es keine Sprünge gibt, fallen die Radien mit 1/k² extrem schnell ab — schon N = 3 sieht fast perfekt aus!</li>
-            </ul>
+            <div class="explain-subhead">Reelle Fourier-Reihe (1D-Wellen)</div>
+            ${block(
+              `<span>f(t) = ${frac("a<sub>0</sub>", "2")} + ${sumOp("k = 1", "∞")} ( a<sub>k</sub> · cos(kt) + b<sub>k</sub> · sin(kt) )</span>`
+            )}
+            <div class="explain-subhead">Komplexe Form (2D-Epizykel in der Ebene ℂ)</div>
+            ${block(
+              `<span>z(t) = ${sumOp("k = −N", "N")} c<sub>k</sub> · e<sup>i·k·t</sup> &nbsp;&nbsp;mit&nbsp;&nbsp; c<sub>k</sub> = ${frac("1", "M")} ${sumOp("m = 0", "M−1")} z<sub>m</sub> · e<sup>−i·2πkm/M</sup></span>`
+            )}
+            <table class="explain-table">
+              <thead><tr><th>Kurvenform</th><th>Frequenzen ${m("k")}</th><th>Amplituden-Abfall</th><th>Konvergenz</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Rechteck</strong></td><td>ungerade (${m("1, 3, 5, …")})</td><td>${m("∼ " + frac("1", "k"))}</td><td>langsam + Gibbs-Ohren</td></tr>
+                <tr><td><strong>Sägezahn</strong></td><td>alle (${m("1, 2, 3, …")})</td><td>${m("∼ " + frac("1", "k"))}</td><td>langsam + Sprungstelle</td></tr>
+                <tr><td><strong>Dreieck</strong></td><td>ungerade (${m("1, 3, 5, …")})</td><td>${m("∼ " + frac("1", "k<sup>2</sup>"))}</td><td>sehr schnell (stetig!)</td></tr>
+                <tr><td><strong>★ Eigene Form</strong></td><td>beliebig (${m("±k")})</td><td>per DFT berechnet</td><td>je glatter, desto weniger Kreise</td></tr>
+              </tbody>
+            </table>
+          `
+        },
+        {
+          title: "Durchgerechnetes Beispiel: Aufbau der Rechteckwelle",
+          html: `
+            ${example(
+              "Die ersten 3 Epizykel der Rechteckwelle (Amplitude ±1)",
+              `
+                ${block(
+                  `<span>f<sub>3</sub>(t) = ${frac("4", "π")} · ( sin(t) + ${frac("1", "3")}sin(3t) + ${frac("1", "5")}sin(5t) )</span>`
+                )}
+                <ul class="explain-list">
+                  <li><strong>Kreis 1 (${m("k = 1")}):</strong> Großer Grundkreis mit Radius ${m(frac("4", "π") + " ≈ 1,273")} — liefert eine reine Sinuskurve.</li>
+                  <li><strong>Kreis 2 (${m("k = 3")}):</strong> Dreht 3× so schnell mit Radius ${m(frac("4", "3π") + " ≈ 0,424")} — drückt die Kuppe flach und macht die Flanken steiler!</li>
+                  <li><strong>Kreis 3 (${m("k = 5")}):</strong> Dreht 5× so schnell mit Radius ${m(frac("4", "5π") + " ≈ 0,255")} — schärft die Ecken weiter aus.</li>
+                </ul>
+                <p><strong>Prüf-Bonus (Leibniz-Reihe für ${m("π")}!):</strong> Setzt man ${m("t = " + frac("π", "2"))} (Mitte des Plateaus, ${m("f = 1")}) ein, folgt sofort ${m("1 = " + frac("4", "π") + "(1 − " + frac("1", "3") + " + " + frac("1", "5") + " − " + frac("1", "7") + " + …)")} ⇒ <strong>${m(frac("π", "4") + " = 1 − " + frac("1", "3") + " + " + frac("1", "5") + " − …")}</strong>!</p>
+              `
+            )}
           `
         },
         {
           title: "Wozu braucht man das? (MP3, JPEG, WLAN & MRT)",
           html: `
             <ul class="explain-list">
-              <li><strong>MP3-Musik &amp; Audio-Equalizer:</strong> Zerlegt Schallwellen per schneller Fourier-Transformation (FFT) in Frequenzen und lässt unhörbare kleine Kreise einfach weg.</li>
-              <li><strong>JPEG-Bilder:</strong> Speichert statt einzelner Pixel nur die wichtigsten 2D-Wellen-Koeffizienten — senke im Modus <em>★ Eigene Form</em> den Regler N auf 5, um Datenkompression live zu sehen!</li>
-              <li><strong>Medizin &amp; Technik:</strong> Ohne Fourier-Analysis gäbe es weder MRT-Aufnahmen noch 5G/WLAN oder Rauschunterdrückung (ANC-Kopfhörer).</li>
+              <li><strong>MP3-Audio &amp; Shazam:</strong> Die schnelle Fourier-Transformation (FFT) zerlegt Musik in Einzelfrequenzen. Unhörbare Mini-Kreise werden gestrichen → 90 % weniger Speicher!</li>
+              <li><strong>JPEG-Bilder:</strong> Zerlegt Bildblöcke in 2D-Wellen — probiere das im Modus <em>★ Eigene Form</em> aus, indem du ${m("N")} von 35 auf 5 herunterziehst!</li>
+              <li><strong>Mobilfunk (5G/WLAN) &amp; Kopfhörer:</strong> Trennt Funkkanäle nach Frequenzen und erzeugt bei Noise-Cancelling exakt die gegenphasigen Schwingungen.</li>
+              <li><strong>Medizin (MRT):</strong> Ein Kernspintomograph misst direkt Fourier-Daten des Körpers und berechnet erst per inverser FFT das Schnittbild!</li>
             </ul>
           `
         },
         {
-          title: "Zum Ausprobieren im Unterricht",
+          title: "Gibbs-Phänomen & Entdeckungs-Aufträge",
           html: `
+            ${warn(
+              "Das Gibbs-Phänomen an Sprungstellen",
+              `Erhöhe bei der <strong>Rechteckwelle</strong> den Regler ${m("N")} bis auf 30: Direkt neben jedem Sprung bleiben kleine „Überschwinger-Ohren“ von rund <strong>9 %</strong> der Sprunghöhe erhalten — sie werden immer schmaler, verschwinden aber niemals ganz!`
+            )}
             <ul class="explain-list">
-              <li><strong>Eigene Handschrift zerlegen:</strong> Tippe oben auf <strong>★ Eigene Form</strong>, halte den Finger/Pinch gedrückt und male einen Buchstaben, Stern oder Blitz — sofort berechnet der Browser live die echte Diskrete Fourier-Transformation (DFT)!</li>
-              <li><strong>Kompressions-Test:</strong> Ziehe N danach von 30 langsam herunter auf 4 und beobachte, wie Details verschwinden.</li>
+              <li><strong>Eigene Initialen / Formen zeichnen:</strong> Wähle <strong>★ Eigene Form</strong>, halte Finger oder Pinch gedrückt und zeichne einen Buchstaben, ein Haus oder ein Gesicht — der Browser berechnet in Millisekunden die echte komplexe DFT!</li>
+              <li><strong>Vergleich Rechteck vs. Dreieck:</strong> Bei ${m("N = 3")} ist das Dreieck schon fast exakt, während das Rechteck noch stark wellig ist — Grund ist der quadratische Amplitudenabfall ${m("1/k<sup>2</sup>")}!</li>
             </ul>
           `
         }
@@ -716,9 +1161,9 @@
       ]
     },
 
-    // ------------------------------------------------------------------------
+    // ========================================================================
     // 6.3 Uni-Math: Taylor-Polynome & Konvergenzradius
-    // ------------------------------------------------------------------------
+    // ========================================================================
     "uni-taylor": {
       title: "Taylor-Polynome & Konvergenzradius",
       phase: "Über den Tellerrand · Analysis I & II (Uni)",
@@ -726,37 +1171,72 @@
         {
           title: "Wie rechnet dein Taschenrechner sin(1,2) oder e^0,5?",
           html: `
-            <p>Ein Computerchip kann im Kern nur <strong>addieren und multiplizieren</strong> — er kennt also eigentlich nur <strong>Polynome</strong>! Die geniale Lösung stammt von Brook Taylor: Man baut ein Polynom T<sub>n</sub>(x), das in einem Punkt x<sub>0</sub> denselben Funktionswert, dieselbe Steigung, dieselbe Krümmung und dieselben höheren Ableitungen besitzt wie f(x).</p>
-            <p>Für <strong>n = 1</strong> ist T<sub>1</sub>(x) exakt die aus Klasse 11 bekannte <strong>Tangente</strong>! Mit jedem weiteren Grad schmiegt sich T<sub>n</sub>(x) weiter an die Kurve an.</p>
-          `
-        },
-        {
-          title: "Taylor-Formel & Konvergenzradius R",
-          html: `
-            <div class="math-block">
-              <span>T<sub>n</sub>(x) = f(x<sub>0</sub>) + f′(x<sub>0</sub>)(x−x<sub>0</sub>) + ${frac("f″(x<sub>0</sub>)", "2!")}(x−x<sub>0</sub>)<sup>2</sup> + … + ${frac("f<sup>(n)</sup>(x<sub>0</sub>)", "n!")}(x−x<sub>0</sub>)<sup>n</sup></span>
-            </div>
+            <p>Ein Mikroprozessor beherrscht im Kern nur <strong>Addition und Multiplikation</strong> — er kann also direkt nur <strong>Polynome</strong> auswerten! Woher kennt ein Taschenrechner dann 10 Nachkommastellen von ${m("sin(1,2)")} oder ${m("ln(1,5)")}?</p>
+            <p>Die Antwort ist das <strong>Taylor-Polynom ${m("T<sub>n</sub>(x)")}</strong>: Man konstruiert um einen Entwicklungspunkt ${m("x<sub>0</sub>")} jenes Polynom vom Grad ${m("n")}, dessen Funktionswert und erste ${m("n")} Ableitungen in ${m("x<sub>0</sub>")} exakt mit ${m("f")} übereinstimmen:</p>
             <ul class="explain-list">
-              <li><strong>Überall konvergent (R = ∞):</strong> Bei <strong>sin(x)</strong> und <strong>e<sup>x</sup></strong> lässt sich jeder beliebige x-Wert beliebig genau treffen, wenn n groß genug ist.</li>
-              <li><strong>Endlicher Konvergenzradius R:</strong> Bei <strong>ln(1 + x)</strong> liegt eine Polstelle bei x = −1 → das Polynom konvergiert nur im symmetrischen Intervall (x<sub>0</sub> − R ; x<sub>0</sub> + R) mit R = 1 + x<sub>0</sub>!</li>
+              <li><strong>Grad 0:</strong> Konstante ${m("T<sub>0</sub>(x) = f(x<sub>0</sub>)")} (gleiche Höhe).</li>
+              <li><strong>Grad 1:</strong> <strong>Tangente</strong> ${m("T<sub>1</sub>(x) = f(x<sub>0</sub>) + f′(x<sub>0</sub>)(x − x<sub>0</sub>)")} (gleiche Steigung — bekannt aus Klasse 11!).</li>
+              <li><strong>Grad 2:</strong> Schmiegeparabel (zusätzlich gleiche Krümmung ${m("f″")}).</li>
+              <li><strong>Grad ${m("n")}:</strong> Immer präzisere Anschmiegung über immer breitere Intervalle!</li>
             </ul>
           `
         },
         {
-          title: "Das Geheimnis von 1 / (1 + x²) — Komplexe Zahlen!",
+          title: "Taylor-Formel & Tabelle berühmter Reihen (x₀ = 0)",
           html: `
-            <div class="explain-warn-box">
-              <strong>Echter Uni-Aha-Moment:</strong> Schalte auf <strong>1 / (1 + x²)</strong> und ziehe n auf 16! Die blaue Kurve ist auf ganz ℝ völlig glatt und ohne Polstelle — trotzdem explodiert das Polynom ab <strong>|x − x<sub>0</sub>| &gt; R = √(1 + x<sub>0</sub>²)</strong>!
-            </div>
-            <p>Der Grund liegt in den <strong>komplexen Zahlen ℂ</strong>: Setzt man x = ±i ein, wird der Nenner 1 + i² = 0! Der Konvergenzradius ist exakt der Abstand von x<sub>0</sub> zu diesen unsichtbaren Polstellen in der komplexen Ebene!</p>
+            ${block(
+              `<span>T<sub>n</sub>(x) = ${sumOp("k = 0", "n")} ${frac("f<sup>(k)</sup>(x<sub>0</sub>)", "k!")} · (x − x<sub>0</sub>)<sup>k</sup></span>`
+            )}
+            <table class="explain-table">
+              <thead><tr><th>Funktion ${m("f(x)")}</th><th>Taylor-Reihe um ${m("x<sub>0</sub> = 0")}</th><th>Radius ${m("R")}</th></tr></thead>
+              <tbody>
+                <tr><td>${m("e<sup>x</sup>")}</td><td>${m("1 + x + " + frac("x<sup>2</sup>", "2!") + " + " + frac("x<sup>3</sup>", "3!") + " + …")}</td><td>${m("∞")}</td></tr>
+                <tr><td>${m("sin(x)")}</td><td>${m("x − " + frac("x<sup>3</sup>", "3!") + " + " + frac("x<sup>5</sup>", "5!") + " − …")}</td><td>${m("∞")}</td></tr>
+                <tr><td>${m("cos(x)")}</td><td>${m("1 − " + frac("x<sup>2</sup>", "2!") + " + " + frac("x<sup>4</sup>", "4!") + " − …")}</td><td>${m("∞")}</td></tr>
+                <tr><td>${m("ln(1 + x)")}</td><td>${m("x − " + frac("x<sup>2</sup>", "2") + " + " + frac("x<sup>3</sup>", "3") + " − " + frac("x<sup>4</sup>", "4") + " + …")}</td><td>${m("1")}</td></tr>
+                <tr><td>${m(frac("1", "1 − x"))}</td><td>${m("1 + x + x<sup>2</sup> + x<sup>3</sup> + …")} (geom. Reihe!)</td><td>${m("1")}</td></tr>
+                <tr><td>${m(frac("1", "1 + x<sup>2</sup>"))}</td><td>${m("1 − x<sup>2</sup> + x<sup>4</sup> − x<sup>6</sup> + …")}</td><td>${m("1")}</td></tr>
+              </tbody>
+            </table>
           `
         },
         {
-          title: "Zum Ausprobieren im Unterricht",
+          title: "Durchgerechnetes Beispiel: sin(1) von Hand berechnen!",
+          html: `
+            ${example(
+              "Beispiel: Taylor-Polynom T₅(x) für f(x) = sin(x) um x₀ = 0",
+              `
+                <p><strong>1. Ableitungen an der Stelle ${m("x<sub>0</sub> = 0")}:</strong></p>
+                <p>${m("f(0) = 0")}, &nbsp; ${m("f′(0) = cos(0) = 1")}, &nbsp; ${m("f″(0) = 0")}, &nbsp; ${m("f‴(0) = −1")}, &nbsp; ${m("f<sup>(4)</sup>(0) = 0")}, &nbsp; ${m("f<sup>(5)</sup>(0) = +1")}.</p>
+                <p><strong>2. Einsetzen in die Taylor-Formel (${m("3! = 6")}, ${m("5! = 120")}):</strong></p>
+                ${block(`<span>T<sub>5</sub>(x) = x − ${frac("x<sup>3</sup>", "6")} + ${frac("x<sup>5</sup>", "120")}</span>`)}
+                <p><strong>3. Probe für ${m("x = 1")} (im Bogenmaß):</strong></p>
+                ${block(
+                  `<span>T<sub>5</sub>(1) = 1 − ${frac("1", "6")} + ${frac("1", "120")} = ${frac("101", "120")} ≈ <strong>0,84167</strong></span>`,
+                  `<span>Exakter Wert: &nbsp; sin(1) ≈ <strong>0,84147</strong> &nbsp;(Fehler nur 0,0002 — mit 3 Brüchen!)</span>`
+                )}
+              `
+            )}
+          `
+        },
+        {
+          title: "Das Geheimnis des Konvergenzradius — Komplexe Polstellen!",
+          html: `
+            <p>Manche Taylor-Reihen konvergieren nur innerhalb eines symmetrischen <strong>Konvergenzintervalls ${m("(x<sub>0</sub> − R ; x<sub>0</sub> + R)")}</strong> — außerhalb der roten Mauern explodiert ${m("T<sub>n</sub>(x)")} bei wachsendem ${m("n")}!</p>
+            <ul class="explain-list">
+              <li><strong>Bei ${m("ln(1 + x)")}:</strong> Bei ${m("x = −1")} liegt eine echte Definitionslücke (Polstelle). Der Abstand von ${m("x<sub>0</sub>")} dorthin ist ${m("R = 1 + x<sub>0</sub>")} — deshalb explodiert die Reihe symmetrisch auch rechts bei ${m("x<sub>0</sub> + R")}!</li>
+              <li><strong>Das Rätsel von ${m(frac("1", "1 + x<sup>2</sup>"))}:</strong> Auf ganz ${m("ℝ")} gibt es <em>keine einzige Polstelle</em> — die Kurve ist überall glatt! Trotzdem divergiert die Taylor-Reihe exakt ab ${m("|x − x<sub>0</sub>| &gt; R = " + sqrtOp("1 + x<sub>0</sub><sup>2</sup>"))}!</li>
+            </ul>
+            ${merksatz("Blick in die komplexen Zahlen ℂ", `Setzt man die imaginäre Einheit ${m("i")} (mit ${m("i<sup>2</sup> = −1")}) ein, wird der Nenner ${m("1 + (±i)<sup>2</sup> = 0")}! Der Satz des Pythagoras liefert genau den Abstand von ${m("x<sub>0</sub>")} auf der reellen Achse zu den unsichtbaren Polstellen ${m("±i")}: ${m("R = " + sqrtOp("x<sub>0</sub><sup>2</sup> + 1<sup>2</sup>"))}!`)}
+          `
+        },
+        {
+          title: "Physik-Näherungen & Entdeckungs-Aufträge",
           html: `
             <ul class="explain-list">
-              <li><strong>Tangenten-Brücke:</strong> Stelle bei <strong>sin(x)</strong> Grad n = 1 ein (das ist die bekannte Kleinwinkelnäherung sin(x) ≈ x aus der Physik!), dann erhöhe Schritt für Schritt auf n = 3, 5, 7, 11.</li>
-              <li><strong>Konvergenzmauer verschieben:</strong> Ziehe bei <strong>ln(1 + x)</strong> oder <strong>1/(1 + x²)</strong> den grünen Punkt x<sub>0</sub> nach rechts — beobachte, wie der Konvergenzradius R mitwächst!</li>
+              <li><strong>Kleinwinkelnäherung (Physik-Pendel!):</strong> Stelle bei ${m("sin(x)")} Grad ${m("n = 1")} ein ⇒ ${m("sin(x) ≈ x")}. Genau diese Tangenten-Näherung macht die Pendel-DGL in der Physik überhaupt erst geschlossen lösbar!</li>
+              <li><strong>Eulersche Identität ${m("e<sup>iπ</sup> + 1 = 0")}:</strong> Setzt man ${m("i·x")} in die Taylor-Reihe von ${m("e<sup>x</sup>")} ein, zerfällt sie auf wundersame Weise exakt in ${m("cos(x) + i·sin(x)")}!</li>
+              <li><strong>Mauer verschieben:</strong> Ziehe bei ${m("ln(1+x)")} oder ${m("1/(1+x²)")} den grünen Punkt ${m("x<sub>0</sub>")} nach rechts und sieh zu, wie der Konvergenzradius ${m("R")} mitwächst!</li>
             </ul>
           `
         }
@@ -767,37 +1247,64 @@
       ]
     },
 
-    // ------------------------------------------------------------------------
+    // ========================================================================
     // 6.4 Uni-Math: 3D-Chaos & Hopf-Bifurkation
-    // ------------------------------------------------------------------------
+    // ========================================================================
     "uni-chaos": {
       title: "3D-Chaos (Attraktoren) & Hopf-Bifurkation",
       phase: "Über den Tellerrand · Dynamische Systeme (Uni)",
       sections: [
         {
-          title: "Vom Schul-Wachstum zum Schmetterlingseffekt",
+          title: "Vom Schul-Wachstum zum deterministischen Chaos",
           html: `
-            <p>Im LK beschreiben Differentialgleichungen wie y′ = k·y einfaches Wachstum (1 Variable). Koppelt man jedoch <strong>drei nichtlineare Differentialgleichungen</strong> — wie der Meteorologe Edward Lorenz 1963 für Luftströmungen in der Atmosphäre — entsteht etwas völlig Neues: <strong>Deterministisches Chaos</strong>!</p>
-            <p>Obwohl jede Bahn zu 100 % eindeutig durch die Gleichungen festgelegt ist, führt schon eine winzige Änderung am Start (<strong>Δ<sub>0</sub> = 0,002</strong> zwischen Punkt A und B) nach kurzer Zeit zu völlig verschiedenen Zukünften.</p>
+            <p>In der Schule beschreiben Differentialgleichungen wie ${m("f′ = k·f")} einfache, vorhersagbare Entwicklungen einer einzelnen Größe. Koppelt man jedoch <strong>drei nichtlineare Differentialgleichungen</strong>, kann etwas völlig Überraschendes entstehen: <strong>Deterministisches Chaos</strong>!</p>
+            ${merksatz("Kein Zufall, sondern extreme Empfindlichkeit!", "Die Gleichungen des Lorenz- oder Aizawa-Systems enthalten keinerlei Zufallsgenerator — jeder Zustand ist eindeutig bestimmt. Dennoch verdoppelt sich eine winzige Messungenauigkeit (hier Δ₀ = 0,002) immer wieder exponentiell, bis zwei Zwillingspunkte auf völlig verschiedenen Bahnen landen (Schmetterlingseffekt)!")}
           `
         },
         {
-          title: "Seltsame Attraktoren (Lorenz & Aizawa)",
+          title: "Formelsammlung: Lorenz, Aizawa, Lyapunov & Hopf",
           html: `
-            <ul class="explain-list">
-              <li><strong>Lorenz-Schmetterling:</strong> Die Trajektorie verlässt den begrenzten 3D-Bereich nie, schneidet sich aber auch nie selbst und wechselt unvorhersagbar zwischen beiden „Flügeln“.</li>
-              <li><strong>Aizawa-Attraktor:</strong> Ein geometrisch faszinierender 3D-Torus mit zentralem Wirbelkanal — drehe das Modell per 1× Pinch und schaue direkt in den Tunnel hinein!</li>
-              <li><strong>Wettervorhersage:</strong> Genau deshalb sind Wetterberichte über ~10–14 Tage hinaus prinzipiell begrenzt — selbst mit beliebig schnellen Supercomputern.</li>
-            </ul>
+            <div class="explain-subhead">Lorenz-System (1963 · Wetter-Konvektion)</div>
+            ${block(
+              `<span>x′ = σ(y − x), &nbsp;&nbsp; y′ = x(ρ − z) − y, &nbsp;&nbsp; z′ = xy − βz</span>`,
+              `<span>Klassische Parameter: &nbsp; σ = 10, &nbsp; ρ = 28, &nbsp; β = ${frac("8", "3")}</span>`
+            )}
+            <div class="explain-subhead">Exponentielles Auseinanderlaufen (Lyapunov-Exponent λ)</div>
+            ${block(
+              `<span>Δ(t) ≈ Δ<sub>0</sub> · e<sup>λ·t</sup> &nbsp;&nbsp;(λ &gt; 0 ⇒ chaotisches System!)</span>`
+            )}
+            <div class="explain-subhead">Hopf-Bifurkation (2D-Normalform)</div>
+            ${block(
+              `<span>x′ = μx − y − x(x<sup>2</sup> + y<sup>2</sup>), &nbsp;&nbsp; y′ = x + μy − y(x<sup>2</sup> + y<sup>2</sup>)</span>`,
+              `<span>In Polarkoordinaten (r, φ): &nbsp; <strong>r′ = r · (μ − r<sup>2</sup>)</strong>, &nbsp;&nbsp; φ′ = 1</span>`
+            )}
           `
         },
         {
-          title: "2D-Vektorfeld & Hopf-Bifurkation",
+          title: "Durchgerechnetes Beispiel: Warum entsteht bei μ > 0 ein Kreis?",
           html: `
-            <p>Im 3. Tab siehst du ein 2D-Strömungsfeld mit dem Kipppunkt-Parameter <strong>μ</strong>:</p>
+            ${example(
+              "Analyse der Hopf-Bifurkation über Polarkoordinaten r′ = r(μ − r²)",
+              `
+                <p>Da ${m("φ′ = 1")} ist, dreht sich jeder Punkt mit konstanter Winkelgeschwindigkeit gegen den Uhrzeigersinn. Der Abstand ${m("r(t) ≥ 0")} zum Ursprung folgt der 1D-DGL ${m("r′ = r · (μ − r<sup>2</sup>)")}:</p>
+                <ul class="explain-list">
+                  <li><strong>Fall 1 (${m("μ ≤ 0")}):</strong> Für jedes ${m("r &gt; 0")} gilt ${m("μ − r<sup>2</sup> &lt; 0 ⇒ r′ &lt; 0")}. Der Radius schrumpft immer gegen ${m("0")} ⇒ <strong>stabile Spiralsenke</strong> in ${m("(0 | 0)")}!</li>
+                  <li><strong>Fall 2 (${m("μ &gt; 0")}):</strong> ${m("r′ = 0")} liefert neben ${m("r = 0")} die neue Lösung <strong>${m("r* = " + sqrtOp("μ"))}</strong>!
+                    <br>• Innen (${m("0 &lt; r &lt; " + sqrtOp("μ"))}): ${m("r′ &gt; 0")} → Spirale läuft <em>nach außen</em> zum Kreis!
+                    <br>• Außen (${m("r &gt; " + sqrtOp("μ"))}): ${m("r′ &lt; 0")} → Spirale läuft <em>nach innen</em> zum Kreis!</li>
+                </ul>
+                <p>Bei <strong>${m("μ = 0")}</strong> kippt das System qualitativ um — aus einem stillen Ruhezustand wird ein <strong>stabiler Grenzzyklus</strong> mit Radius ${m("r = " + sqrtOp("μ"))}!</p>
+              `
+            )}
+          `
+        },
+        {
+          title: "Bedeutung in Wetter, Biologie & Technik",
+          html: `
             <ul class="explain-list">
-              <li><strong>μ ≤ 0 (Stabile Senke):</strong> Alle Partikel strudeln in den Ruhezustand (0 | 0) — Schwingungen sterben aus.</li>
-              <li><strong>μ &gt; 0 (Hopf-Bifurkation!):</strong> Der Ursprung wird instabil und es entsteht schlagartig ein <strong>stabiler Grenzzyklus</strong> (grüner Kreis r = √μ) — ein Modell für Herzschlag, Neuronenfeuer, Geigensaiten oder Flügelflattern!</li>
+              <li><strong>Wettervorhersage-Horizont:</strong> Da Messstationen Temperatur &amp; Druck nie exakt bis auf unendlich viele Nachkommastellen kennen, ist detailliertes Wetter wegen ${m("λ &gt; 0")} prinzipiell nur ca. 10–14 Tage vorhersagbar (Klima als <em>Statistik des Attraktors</em> dagegen schon!).</li>
+              <li><strong>Hopf-Bifurkationen in Natur &amp; Technik:</strong> Entstehung von Herzschlägen, periodischem Feuern von Nervenzellen, Räuber-Beute-Zyklen, dem Klang einer gestrichenen Geigensaite oder gefährlichem Flügelflattern bei Flugzeugen.</li>
+              <li><strong>Seltsame Attraktoren:</strong> Die Bahnen bleiben in einem endlichen 3D-Raum gefangen, wiederholen sich aber niemals und besitzen eine <em>fraktale Dimension</em> (beim Lorenz-Attraktor ≈ 2,06!).</li>
             </ul>
           `
         },
@@ -805,8 +1312,9 @@
           title: "Zum Ausprobieren im Unterricht",
           html: `
             <ul class="explain-list">
-              <li><strong>Schmetterlingseffekt live:</strong> Tippe auf <em>Neu starten (Δ₀ = 0,002)</em> — erst fliegen der grüne Punkt A und der rote Punkt B exakt aufeinander, plötzlich springt einer auf den anderen Flügel!</li>
-              <li><strong>Kipppunkt auslösen:</strong> Im Modus <em>Hopf-Bifurkation</em> den Regler μ von −0,5 langsam über 0 ziehen und per Pinch neue Partikel ins Feld setzen!</li>
+              <li><strong>Schmetterlingseffekt stoppen &amp; starten:</strong> Tippe auf <strong>Neu starten (Δ₀ = 0,002)</strong> und schaue rechts auf die Kennzahl „Verstärkung Δ / Δ₀“ — sekundenlang kleben A und B aufeinander, dann schnellt der Abstand explosionsartig auf über 10.000× hoch!</li>
+              <li><strong>Aizawa-Tunnel erkunden:</strong> Schalte auf <em>Aizawa (3D-Torus)</em> und drehe ihn per Pinch so, dass du von oben direkt in den Wirbelkanal schaust.</li>
+              <li><strong>Kipppunkt live erleben:</strong> Im Modus <em>Hopf-Bifurkation</em> erst ${m("μ = −0,4")} wählen, Partikel per Pinch aussetzen (alle verschwinden in der Mitte) — dann ${m("μ")} langsam über ${m("0")} ins Positive ziehen!</li>
             </ul>
           `
         }
