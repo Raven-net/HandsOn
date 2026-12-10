@@ -2,9 +2,9 @@
 <html lang="de" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Analysis-Gestenlabor — Oberstufe Niedersachsen (eA / LK &amp; Jg. 11)</title>
-  <link rel="stylesheet" href="css/analysis.css?v=20261210-1" />
+  <link rel="stylesheet" href="css/analysis.css?v=20261210-2" />
 </head>
 <body>
   <!-- Unsichtbares Kamera-Sensor-Element: wird NIEMALS angezeigt (Datenschutz / Smartboard) -->
@@ -29,9 +29,9 @@
         </svg>
         <span class="brand-title">Themen</span>
       </button>
-      <button id="btn-tracking-status" class="status-pill" type="button" title="Kamera-Tracking starten oder Status prüfen">
-        <span class="status-dot" id="tracking-dot"></span>
-        <span id="tracking-label">Bereit</span>
+      <button id="btn-tracking-status" class="status-pill" type="button" title="Touch / Maus aktiv · Tippen zum Starten des Hand-Trackings (kein Kamerabild)" aria-label="Hand-Tracking Status">
+        <span class="status-dot" id="tracking-dot-1"></span>
+        <span class="status-dot hidden" id="tracking-dot-2"></span>
       </button>
     </div>
 
@@ -45,7 +45,7 @@
           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
         </svg>
-        <span>Erläuterungen</span>
+        <span class="explain-btn-text">Erläuterungen</span>
         <span class="chevron">▾</span>
       </button>
 
@@ -148,6 +148,10 @@
     </div>
 
     <div id="explain-body" class="explain-body" role="region" aria-label="Aufklappbare Erläuterungsabschnitte"></div>
+
+    <div id="explain-scroll-hint" class="explain-scroll-hint hidden">
+      <span>↕ Per Finger-Pinch auf Text ziehen oder ▲ / ▼ halten zum Scrollen</span>
+    </div>
 
     <div id="explain-footer" class="explain-footer"></div>
   </aside>
@@ -257,25 +261,25 @@
   </section>
 
   <!-- Modulare Skripte -->
-  <script src="js/core.js?v=20261210-1"></script>
-  <script src="js/hand-tracker.js?v=20261210-1"></script>
-  <script src="js/explanations.js?v=20261210-1"></script>
+  <script src="js/core.js?v=20261210-2"></script>
+  <script src="js/hand-tracker.js?v=20261210-2"></script>
+  <script src="js/explanations.js?v=20261210-2"></script>
   <!-- Themengebiet 1: Grundlagen Differentialrechnung (Jg. 11) -->
-  <script src="js/modules/diff-basics.js?v=20261210-1"></script>
-  <script src="js/modules/curve-sketch.js?v=20261210-1"></script>
+  <script src="js/modules/diff-basics.js?v=20261210-2"></script>
+  <script src="js/modules/curve-sketch.js?v=20261210-2"></script>
   <!-- Themengebiet 2: e-Funktion & Funktionsscharen (Q-Phase eA) -->
-  <script src="js/modules/exp-log.js?v=20261210-1"></script>
-  <script src="js/modules/param-family.js?v=20261210-1"></script>
+  <script src="js/modules/exp-log.js?v=20261210-2"></script>
+  <script src="js/modules/param-family.js?v=20261210-2"></script>
   <!-- Themengebiet 3: Integralrechnung (Q-Phase eA) -->
-  <script src="js/modules/integral-hdi.js?v=20261210-1"></script>
-  <script src="js/modules/integral-apps.js?v=20261210-1"></script>
+  <script src="js/modules/integral-hdi.js?v=20261210-2"></script>
+  <script src="js/modules/integral-apps.js?v=20261210-2"></script>
   <!-- Themengebiet 4: Rotationskörper & Extremwertprobleme (Q-Phase eA) -->
-  <script src="js/modules/rotation3d.js?v=20261210-1"></script>
-  <script src="js/modules/optimization.js?v=20261210-1"></script>
+  <script src="js/modules/rotation3d.js?v=20261210-2"></script>
+  <script src="js/modules/optimization.js?v=20261210-2"></script>
   <!-- Themengebiet 5: Wachstumsmodelle & Trassierung (Q-Phase eA) -->
-  <script src="js/modules/growth-ode.js?v=20261210-1"></script>
-  <script src="js/modules/reconstruction.js?v=20261210-1"></script>
+  <script src="js/modules/growth-ode.js?v=20261210-2"></script>
+  <script src="js/modules/reconstruction.js?v=20261210-2"></script>
   <!-- Hauptsteuerung -->
-  <script src="js/app.js?v=20261210-1"></script>
+  <script src="js/app.js?v=20261210-2"></script>
 </body>
 </html>

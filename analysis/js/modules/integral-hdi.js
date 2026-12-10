@@ -1,6 +1,6 @@
 /* ============================================================================
- * Modul 3.1: Ober-/Untersumme, Riemann & Hauptsatz (HDI) (Q-Phase eA / LK)
- * - Untersumme U_n, Obersumme O_n, Mittelpunktsumme & exaktes Integral
+ * Modul 3.1: Ober-, Untersumme & Hauptsatz (HDI) (Q-Phase eA / LK)
+ * - Eigenständige Darstellung für Untersumme U_n, Obersumme O_n, Beide & Exakt
  * - Orientierter Flächeninhalt (blau/rot) vs. absoluter Flächeninhalt ∫|f|dx
  * - Synchroner 2. Graph für Integralfunktion I_a(x) = ∫_a^x f(t)dt & F(x) + C
  * - Direkte Pinch-Grenzen a und b auf der x-Achse + Regler für n und C
@@ -72,7 +72,7 @@
     b: 2.2,
     n: 8,
     constC: 0.0,
-    sumMode: "darboux", // "darboux" (U_n & O_n) | "mid" | "exact"
+    sumMode: "lower", // "lower" (Untersumme U_n) | "upper" (Obersumme O_n) | "both" (U_n & O_n) | "exact"
     showHDI: true,
     width: 1280,
     height: 720,
@@ -239,10 +239,11 @@
           }
         })),
         { sep: true },
-        { id: "ih-darb", label: "U_n & O_n", active: state.sumMode === "darboux", action: () => { state.sumMode = "darboux"; } },
-        { id: "ih-mid", label: "Mittelpunkt", active: state.sumMode === "mid", action: () => { state.sumMode = "mid"; } },
-        { id: "ih-ex", label: "Exakte Fläche", active: state.sumMode === "exact", action: () => { state.sumMode = "exact"; } },
-        { id: "ih-hdi", label: "HDI: I_a(x)", active: state.showHDI, action: () => { state.showHDI = !state.showHDI; } },
+        { id: "ih-lower", label: "Untersumme", active: state.sumMode === "lower", action: () => { state.sumMode = "lower"; } },
+        { id: "ih-upper", label: "Obersumme", active: state.sumMode === "upper", action: () => { state.sumMode = "upper"; } },
+        { id: "ih-both", label: "U_n & O_n", active: state.sumMode === "both", action: () => { state.sumMode = "both"; } },
+        { id: "ih-ex", label: "Exakt", active: state.sumMode === "exact", action: () => { state.sumMode = "exact"; } },
+        { id: "ih-hdi", label: "HDI", active: state.showHDI, action: () => { state.showHDI = !state.showHDI; } },
         { sep: true },
         { id: "reset", label: "Reset", active: false, action: (w, h) => resetMod(w, h) }
       ];
@@ -334,34 +335,41 @@
             const x2 = vpF.toPxX(r.x2);
             const rw = Math.max(1, x2 - x1);
 
-            if (state.sumMode === "darboux") {
-              // Obersummen-Umriss (amber/dashed) & Untersummen-Füllung
+            if (state.sumMode === "lower") {
+              // Eigenständige Untersumme U_n (Minimum je Teilintervall)
+              const pyU = vpF.toPxY(r.yMin);
+              const uCol = r.yMin >= 0 ? theme.fn : theme.rose;
+              ctx.fillStyle = ML.hexToRgba(uCol, 0.30);
+              ctx.strokeStyle = ML.hexToRgba(uCol, 0.88);
+              ctx.lineWidth = 1.4;
+              ctx.fillRect(x1, Math.min(y0, pyU), rw, Math.abs(y0 - pyU));
+              ctx.strokeRect(x1, Math.min(y0, pyU), rw, Math.abs(y0 - pyU));
+            } else if (state.sumMode === "upper") {
+              // Eigenständige Obersumme O_n (Maximum je Teilintervall)
+              const pyO = vpF.toPxY(r.yMax);
+              const oCol = r.yMax >= 0 ? theme.amber : theme.rose;
+              ctx.fillStyle = ML.hexToRgba(oCol, 0.26);
+              ctx.strokeStyle = ML.hexToRgba(oCol, 0.90);
+              ctx.lineWidth = 1.4;
+              ctx.fillRect(x1, Math.min(y0, pyO), rw, Math.abs(y0 - pyO));
+              ctx.strokeRect(x1, Math.min(y0, pyO), rw, Math.abs(y0 - pyO));
+            } else {
+              // Beide (U_n & O_n) zur Einschachtelung
               const pyO = vpF.toPxY(r.yMax);
               const pyU = vpF.toPxY(r.yMin);
 
-              // Obersumme
-              ctx.fillStyle = ML.hexToRgba(theme.amber, 0.13);
-              ctx.strokeStyle = ML.hexToRgba(theme.amber, 0.72);
-              ctx.lineWidth = 1.1;
+              ctx.fillStyle = ML.hexToRgba(theme.amber, 0.14);
+              ctx.strokeStyle = ML.hexToRgba(theme.amber, 0.78);
+              ctx.lineWidth = 1.15;
               ctx.fillRect(x1, Math.min(y0, pyO), rw, Math.abs(y0 - pyO));
               ctx.strokeRect(x1, Math.min(y0, pyO), rw, Math.abs(y0 - pyO));
 
-              // Untersumme
               const uCol = r.yMin >= 0 ? theme.fn : theme.rose;
               ctx.fillStyle = ML.hexToRgba(uCol, 0.30);
-              ctx.strokeStyle = ML.hexToRgba(uCol, 0.80);
-              ctx.lineWidth = 1.2;
+              ctx.strokeStyle = ML.hexToRgba(uCol, 0.84);
+              ctx.lineWidth = 1.25;
               ctx.fillRect(x1, Math.min(y0, pyU), rw, Math.abs(y0 - pyU));
               ctx.strokeRect(x1, Math.min(y0, pyU), rw, Math.abs(y0 - pyU));
-            } else {
-              // Mittelpunktsregel
-              const pyM = vpF.toPxY(r.yMid);
-              const col = r.yMid >= 0 ? theme.emerald : theme.rose;
-              ctx.fillStyle = ML.hexToRgba(col, 0.28);
-              ctx.strokeStyle = ML.hexToRgba(col, 0.85);
-              ctx.lineWidth = 1.2;
-              ctx.fillRect(x1, Math.min(y0, pyM), rw, Math.abs(y0 - pyM));
-              ctx.strokeRect(x1, Math.min(y0, pyM), rw, Math.abs(y0 - pyM));
             }
           }
         });
@@ -488,11 +496,17 @@
 
     getLiveExplanation() {
       const c = computeSums();
+      const modeName =
+        state.sumMode === "lower"
+          ? `Untersumme U_${Math.round(state.n)} = ${ML.fmt(c.uSum, 2)}`
+          : state.sumMode === "upper"
+            ? `Obersumme O_${Math.round(state.n)} = ${ML.fmt(c.oSum, 2)}`
+            : `U_${Math.round(state.n)} = ${ML.fmt(c.uSum, 2)} ≤ ∫f(x)dx = ${ML.fmt(c.exact, 2)} ≤ O_${Math.round(state.n)} = ${ML.fmt(c.oSum, 2)}`;
       const diffArea = Math.abs(c.absArea - Math.abs(c.exact));
       if (diffArea > 0.12) {
-        return `Achtung Vorzeichenwechsel in [${ML.fmt(state.a, 2)}; ${ML.fmt(state.b, 2)}]: Orientiertes Integral = ${ML.fmt(c.exact, 2)}, aber geometrische Fläche ∫|f|dx = ${ML.fmt(c.absArea, 2)}!`;
+        return `${modeName} · Achtung Vorzeichenwechsel in [${ML.fmt(state.a, 2)}; ${ML.fmt(state.b, 2)}]: Integral = ${ML.fmt(c.exact, 2)}, geometrische Fläche ∫|f|dx = ${ML.fmt(c.absArea, 2)}!`;
       }
-      return `Mit n = ${Math.round(state.n)} Streifen gilt U_n = ${ML.fmt(c.uSum, 2)} ≤ ∫f(x)dx = ${ML.fmt(c.exact, 2)} ≤ O_n = ${ML.fmt(c.oSum, 2)}. Die Tangentensteigung von I_a bei b ist f(b) = ${ML.fmt(getFn().f(state.b), 2)}.`;
+      return `Aktive Ansicht: ${modeName} (exaktes Integral: ${ML.fmt(c.exact, 2)}). Die Tangentensteigung von I_a bei b ist f(b) = ${ML.fmt(getFn().f(state.b), 2)}.`;
     },
 
     onPointerDown(x, y) {

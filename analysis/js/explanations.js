@@ -311,24 +311,23 @@
         }
       ],
       related: [
-        { id: "integral-apps", label: "Weiter: Flächen, Mittelwert & Uneigentlich →" },
+        { id: "integral-apps", label: "Weiter: Flächen & Uneigentliche Integrale →" },
         { id: "diff-basics", label: "Grundlagen: Ableitungsbegriff (Jg. 11) →" }
       ]
     },
 
     // ------------------------------------------------------------------------
-    // 3.2 Flächen zwischen Graphen, Mittelwert & Uneigentliche Integrale (eA)
+    // 3.2 Flächen zwischen Graphen & Uneigentliche Integrale (eA)
     // ------------------------------------------------------------------------
     "integral-apps": {
-      title: "Flächen, Mittelwert & Uneigentliche Integrale",
+      title: "Flächen & Uneigentliche Integrale",
       phase: "Q-Phase (eA / LK) · Niedersachsen",
       sections: [
         {
-          title: "Anschauliche Idee der drei Anwendungen",
+          title: "Anschauliche Idee der beiden Anwendungen",
           html: `
             <p><strong>1. Fläche zwischen zwei Graphen:</strong> Die Höhe jedes Streifens ist die Differenz |f(x) − g(x)|. Ob die Fläche ober- oder unterhalb der x-Achse liegt, spielt dabei keine Rolle — nur <strong>Schnittstellen</strong> müssen getrennt werden.</p>
-            <p><strong>2. Mittelwert einer Funktion:</strong> Das Rechteck mit Breite (b − a) und Höhe <strong>ȳ</strong> hat exakt dieselbe orientierte Fläche wie der Graph von f über [a; b].</p>
-            <p><strong>3. Uneigentliche Integrale (eA):</strong> Kann eine <em>unendlich lange</em> (oder an einer Polstelle unendlich hohe) Fläche trotzdem einen <strong>endlichen Flächeninhalt</strong> besitzen? Ziehe z → ∞ (bzw. ε → 0) per Pinch!</p>
+            <p><strong>2. Uneigentliche Integrale (eA):</strong> Kann eine <em>unendlich lange</em> (oder an einer Polstelle unendlich hohe) Fläche trotzdem einen <strong>endlichen Flächeninhalt</strong> besitzen? Ziehe z → ∞ (bzw. ε → 0) per Pinch!</p>
           `
         },
         {
@@ -336,8 +335,6 @@
           html: `
             <div class="math-block">
               <span>A = ${intOp("a", "b")} |f(x) − g(x)| dx</span>
-              <span>&nbsp;·&nbsp;</span>
-              <span>ȳ = ${frac("1", "b − a")} ${intOp("a", "b")} f(x) dx</span>
             </div>
             <div class="math-block">
               <span>${intOp("1", "∞")} ${frac("1", "x<sup>p</sup>")} dx = ${lim("z → ∞")} ${intOp("1", "z")} x<sup>−p</sup> dx = ${frac("1", "p − 1")} &nbsp;(konvergent genau für <strong>p &gt; 1</strong>!)</span>
@@ -366,8 +363,7 @@
               <strong>Vergleich 1/x vs. 1/x<sup>2</sup>:</strong> Beide Funktionen fallen gegen 0 für x → ∞! Trotzdem divergiert ∫<sub>1</sub><sup>∞</sup> 1/x dx = lim ln(z) = ∞, während ∫<sub>1</sub><sup>∞</sup> 1/x<sup>2</sup> dx = 1 endlich bleibt. Teste den Regler <strong>p</strong> rund um p = 1!
             </div>
             <ul class="explain-list">
-              <li><strong>Zwischen zwei Graphen:</strong> Schneiden sich f und g innerhalb von [a; b], ohne Betragstriche integrieren führt zur falschen gegenseitigen Aufhebung!</li>
-              <li><strong>Mittelwert im Sachkontext:</strong> „Durchschnittliche Zuflussrate / Temperatur im Zeitraum [a; b]“ ist stets der Integral-Mittelwert ȳ.</li>
+              <li><strong>Zwischen zwei Graphen:</strong> Schneiden sich f und g innerhalb von [a; b], führt Integrieren ohne Betragstriche zur falschen gegenseitigen Aufhebung!</li>
             </ul>
           `
         }

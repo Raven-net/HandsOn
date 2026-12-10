@@ -79,6 +79,8 @@
       hoveringUI: false,
       hoveredButton: null,
       lastUiClickMs: -9999,
+      scrollDrag: { active: false, el: null, lastY: 0 },
+      holdScroll: { active: false, dir: 0, el: null },
       openness: 1,
       nearEdge: false,
       roleTag: "",
@@ -169,6 +171,8 @@
         h.consumedByUI = false;
         h.hoveringUI = false;
         h.hoveredButton = null;
+        h.scrollDrag = { active: false, el: null, lastY: 0 };
+        h.holdScroll = { active: false, dir: 0, el: null };
       });
     }
 
@@ -377,23 +381,73 @@
       }
     }
 
-    // Air-Pinch Button-Hover & -Klick + Panel-Abschirmung (z.B. offenes Erläuterungs-Dropdown)
-    processUIInteraction(buttons, blockingPanels, nowMs, theme) {
+    // Air-Pinch Button-Hover/-Klick, Direktes Pinch-Drag-Scrollen & Halte-Scrollen
+    processUIInteraction(buttons, blockingPanels, scrollContainers, nowMs, dt, theme) {
+      // Abwärtskompatibilität falls alter Aufruf ohne scrollContainers/dt erfolgt
+      if (typeof scrollContainers === "number") {
+        theme = dt;
+        nowMs = scrollContainers;
+        scrollContainers = [];
+        dt = 0.016;
+      }
       const hoveredSet = new Set();
+      const activeScrollEls = new Set();
 
       for (const hand of this.hands) {
         hand.hoveringUI = false;
         hand.hoveredButton = null;
 
-        if (!hand.present) continue;
+        if (!hand.present) {
+          hand.scrollDrag.active = false;
+          hand.scrollDrag.el = null;
+          hand.holdScroll.active = false;
+          continue;
+        }
+
+        const px = hand.pinchPos.x;
+        const py = hand.pinchPos.y;
+
+        // 1. Laufendes Pinch-Drag-Scrollen fortsetzen (Text mit Fingern ziehen!)
+        if (hand.scrollDrag.active) {
+          if (hand.pinching && hand.scrollDrag.el) {
+            const dy = py - hand.scrollDrag.lastY;
+            hand.scrollDrag.lastY = py;
+            hand.scrollDrag.el.scrollTop -= dy * 1.5;
+            activeScrollEls.add(hand.scrollDrag.el);
+            hand.consumedByUI = true;
+            hand.activePinch = false;
+            hand.hoveringUI = true;
+            hand.roleTag = "Pinch · Scrollen";
+            hand.roleColor = theme.accent;
+            continue;
+          } else {
+            hand.scrollDrag.active = false;
+            hand.scrollDrag.el = null;
+          }
+        }
+
+        // 2. Laufendes Halte-Scrollen auf ▲ / ▼ Buttons
+        if (hand.holdScroll.active) {
+          if (hand.pinching && hand.holdScroll.el) {
+            hand.holdScroll.el.scrollTop += hand.holdScroll.dir * 380 * Math.max(0.008, dt || 0.016);
+            activeScrollEls.add(hand.holdScroll.el);
+            hand.consumedByUI = true;
+            hand.activePinch = false;
+            hand.hoveringUI = true;
+            hand.roleTag = hand.holdScroll.dir < 0 ? "Scrollt hoch" : "Scrollt runter";
+            hand.roleColor = theme.accent;
+            continue;
+          } else {
+            hand.holdScroll.active = false;
+            hand.holdScroll.el = null;
+          }
+        }
 
         // Bereits aktives Canvas-Drag nicht unterbrechen
         if (hand.pinching && !hand.pinchJustPressed && !hand.consumedByUI) {
           continue;
         }
 
-        const px = hand.pinchPos.x;
-        const py = hand.pinchPos.y;
         const pad = 7;
 
         let hitBtn = null;
@@ -417,10 +471,13 @@
           hoveredSet.add(hitBtn);
           hand.hoveringUI = true;
           hand.hoveredButton = hitBtn;
-          hand.roleTag = hand.pinching ? "Geklickt" : "Pinch · Klick";
+          const scrollDir = hitBtn.dataset && hitBtn.dataset.scrollDir;
+          hand.roleTag = scrollDir
+            ? (hand.pinching ? "Scrollt…" : "Pinch · Halten")
+            : (hand.pinching ? "Geklickt" : "Pinch · Klick");
           hand.roleColor = theme.accent;
 
-          if (hand.pinchJustPressed && nowMs - hand.lastUiClickMs > 300) {
+          if (hand.pinchJustPressed && nowMs - hand.lastUiClickMs > 280) {
             hand.consumedByUI = true;
             hand.activePinch = false;
             hand.lastUiClickMs = nowMs;
@@ -430,24 +487,68 @@
             this.spawnClickRipple(px, py, theme.accent);
             ML.audio.playTick(620, 0.055);
             hitBtn.click();
-          }
-        } else if (blockingPanels && blockingPanels.length > 0) {
-          // Wenn Hand über einem geöffneten Dropdown-Panel schwebt, Canvas darunter abschirmen
-          for (const panel of blockingPanels) {
-            const rect = panel.getBoundingClientRect();
-            if (rect.width === 0 || rect.height === 0) continue;
-            if (px >= rect.left - 8 && px <= rect.right + 8 && py >= rect.top - 8 && py <= rect.bottom + 8) {
-              hand.hoveringUI = true;
-              if (hand.pinchJustPressed) {
-                hand.consumedByUI = true;
-                hand.activePinch = false;
+
+            // Bei Scroll-Buttons Halte-Scrollen aktivieren
+            if (scrollDir && scrollContainers && scrollContainers.length > 0) {
+              const targetId = hitBtn.dataset.scrollTarget;
+              const scEl = scrollContainers.find((el) => el.id === targetId) || scrollContainers[0];
+              if (scEl) {
+                hand.holdScroll = {
+                  active: true,
+                  dir: scrollDir === "up" ? -1 : 1,
+                  el: scEl
+                };
               }
-              break;
+            }
+          }
+        } else {
+          // Prüfe, ob Hand über einem scrollbaren Bereich (z.B. #explain-body) ist -> Pinch-Drag-Scroll!
+          let hitScrollEl = null;
+          if (scrollContainers && scrollContainers.length > 0) {
+            for (const scEl of scrollContainers) {
+              if (scEl.scrollHeight <= scEl.clientHeight + 2) continue;
+              const rect = scEl.getBoundingClientRect();
+              if (rect.width === 0 || rect.height === 0) continue;
+              if (px >= rect.left && px <= rect.right && py >= rect.top && py <= rect.bottom) {
+                hitScrollEl = scEl;
+                break;
+              }
+            }
+          }
+
+          if (hitScrollEl) {
+            hand.hoveringUI = true;
+            hand.roleTag = "Pinch · Scrollen";
+            hand.roleColor = theme.accent;
+            if (hand.pinchJustPressed) {
+              hand.consumedByUI = true;
+              hand.activePinch = false;
+              hand.scrollDrag = { active: true, el: hitScrollEl, lastY: py };
+              activeScrollEls.add(hitScrollEl);
+            }
+          } else if (blockingPanels && blockingPanels.length > 0) {
+            for (const panel of blockingPanels) {
+              const rect = panel.getBoundingClientRect();
+              if (rect.width === 0 || rect.height === 0) continue;
+              if (px >= rect.left - 8 && px <= rect.right + 8 && py >= rect.top - 8 && py <= rect.bottom + 8) {
+                hand.hoveringUI = true;
+                if (hand.pinchJustPressed) {
+                  hand.consumedByUI = true;
+                  hand.activePinch = false;
+                }
+                break;
+              }
             }
           }
         }
 
         hand.activePinch = hand.pinching && !hand.consumedByUI;
+      }
+
+      if (scrollContainers) {
+        for (const scEl of scrollContainers) {
+          if (scEl.classList) scEl.classList.toggle("pinch-scrolling", activeScrollEls.has(scEl));
+        }
       }
 
       for (let i = 0; i < buttons.length; i++) {

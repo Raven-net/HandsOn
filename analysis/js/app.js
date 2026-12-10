@@ -69,24 +69,24 @@
       modules: [
         {
           id: "integral-hdi",
-          short: "Riemann & HDI",
-          title: "Ober-/Untersumme & Hauptsatz (HDI)",
+          short: "Ober-/Untersumme",
+          title: "Ober-, Untersumme & Hauptsatz (HDI)",
           tag: "Q-Phase · eA",
-          desc: "Grenzen a, b & Streifenzahl n per Pinch steuern; U_n/O_n, orientierte Fläche vs. ∫|f|dx & Integralfunktion I_a(x)."
+          desc: "Untersumme U_n & Obersumme O_n einzeln oder zusammen steuern, Grenzen a, b verschieben & Integralfunktion I_a(x)."
         },
         {
           id: "integral-apps",
           short: "Flächen & Uneig.",
-          title: "Flächen, Mittelwert & Uneigentl. Integrale",
+          title: "Flächen & Uneigentliche Integrale",
           tag: "Q-Phase · eA / LK",
-          desc: "Fläche zwischen f & g, Mittelwert-Rechteck ȳ sowie Konvergenz/Divergenz uneigentlicher Integrale (p = 1!)."
+          desc: "Fläche zwischen f & g (mit Schnittpunkten) sowie Konvergenz/Divergenz uneigentlicher Integrale rund um p = 1."
         }
       ]
     },
     {
       id: "rot",
       num: 4,
-      short: "Rotation & Opt.",
+      short: "Rot. & Opt.",
       title: "Rotationskörper & Optimierung",
       phase: "Q-Phase (eA)",
       color: "#f97316",
@@ -110,7 +110,7 @@
     {
       id: "growth",
       num: 5,
-      short: "Wachstum & LGS",
+      short: "Wachstum",
       title: "Wachstums-DGL & Funktionsanpassung",
       phase: "Q-Phase (eA)",
       color: "#fbbf24",
@@ -178,11 +178,12 @@
   const explainTitleEl = document.getElementById("explain-title");
   const explainLiveTextEl = document.getElementById("explain-live-text");
   const explainBodyEl = document.getElementById("explain-body");
+  const explainScrollHintEl = document.getElementById("explain-scroll-hint");
   const explainFooterEl = document.getElementById("explain-footer");
 
   const btnTrackingStatus = document.getElementById("btn-tracking-status");
-  const trackingDotEl = document.getElementById("tracking-dot");
-  const trackingLabelEl = document.getElementById("tracking-label");
+  const trackingDot1El = document.getElementById("tracking-dot-1");
+  const trackingDot2El = document.getElementById("tracking-dot-2");
 
   const btnFreeze = document.getElementById("btn-freeze");
   const iconPause = document.getElementById("icon-pause");
@@ -293,6 +294,7 @@
         mod.resize(app.canvasW, app.canvasH);
       }
     }
+    if (app.explainOpen) updateExplainScrollHint();
   }
 
   window.addEventListener("resize", resizeCanvas);
@@ -388,22 +390,33 @@
     const btnUp = document.createElement("button");
     btnUp.type = "button";
     btnUp.className = "explain-mini-btn";
-    btnUp.title = "Nach oben scrollen";
-    btnUp.textContent = "↑";
-    btnUp.addEventListener("click", () => { explainBodyEl.scrollBy({ top: -140, behavior: "smooth" }); });
+    btnUp.dataset.scrollDir = "up";
+    btnUp.dataset.scrollTarget = "explain-body";
+    btnUp.title = "Nach oben scrollen (Pinch halten)";
+    btnUp.textContent = "▲";
+    btnUp.addEventListener("click", () => { explainBodyEl.scrollBy({ top: -150, behavior: "smooth" }); });
 
     const btnDn = document.createElement("button");
     btnDn.type = "button";
     btnDn.className = "explain-mini-btn";
-    btnDn.title = "Nach unten scrollen";
-    btnDn.textContent = "↓";
-    btnDn.addEventListener("click", () => { explainBodyEl.scrollBy({ top: 140, behavior: "smooth" }); });
+    btnDn.dataset.scrollDir = "down";
+    btnDn.dataset.scrollTarget = "explain-body";
+    btnDn.title = "Nach unten scrollen (Pinch halten)";
+    btnDn.textContent = "▼";
+    btnDn.addEventListener("click", () => { explainBodyEl.scrollBy({ top: 150, behavior: "smooth" }); });
 
     scrollGrp.appendChild(btnUp);
     scrollGrp.appendChild(btnDn);
     explainFooterEl.appendChild(scrollGrp);
 
     updateLiveExplanation();
+    requestAnimationFrame(updateExplainScrollHint);
+  }
+
+  function updateExplainScrollHint() {
+    if (!explainScrollHintEl) return;
+    const scrollable = explainBodyEl.scrollHeight > explainBodyEl.clientHeight + 4;
+    explainScrollHintEl.classList.toggle("hidden", !scrollable);
   }
 
   function updateLiveExplanation() {
@@ -701,17 +714,31 @@
 
   function updateTrackingPill() {
     if (!tracker.cameraActive) {
-      trackingDotEl.className = "status-dot";
-      trackingLabelEl.textContent = "Touch · Kamera";
+      btnTrackingStatus.classList.remove("cam-active", "cam-searching");
+      btnTrackingStatus.title = "Touch / Maus aktiv · Tippen zum Starten des Hand-Trackings (kein Kamerabild)";
+      trackingDot1El.className = "status-dot";
+      trackingDot2El.className = "status-dot hidden";
       return;
     }
     const count = tracker.getPresentHands().length;
-    if (count > 0) {
-      trackingDotEl.className = "status-dot active";
-      trackingLabelEl.textContent = count === 1 ? "Privatsphäre · 1 Hand" : "Privatsphäre · 2 Hände";
+    if (count >= 2) {
+      btnTrackingStatus.classList.add("cam-active");
+      btnTrackingStatus.classList.remove("cam-searching");
+      btnTrackingStatus.title = "Privatsphäre-Tracking aktiv (kein Kamerabild) · 2 Hände erkannt";
+      trackingDot1El.className = "status-dot active";
+      trackingDot2El.className = "status-dot active";
+    } else if (count === 1) {
+      btnTrackingStatus.classList.add("cam-active");
+      btnTrackingStatus.classList.remove("cam-searching");
+      btnTrackingStatus.title = "Privatsphäre-Tracking aktiv (kein Kamerabild) · 1 Hand erkannt";
+      trackingDot1El.className = "status-dot active";
+      trackingDot2El.className = "status-dot hidden";
     } else {
-      trackingDotEl.className = "status-dot searching";
-      trackingLabelEl.textContent = "Privatsphäre · Hände heben";
+      btnTrackingStatus.classList.remove("cam-active");
+      btnTrackingStatus.classList.add("cam-searching");
+      btnTrackingStatus.title = "Privatsphäre-Tracking aktiv (kein Kamerabild) · Hände heben";
+      trackingDot1El.className = "status-dot searching";
+      trackingDot2El.className = "status-dot hidden";
     }
   }
 
@@ -762,6 +789,7 @@
   function getInteractiveUIState() {
     const buttons = [];
     const blockingPanels = [];
+    const scrollContainers = [];
 
     const drawerOpen = topicDrawerEl.classList.contains("open");
     const helpOpen = helpPanelEl.classList.contains("open");
@@ -771,14 +799,24 @@
     if (drawerOpen) {
       topicDrawerEl.querySelectorAll("button").forEach((b) => buttons.push(b));
       blockingPanels.push(topicDrawerEl);
+      scrollContainers.push(topicDrawerEl);
     }
     if (helpOpen) {
       helpPanelEl.querySelectorAll("button").forEach((b) => buttons.push(b));
       blockingPanels.push(helpPanelEl);
+      scrollContainers.push(helpPanelEl);
     }
     if (explainOpen) {
-      explainDropdownEl.querySelectorAll("button").forEach((b) => buttons.push(b));
+      const bodyRect = explainBodyEl.getBoundingClientRect();
+      explainDropdownEl.querySelectorAll("button").forEach((b) => {
+        if (explainBodyEl.contains(b)) {
+          const r = b.getBoundingClientRect();
+          if (r.bottom < bodyRect.top + 4 || r.top > bodyRect.bottom - 4) return;
+        }
+        buttons.push(b);
+      });
       blockingPanels.push(explainDropdownEl);
+      scrollContainers.push(explainBodyEl);
     }
 
     // 2. Topbar immer bedienbar
@@ -804,7 +842,7 @@
       buttons.push(btnHudExplain);
     }
 
-    return { buttons, blockingPanels, drawerOpen };
+    return { buttons, blockingPanels, scrollContainers, drawerOpen };
   }
 
   function mainLoop(nowMs) {
@@ -825,7 +863,7 @@
     tracker.update(nowMs, dt, app.canvasW, app.canvasH);
 
     const ui = getInteractiveUIState();
-    tracker.processUIInteraction(ui.buttons, ui.blockingPanels, nowMs, theme);
+    tracker.processUIInteraction(ui.buttons, ui.blockingPanels, ui.scrollContainers, nowMs, dt, theme);
 
     const mod = getActiveModule();
     if (mod) {

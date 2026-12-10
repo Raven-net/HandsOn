@@ -1,8 +1,7 @@
 /* ============================================================================
- * Modul 3.2: Fläche zwischen Graphen, Mittelwert & Uneigentliche Integrale (eA)
+ * Modul 3.2: Fläche zwischen Graphen & Uneigentliche Integrale (Q-Phase eA)
  * - Modus 1: Fläche zwischen f(x) und g(x) (inkl. automatischer Schnittpunkte)
- * - Modus 2: Mittelwert einer Funktion ȳ = (1/(b-a))∫f(x)dx (flächengleiches Rechteck)
- * - Modus 3: Uneigentliche Integrale (Typ 1: ∫_1^z 1/x^p dx & e^-kx, Typ 2: Polstelle)
+ * - Modus 2: Uneigentliche Integrale (Typ 1: ∫_1^z 1/x^p dx & e^-kx, Typ 2: Polstelle)
  *            inkl. Live-Konvergenz-Diagramm A(z) bzw. A(ε)!
  * ========================================================================== */
 (function (global) {
@@ -12,15 +11,12 @@
   ML.modules = ML.modules || {};
 
   const state = {
-    mode: "improper", // "between" | "mean" | "improper"
+    mode: "improper", // "between" | "improper"
     // Between-Modus
     a: -1.8,
     b: 2.2,
     gSlope: 0.45,
     gOffset: 0.5,
-    // Mean-Modus
-    mA: 0.3,
-    mB: 4.8,
     // Improper-Modus
     impType: "power", // "power" (1/x^p auf [1,z]) | "exp" (e^-kx auf [0,z]) | "pole" (1/x^p auf [eps,1])
     pExp: 2.0,
@@ -35,7 +31,6 @@
 
   function fBetween(x) { return 2.8 - 0.45 * x * x; }
   function gBetween(x) { return state.gSlope * x + state.gOffset; }
-  function fMean(x) { return 1.85 + 1.25 * Math.sin(x * 1.05) + 0.12 * x; }
 
   // Schnittpunkte von 2.8 - 0.45 x² = m x + t  =>  0.45 x² + m x + (t - 2.8) = 0
   function getIntersections() {
@@ -76,7 +71,6 @@
       }
       return { converges: false, limit: Infinity, label: "Divergent (p ≤ 1) → +∞" };
     }
-    // pole
     if (p < 0.985) {
       const lim = 1 / (1 - p);
       return { converges: true, limit: lim, label: `Konvergent (p < 1) → ${ML.fmt(lim, 2)}` };
@@ -91,8 +85,6 @@
     state.b = 2.2;
     state.gSlope = 0.45;
     state.gOffset = 0.5;
-    state.mA = 0.3;
-    state.mB = 4.8;
     state.pExp = state.impType === "pole" ? 0.5 : 2.0;
     state.zMax = 8.0;
     state.eps = 0.08;
@@ -119,17 +111,6 @@
       const sliders = [
         { id: "slSlope", x: sliderStart, y: sliderY, w: sw, min: -1.4, max: 1.4, value: state.gSlope, label: "Steigung m von g(x)", valueText: `m = ${ML.fmt(state.gSlope, 2)}`, color: "#f97316" },
         { id: "slOff", x: sliderStart + sw + gapS, y: sliderY, w: sw, min: -1.2, max: 2.2, value: state.gOffset, label: "Achsenabschnitt t", valueText: `t = ${ML.fmt(state.gOffset, 2)}`, color: "#a78bfa" }
-      ];
-      return { vp, vpSub: null, aPx, bPx, sliders };
-    }
-
-    if (state.mode === "mean") {
-      const vp = ML.createViewport({ x: leftX, y: topY, w: totalW, h: totalH }, -0.4, 6.2, -0.4, 4.4);
-      const aPx = vp.toPx(state.mA, 0);
-      const bPx = vp.toPx(state.mB, 0);
-      const sliders = [
-        { id: "slMA", x: sliderStart, y: sliderY, w: sw, min: 0.0, max: 5.5, value: state.mA, label: "Untere Grenze a", valueText: `a = ${ML.fmt(state.mA, 2)}`, color: "#fbbf24" },
-        { id: "slMB", x: sliderStart + sw + gapS, y: sliderY, w: sw, min: 0.5, max: 5.9, value: state.mB, label: "Obere Grenze b", valueText: `b = ${ML.fmt(state.mB, 2)}`, color: "#34d399" }
       ];
       return { vp, vpSub: null, aPx, bPx, sliders };
     }
@@ -188,7 +169,7 @@
 
   const integralAppsModule = {
     id: "integral-apps",
-    name: "Flächen, Mittelwert & Uneigentl.",
+    name: "Flächen & Uneigentl. Integrale",
     grade: "Q-Phase (eA / LK)",
 
     init(w, h) {
@@ -209,20 +190,19 @@
         return [
           { key: "Pinch auf z / ε", val: "Grenze Richtung ∞ (bzw. Polstelle 0) ziehen" },
           { key: "Pinch auf Regler p", val: "Konvergenzgrenze p = 1 live überschreiten" },
-          { key: "Pinch oben", val: "Fläche zw. Graphen, Mittelwert & Uneigentl." }
+          { key: "Pinch oben", val: "Fläche zw. Graphen & Uneigentliche Integrale" }
         ];
       }
       return [
         { key: "Pinch auf a / b", val: "Intervallgrenzen direkt auf der x-Achse ziehen" },
-        { key: "Pinch auf Regler", val: "Gerade g(x) kippen oder Intervall justieren" },
-        { key: "Pinch oben", val: "Modus wechseln oder auf Schnittpunkte rasten" }
+        { key: "Pinch auf Regler", val: "Gerade g(x) kippen oder verschieben" },
+        { key: "Pinch oben", val: "Auf Schnittpunkte rasten oder Modus wechseln" }
       ];
     },
 
     getDockItems() {
       const items = [
         { id: "ia-bet", label: "Zwischen Graphen", active: state.mode === "between", action: () => { state.mode = "between"; } },
-        { id: "ia-mean", label: "Mittelwert ȳ", active: state.mode === "mean", action: () => { state.mode = "mean"; } },
         { id: "ia-imp", label: "Uneigentlich (eA)", active: state.mode === "improper", action: () => { state.mode = "improper"; } },
         { sep: true }
       ];
@@ -237,7 +217,7 @@
             if (pts.length === 2) { state.a = pts[0]; state.b = pts[1]; }
           }
         });
-      } else if (state.mode === "improper") {
+      } else {
         items.push(
           { id: "ia-pow", label: "∫₁^∞ 1/xᵖ", active: state.impType === "power", action: () => { state.impType = "power"; state.pExp = 2.0; state.zMax = 10; } },
           { id: "ia-exp", label: "∫₀^∞ e⁻ᵏˣ", active: state.impType === "exp", action: () => { state.impType = "exp"; state.pExp = 1.4; state.zMax = 8; } },
@@ -297,16 +277,14 @@
 
         const g = state.handGrab[s];
         if (g === "a") {
-          if (state.mode === "between") state.a = ML.clamp(vp.toMathX(hand.pinchPos.x), -3.4, 3.4);
-          else if (state.mode === "mean") state.mA = ML.clamp(vp.toMathX(hand.pinchPos.x), 0, state.mB - 0.35);
-          hand.roleTag = `a = ${ML.fmt(state.mode === "between" ? state.a : state.mA, 2)}`;
+          state.a = ML.clamp(vp.toMathX(hand.pinchPos.x), -3.4, 3.4);
+          hand.roleTag = `a = ${ML.fmt(state.a, 2)}`;
           hand.roleColor = theme.amber;
         } else if (g === "b") {
           if (state.mode === "between") state.b = ML.clamp(vp.toMathX(hand.pinchPos.x), -3.4, 3.4);
-          else if (state.mode === "mean") state.mB = ML.clamp(vp.toMathX(hand.pinchPos.x), state.mA + 0.35, 6.0);
           else if (state.impType === "pole") state.eps = ML.clamp(vp.toMathX(hand.pinchPos.x), 0.005, 0.7);
           else state.zMax = ML.clamp(vp.toMathX(hand.pinchPos.x), state.impType === "exp" ? 0.5 : 1.3, state.impType === "exp" ? 12 : 16);
-          hand.roleTag = state.mode === "improper" ? (state.impType === "pole" ? `ε = ${ML.fmt(state.eps, 3)}` : `z = ${ML.fmt(state.zMax, 1)}`) : `b = ${ML.fmt(state.mode === "between" ? state.b : state.mB, 2)}`;
+          hand.roleTag = state.mode === "improper" ? (state.impType === "pole" ? `ε = ${ML.fmt(state.eps, 3)}` : `z = ${ML.fmt(state.zMax, 1)}`) : `b = ${ML.fmt(state.b, 2)}`;
           hand.roleColor = theme.emerald;
         } else {
           const sl = sliders.find((x) => x.id === g);
@@ -314,11 +292,8 @@
             const val = ML.sliderValueFromX(hand.pinchPos.x, sl);
             if (g === "slSlope") state.gSlope = val;
             else if (g === "slOff") state.gOffset = val;
-            else if (g === "slMA") state.mA = Math.min(val, state.mB - 0.35);
-            else if (g === "slMB") state.mB = Math.max(val, state.mA + 0.35);
-            else if (g === "slP") {
-              state.pExp = Math.abs(val - 1.0) < 0.05 ? 1.0 : val;
-            } else if (g === "slZ") state.zMax = val;
+            else if (g === "slP") state.pExp = Math.abs(val - 1.0) < 0.05 ? 1.0 : val;
+            else if (g === "slZ") state.zMax = val;
             else if (g === "slEps") state.eps = val;
             hand.roleTag = sl.valueText;
             hand.roleColor = sl.color;
@@ -355,33 +330,7 @@
 
         ML.drawHandle(ctx, aPx.x, aPx.y, theme.amber, theme, { radius: 8.5, hovered: state.hoverKeys.has("a"), grabbed: state.handGrab[0] === "a" || state.handGrab[1] === "a" || state.pointerGrab === "a", label: `a = ${ML.fmt(state.a, 2)}`, labelDy: 22 });
         ML.drawHandle(ctx, bPx.x, bPx.y, theme.emerald, theme, { radius: 8.5, hovered: state.hoverKeys.has("b"), grabbed: state.handGrab[0] === "b" || state.handGrab[1] === "b" || state.pointerGrab === "b", label: `b = ${ML.fmt(state.b, 2)}`, labelDy: -22 });
-      } else if (state.mode === "mean") {
-        ML.drawCoordSystem(ctx, vp, theme, { title: "Mittelwert einer Funktion: ȳ = (1 / (b − a)) · ∫_a^b f(x) dx" });
-        const area = ML.simpson(fMean, state.mA, state.mB, 100);
-        const yMean = area / Math.max(0.05, state.mB - state.mA);
-
-        ML.fillAreaUnder(ctx, vp, fMean, state.mA, state.mB, theme.areaPos, theme.areaNeg);
-
-        // Flächengleiches Mittelwert-Rechteck
-        ML.clipViewport(ctx, vp, () => {
-          const x1 = vp.toPxX(state.mA);
-          const x2 = vp.toPxX(state.mB);
-          const y0 = vp.toPxY(0);
-          const ym = vp.toPxY(yMean);
-          ctx.fillStyle = theme.areaAmber;
-          ctx.strokeStyle = theme.amber;
-          ctx.lineWidth = 2.4;
-          ctx.fillRect(x1, ym, x2 - x1, y0 - ym);
-          ctx.strokeRect(x1, ym, x2 - x1, y0 - ym);
-
-          ML.drawPillLabel(ctx, (x1 + x2) * 0.5, ym - 16, `Mittelwert ȳ = ${ML.fmt(yMean, 2)}`, theme, theme.amber);
-        });
-
-        ML.plotFunction(ctx, vp, fMean, theme.fn, { width: 3.1 });
-        ML.drawHandle(ctx, aPx.x, aPx.y, theme.amber, theme, { radius: 8.5, hovered: state.hoverKeys.has("a"), grabbed: state.handGrab[0] === "a" || state.handGrab[1] === "a" || state.pointerGrab === "a", label: `a = ${ML.fmt(state.mA, 2)}`, labelDy: 22 });
-        ML.drawHandle(ctx, bPx.x, bPx.y, theme.emerald, theme, { radius: 8.5, hovered: state.hoverKeys.has("b"), grabbed: state.handGrab[0] === "b" || state.handGrab[1] === "b" || state.pointerGrab === "b", label: `b = ${ML.fmt(state.mB, 2)}`, labelDy: 22 });
       } else {
-        // Uneigentliche Integrale (links Graph, rechts Grenzwertverlauf A(z) / A(eps))
         const limInfo = getImproperLimit();
         const isPole = state.impType === "pole";
         const isExp = state.impType === "exp";
@@ -403,7 +352,6 @@
         ML.fillAreaUnder(ctx, vp, fn, lo, hi, limInfo.converges ? theme.areaGreen : theme.areaNeg, theme.areaNeg);
         ML.plotFunction(ctx, vp, fn, theme.fn, { width: 3.0 });
 
-        // Polstelle / Grenze hervorheben
         ML.clipViewport(ctx, vp, () => {
           const bLineX = vp.toPxX(isPole ? state.eps : state.zMax);
           ctx.strokeStyle = theme.emerald;
@@ -424,7 +372,6 @@
           labelDy: -22
         });
 
-        // Rechtes Konvergenz-Diagramm A(z) bzw. A(ε)
         ML.drawCoordSystem(ctx, vpSub, theme, {
           title: isPole ? "Fläche A(ε) für ε → 0⁺" : "Fläche A(z) für z → ∞",
           xLabel: isPole ? "ε" : "z",
@@ -444,7 +391,6 @@
           });
         }
 
-        // Aktueller Punkt auf A(z)
         const curArg = isPole ? state.eps : state.zMax;
         const curVal = evalImproperArea(curArg);
         ML.clipViewport(ctx, vpSub, () => {
@@ -494,22 +440,6 @@
           note: "Wenn sich f und g innerhalb von [a; b] schneiden, wechselt f(x) − g(x) das Vorzeichen: Beträge abschnittsweise addieren!"
         };
       }
-      if (state.mode === "mean") {
-        const area = ML.simpson(fMean, state.mA, state.mB, 100);
-        const yMean = area / Math.max(0.05, state.mB - state.mA);
-        return {
-          topic: "Mittelwert einer Funktion",
-          grade: "Q-Phase (eA)",
-          formula: "ȳ = (1 / (b − a)) · ∫_a^b f(x) dx",
-          metrics: [
-            { label: "Mittelwert ȳ", value: ML.fmt(yMean, 3) },
-            { label: "Integralfläche", value: ML.fmt(area, 3) },
-            { label: "Intervallbreite", value: ML.fmt(state.mB - state.mA, 2) },
-            { label: "Rechteck (b−a)·ȳ", value: ML.fmt((state.mB - state.mA) * yMean, 3) }
-          ],
-          note: "Das goldene Rechteck mit Höhe ȳ besitzt exakt dieselbe Fläche wie die blaue Kurve über [a; b]."
-        };
-      }
       const limInfo = getImproperLimit();
       const isPole = state.impType === "pole";
       const curA = evalImproperArea(isPole ? state.eps : state.zMax);
@@ -542,11 +472,6 @@
         }
         return `Im Intervall [${ML.fmt(state.a, 1)}; ${ML.fmt(state.b, 1)}] liegt eine Kurve durchgehend über der anderen — die eingeschlossene Fläche beträgt ${ML.fmt(absArea, 2)} FE.`;
       }
-      if (state.mode === "mean") {
-        const area = ML.simpson(fMean, state.mA, state.mB, 100);
-        const yMean = area / Math.max(0.05, state.mB - state.mA);
-        return `Über [${ML.fmt(state.mA, 2)}; ${ML.fmt(state.mB, 2)}] beträgt die Integralfläche ${ML.fmt(area, 2)}; geteilt durch die Breite ${ML.fmt(state.mB - state.mA, 2)} ergibt den Mittelwert ȳ = ${ML.fmt(yMean, 2)}.`;
-      }
       const limInfo = getImproperLimit();
       if (state.impType === "power") {
         return `Exponent p = ${ML.fmt(state.pExp, 2)}: ${limInfo.converges ? `Weil p > 1 ist, fällt 1/xᵖ schnell genug ab — A(z) = ${ML.fmt(evalImproperArea(state.zMax), 2)} nähert sich der Schranke ${ML.fmt(limInfo.limit, 2)}!` : `Weil p ≤ 1 ist, wächst A(z) = ${ML.fmt(evalImproperArea(state.zMax), 2)} unbegrenzt weiter (divergent)!`}`;
@@ -572,11 +497,9 @@
       if (!state.pointerGrab) return;
       const lay = getLayout(state.width, state.height);
       if (state.pointerGrab === "a") {
-        if (state.mode === "between") state.a = ML.clamp(lay.vp.toMathX(x), -3.4, 3.4);
-        else state.mA = ML.clamp(lay.vp.toMathX(x), 0, state.mB - 0.35);
+        state.a = ML.clamp(lay.vp.toMathX(x), -3.4, 3.4);
       } else if (state.pointerGrab === "b") {
         if (state.mode === "between") state.b = ML.clamp(lay.vp.toMathX(x), -3.4, 3.4);
-        else if (state.mode === "mean") state.mB = ML.clamp(lay.vp.toMathX(x), state.mA + 0.35, 6.0);
         else if (state.impType === "pole") state.eps = ML.clamp(lay.vp.toMathX(x), 0.005, 0.7);
         else state.zMax = ML.clamp(lay.vp.toMathX(x), state.impType === "exp" ? 0.5 : 1.3, state.impType === "exp" ? 12 : 16);
       } else {
@@ -585,8 +508,6 @@
         const val = ML.sliderValueFromX(x, sl);
         if (sl.id === "slSlope") state.gSlope = val;
         else if (sl.id === "slOff") state.gOffset = val;
-        else if (sl.id === "slMA") state.mA = Math.min(val, state.mB - 0.35);
-        else if (sl.id === "slMB") state.mB = Math.max(val, state.mA + 0.35);
         else if (sl.id === "slP") state.pExp = Math.abs(val - 1.0) < 0.05 ? 1.0 : val;
         else if (sl.id === "slZ") state.zMax = val;
         else if (sl.id === "slEps") state.eps = val;
