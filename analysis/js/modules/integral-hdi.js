@@ -1,6 +1,6 @@
 /* ============================================================================
  * Modul 3.1: Ober-, Untersumme & Hauptsatz (HDI) (Q-Phase eA / LK)
- * - Eigenständige Darstellung für Untersumme U_n, Obersumme O_n, Beide & Exakt
+ * - Eigenständige Darstellung für Untersumme U_n, Obersumme O_n, Mittelwertsumme M_n & Exakt
  * - Orientierter Flächeninhalt (blau/rot) vs. absoluter Flächeninhalt ∫|f|dx
  * - Synchroner 2. Graph für Integralfunktion I_a(x) = ∫_a^x f(t)dt & F(x) + C
  * - Direkte Pinch-Grenzen a und b auf der x-Achse + Regler für n und C
@@ -72,7 +72,7 @@
     b: 2.2,
     n: 8,
     constC: 0.0,
-    sumMode: "lower", // "lower" (Untersumme U_n) | "upper" (Obersumme O_n) | "both" (U_n & O_n) | "exact"
+    sumMode: "lower", // "lower" (Untersumme U_n) | "upper" (Obersumme O_n) | "mid" (Mittelwertsumme M_n) | "exact"
     showHDI: true,
     width: 1280,
     height: 720,
@@ -241,7 +241,7 @@
         { sep: true },
         { id: "ih-lower", label: "Untersumme", active: state.sumMode === "lower", action: () => { state.sumMode = "lower"; } },
         { id: "ih-upper", label: "Obersumme", active: state.sumMode === "upper", action: () => { state.sumMode = "upper"; } },
-        { id: "ih-both", label: "U_n & O_n", active: state.sumMode === "both", action: () => { state.sumMode = "both"; } },
+        { id: "ih-mid", label: "Mittelwertsumme", active: state.sumMode === "mid", action: () => { state.sumMode = "mid"; } },
         { id: "ih-ex", label: "Exakt", active: state.sumMode === "exact", action: () => { state.sumMode = "exact"; } },
         { id: "ih-hdi", label: "HDI", active: state.showHDI, action: () => { state.showHDI = !state.showHDI; } },
         { sep: true },
@@ -354,22 +354,21 @@
               ctx.fillRect(x1, Math.min(y0, pyO), rw, Math.abs(y0 - pyO));
               ctx.strokeRect(x1, Math.min(y0, pyO), rw, Math.abs(y0 - pyO));
             } else {
-              // Beide (U_n & O_n) zur Einschachtelung
-              const pyO = vpF.toPxY(r.yMax);
-              const pyU = vpF.toPxY(r.yMin);
-
-              ctx.fillStyle = ML.hexToRgba(theme.amber, 0.14);
-              ctx.strokeStyle = ML.hexToRgba(theme.amber, 0.78);
-              ctx.lineWidth = 1.15;
-              ctx.fillRect(x1, Math.min(y0, pyO), rw, Math.abs(y0 - pyO));
-              ctx.strokeRect(x1, Math.min(y0, pyO), rw, Math.abs(y0 - pyO));
-
-              const uCol = r.yMin >= 0 ? theme.fn : theme.rose;
-              ctx.fillStyle = ML.hexToRgba(uCol, 0.30);
-              ctx.strokeStyle = ML.hexToRgba(uCol, 0.84);
-              ctx.lineWidth = 1.25;
-              ctx.fillRect(x1, Math.min(y0, pyU), rw, Math.abs(y0 - pyU));
-              ctx.strokeRect(x1, Math.min(y0, pyU), rw, Math.abs(y0 - pyU));
+              // Mittelwertsumme M_n (Mittelpunkts-Rechtecke je Teilintervall)
+              const pyM = vpF.toPxY(r.yMid);
+              const mCol = r.yMid >= 0 ? theme.emerald : theme.rose;
+              ctx.fillStyle = ML.hexToRgba(mCol, 0.28);
+              ctx.strokeStyle = ML.hexToRgba(mCol, 0.90);
+              ctx.lineWidth = 1.4;
+              ctx.fillRect(x1, Math.min(y0, pyM), rw, Math.abs(y0 - pyM));
+              ctx.strokeRect(x1, Math.min(y0, pyM), rw, Math.abs(y0 - pyM));
+              // Mittelpunkt auf der Kurve markieren, wenn Streifen breit genug
+              if (rw >= 10) {
+                ctx.fillStyle = mCol;
+                ctx.beginPath();
+                ctx.arc((x1 + x2) * 0.5, pyM, 2.7, 0, Math.PI * 2);
+                ctx.fill();
+              }
             }
           }
         });
@@ -484,13 +483,24 @@
         topic: "Riemann & Hauptsatz (HDI)",
         grade: "Q-Phase (eA)",
         formula: `∫_a^b f(x) dx = F(b) − F(a)   ·   ${fn.antiFormula}`,
-        metrics: [
-          { label: "Exaktes Integral", value: ML.fmt(c.exact, 3) },
-          { label: "Fläche ∫|f|dx", value: ML.fmt(c.absArea, 3) },
-          { label: `Untersumme U_${Math.round(state.n)}`, value: ML.fmt(c.uSum, 3) },
-          { label: `Obersumme O_${Math.round(state.n)}`, value: ML.fmt(c.oSum, 3) }
-        ],
-        note: `Differenz O_n − U_n = ${ML.fmt(Math.abs(c.oSum - c.uSum), 3)}: Erhöhe n per Pinch — Unter- und Obersumme schachteln das exakte Integral ein!`
+        metrics:
+          state.sumMode === "mid"
+            ? [
+                { label: "Exaktes Integral", value: ML.fmt(c.exact, 3) },
+                { label: "Fläche ∫|f|dx", value: ML.fmt(c.absArea, 3) },
+                { label: `Mittelwertsumme M_${Math.round(state.n)}`, value: ML.fmt(c.mSum, 3) },
+                { label: "Abweichung |M_n − ∫|", value: ML.fmt(Math.abs(c.mSum - c.exact), 4) }
+              ]
+            : [
+                { label: "Exaktes Integral", value: ML.fmt(c.exact, 3) },
+                { label: "Fläche ∫|f|dx", value: ML.fmt(c.absArea, 3) },
+                { label: `Untersumme U_${Math.round(state.n)}`, value: ML.fmt(c.uSum, 3) },
+                { label: `Obersumme O_${Math.round(state.n)}`, value: ML.fmt(c.oSum, 3) }
+              ],
+        note:
+          state.sumMode === "mid"
+            ? `Mittelwertsumme M_${Math.round(state.n)} = ${ML.fmt(c.mSum, 3)} nutzt den Funktionswert in jeder Streifenmitte — sie nähert das Integral deutlich schneller an als U_n und O_n!`
+            : `Differenz O_n − U_n = ${ML.fmt(Math.abs(c.oSum - c.uSum), 3)}: Erhöhe n per Pinch — Unter-, Ober- und Mittelwertsumme konvergieren gegen das exakte Integral!`
       };
     },
 
@@ -501,7 +511,9 @@
           ? `Untersumme U_${Math.round(state.n)} = ${ML.fmt(c.uSum, 2)}`
           : state.sumMode === "upper"
             ? `Obersumme O_${Math.round(state.n)} = ${ML.fmt(c.oSum, 2)}`
-            : `U_${Math.round(state.n)} = ${ML.fmt(c.uSum, 2)} ≤ ∫f(x)dx = ${ML.fmt(c.exact, 2)} ≤ O_${Math.round(state.n)} = ${ML.fmt(c.oSum, 2)}`;
+            : state.sumMode === "mid"
+              ? `Mittelwertsumme M_${Math.round(state.n)} = ${ML.fmt(c.mSum, 2)} (Abweichung: ${ML.fmt(Math.abs(c.mSum - c.exact), 3)})`
+              : `Exaktes Integral ∫f(x)dx = ${ML.fmt(c.exact, 2)}`;
       const diffArea = Math.abs(c.absArea - Math.abs(c.exact));
       if (diffArea > 0.12) {
         return `${modeName} · Achtung Vorzeichenwechsel in [${ML.fmt(state.a, 2)}; ${ML.fmt(state.b, 2)}]: Integral = ${ML.fmt(c.exact, 2)}, geometrische Fläche ∫|f|dx = ${ML.fmt(c.absArea, 2)}!`;

@@ -37,7 +37,7 @@ Jedes der 10 interaktiven Module bietet neben der direkten Kurven- und Parameter
 ### 3. Integralrechnung & Hauptsatz *(Q-Phase — eA / LK)*
 | Modul | Datei | Lehrplanbezug & Pinch-Steuerung |
 | :--- | :--- | :--- |
-| **Ober-, Untersumme & Hauptsatz (HDI)** | `js/modules/integral-hdi.js` | Eigenständige Darstellung für Untersumme $U_n$, Obersumme $O_n$, Beide ($U_n$ & $O_n$) und Exakt; orientierter Flächeninhalt vs. $\int_a^b \|f(x)\|\,\mathrm{d}x$ sowie synchroner Graph der Integralfunktion $I_a(x) = \int_a^x f(t)\,\mathrm{d}t$ und Stammfunktionen $F(x)+C$. |
+| **Ober-, Untersumme & Hauptsatz (HDI)** | `js/modules/integral-hdi.js` | Eigenständige Darstellung für Untersumme $U_n$, Obersumme $O_n$, Mittelwertsumme $M_n$ und Exakt; orientierter Flächeninhalt vs. $\int_a^b \|f(x)\|\,\mathrm{d}x$ sowie synchroner Graph der Integralfunktion $I_a(x) = \int_a^x f(t)\,\mathrm{d}t$ und Stammfunktionen $F(x)+C$. |
 | **Flächen & Uneigentliche Integrale** | `js/modules/integral-apps.js` | Fläche zwischen zwei Graphen (mit Schnittpunkten) und **uneigentliche Integrale** (Typ 1 $z\to\infty$ & Typ 2 Polstelle $\varepsilon\to 0^+$) mit Live-Konvergenz-Diagramm $A(z)$ rund um $p=1$. |
 
 ### 4. Rotationskörper & Optimierung *(Q-Phase — eA / LK)*
