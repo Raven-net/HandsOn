@@ -96,6 +96,9 @@
       this.lastVideoTime = -1;
       this.hands = [createHandSlot(0), createHandSlot(1)];
       this.showSkeleton = true;
+      // Präzise Pinch-Schwellwerte relativ zur Handskala (Fingerkontakt + leichte Toleranz)
+      this.pinchEnterRatio = 0.21;
+      this.pinchExitRatio = 0.29;
       this.clickRipples = [];
     }
 
@@ -297,10 +300,10 @@
         slot.pinchPos = { x: (lm[4].x + lm[8].x) * 0.5, y: (lm[4].y + lm[8].y) * 0.5 };
         slot.pinchRatio = FL.dist2D(lm[4], lm[8]) / handScale;
 
-        if (!slot.pinching && slot.pinchRatio < 0.38) {
+        if (!slot.pinching && slot.pinchRatio < this.pinchEnterRatio) {
           slot.pinching = true;
           slot.pinchStartMs = nowMs;
-        } else if (slot.pinching && slot.pinchRatio > 0.52) {
+        } else if (slot.pinching && slot.pinchRatio > this.pinchExitRatio) {
           slot.pinching = false;
         }
         slot.pinchJustPressed = slot.pinching && !slot.wasPinching;

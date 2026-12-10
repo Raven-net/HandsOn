@@ -108,6 +108,10 @@
       this.hands = [createHandSlot(0), createHandSlot(1)];
       this.showSkeleton = true;
       this.showLabels = true;
+      // Präzise Pinch-Schwellwerte relativ zur Handskala (Fingerkontakt + leichte Toleranz)
+      this.pinchEnterRatio = 0.21;
+      this.pinchExitRatio = 0.29;
+      this.pinchPreviewRatio = 0.42;
       this.clickRipples = []; // [{ x, y, t, color }]
     }
 
@@ -369,10 +373,10 @@
         const pinchDist = PL.dist2D(lm[4], lm[8]);
         slot.pinchRatio = pinchDist / handScale;
 
-        if (!slot.pinching && slot.pinchRatio < 0.39) {
+        if (!slot.pinching && slot.pinchRatio < this.pinchEnterRatio) {
           slot.pinching = true;
           slot.pinchStartMs = nowMs;
-        } else if (slot.pinching && slot.pinchRatio > 0.53) {
+        } else if (slot.pinching && slot.pinchRatio > this.pinchExitRatio) {
           slot.pinching = false;
         }
 
@@ -596,7 +600,7 @@
           ctx.fill();
         } else {
           // Feine Annäherungs-Linie zwischen Daumen- & Zeigefingerspitze kurz vor Pinch
-          if (!hand.pinching && hand.pinchRatio < 0.72) {
+          if (!hand.pinching && hand.pinchRatio < this.pinchPreviewRatio) {
             ctx.strokeStyle = PL.hexToRgba(accent || theme.accent, 0.55);
             ctx.lineWidth = 1.4;
             ctx.setLineDash([3, 3]);
